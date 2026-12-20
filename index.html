@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#38bdf8" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="寶可夢營地" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
 <title>親子寶可夢養成與對戰</title>
@@ -55,7 +60,7 @@
      不支援分享時複製存檔文字＋顯示內容供手動複製，下載 JSON 保留為備選；
      匯入可選檔案或貼上存檔文字，驗證格式後走 normalizeSaveData 同一條 migration
      （舊版自動升級補預設、新版未知欄位保留並提示），先顯示哥哥/弟弟營地摘要，
-     家長確認才覆蓋，匯入失敗顯示溫和錯誤且不動現有存檔。 -->
+     家長確認才覆蓋，匯入失敗顯示溫和錯誤且不動現有存檔；版面四邊以 safe-area-inset 留白避開 iPad 全螢幕狀態列模糊區與 iPhone 橫放瀏海/圓角（iPad 主畫面全螢幕另有頂部保底留白，背景漸層仍滿版延伸到狀態列下），並依長寬比分級動態調整：iPad 橫放約 4:3 用較高分頁列與營地格、iPhone 橫放約 19.5:9 矮螢幕壓縮高度，字級同時受 dvw/dvh 夾限，兩種比例都一屏顯示不被遮。 -->
 <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Noto Sans TC,system-ui,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.inset-x-3{left:.75rem;right:.75rem}.-top-1{top:-.25rem}.bottom-0{bottom:0}.bottom-6{bottom:1.5rem}.bottom-\[30\%\]{bottom:30%}.bottom-\[31\%\]{bottom:31%}.left-0{left:0}.left-1\/2{left:50%}.left-\[3\%\]{left:3%}.right-0{right:0}.right-\[2\%\]{right:2%}.right-\[6\%\]{right:6%}.top-2{top:.5rem}.top-3{top:.75rem}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.order-1{order:1}.order-2{order:2}.col-span-2{grid-column:span 2/span 2}.-my-1{margin-top:-.25rem;margin-bottom:-.25rem}.mx-auto{margin-left:auto;margin-right:auto}.my-4{margin-top:1rem;margin-bottom:1rem}.-mt-3{margin-top:-.75rem}.mb-1{margin-bottom:.25rem}.ml-1{margin-left:.25rem}.ml-2{margin-left:.5rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-20{height:5rem}.h-24{height:6rem}.h-28{height:7rem}.h-7{height:1.75rem}.h-\[72px\]{height:72px}.h-\[76px\]{height:76px}.h-full{height:100%}.max-h-full{max-height:100%}.min-h-0{min-height:0}.min-h-\[100dvh\]{min-height:100dvh}.min-h-\[104px\]{min-height:104px}.min-h-\[128px\]{min-height:128px}.min-h-\[150px\]{min-height:150px}.min-h-\[36px\]{min-height:36px}.min-h-\[500px\]{min-height:500px}.min-h-\[52px\]{min-height:52px}.min-h-\[56px\]{min-height:56px}.min-h-\[64px\]{min-height:64px}.min-h-\[92px\]{min-height:92px}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-4xl{max-width:56rem}.max-w-\[130px\]{max-width:130px}.max-w-\[190px\]{max-width:190px}.max-w-\[240px\]{max-width:240px}.max-w-\[640px\]{max-width:640px}.max-w-\[96\%\]{max-width:96%}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.grow{flex-grow:1}.origin-bottom{transform-origin:bottom}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.rotate-3{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-3{--tw-rotate:3deg}.rotate-\[-6deg\]{--tw-rotate:-6deg}.rotate-\[-6deg\],.scale-110{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1}.scale-90{--tw-scale-x:.9;--tw-scale-y:.9}.scale-90,.scale-\[0\.72\]{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-\[0\.72\]{--tw-scale-x:0.72;--tw-scale-y:0.72}.scale-\[0\.74\]{--tw-scale-x:0.74;--tw-scale-y:0.74}.scale-\[0\.74\],.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-start{justify-content:flex-start}.justify-center{justify-content:center}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.self-center{align-self:center}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-\[1\.6rem\]{border-radius:1.6rem}.rounded-\[1\.75rem\]{border-radius:1.75rem}.rounded-\[2\.5rem\]{border-radius:2.5rem}.rounded-\[2rem\]{border-radius:2rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-4{border-width:4px}.border-\[3px\]{border-width:3px}.border-b-4{border-bottom-width:4px}.border-b-8{border-bottom-width:8px}.border-b-\[6px\]{border-bottom-width:6px}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.border-green-300{--tw-border-opacity:1;border-color:rgb(134 239 172/var(--tw-border-opacity,1))}.border-green-500{--tw-border-opacity:1;border-color:rgb(34 197 94/var(--tw-border-opacity,1))}.border-green-600{--tw-border-opacity:1;border-color:rgb(22 163 74/var(--tw-border-opacity,1))}.border-indigo-700{--tw-border-opacity:1;border-color:rgb(67 56 202/var(--tw-border-opacity,1))}.border-orange-400{--tw-border-opacity:1;border-color:rgb(251 146 60/var(--tw-border-opacity,1))}.border-orange-600{--tw-border-opacity:1;border-color:rgb(234 88 12/var(--tw-border-opacity,1))}.border-pink-300{--tw-border-opacity:1;border-color:rgb(249 168 212/var(--tw-border-opacity,1))}.border-pink-600{--tw-border-opacity:1;border-color:rgb(219 39 119/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248/var(--tw-border-opacity,1))}.border-sky-600{--tw-border-opacity:1;border-color:rgb(2 132 199/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184/var(--tw-border-opacity,1))}.border-slate-400\/60{border-color:rgba(148,163,184,.6)}.border-slate-500\/70{border-color:rgba(100,116,139,.7)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105/var(--tw-border-opacity,1))}.border-violet-300{--tw-border-opacity:1;border-color:rgb(196 181 253/var(--tw-border-opacity,1))}.border-violet-400{--tw-border-opacity:1;border-color:rgb(167 139 250/var(--tw-border-opacity,1))}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255/var(--tw-border-opacity,1))}.border-white\/30{border-color:hsla(0,0%,100%,.3)}.border-white\/70{border-color:hsla(0,0%,100%,.7)}.border-white\/80{border-color:hsla(0,0%,100%,.8)}.border-yellow-500{--tw-border-opacity:1;border-color:rgb(234 179 8/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-green-400{--tw-bg-opacity:1;background-color:rgb(74 222 128/var(--tw-bg-opacity,1))}.bg-green-50{--tw-bg-opacity:1;background-color:rgb(240 253 244/var(--tw-bg-opacity,1))}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241/var(--tw-bg-opacity,1))}.bg-orange-400{--tw-bg-opacity:1;background-color:rgb(251 146 60/var(--tw-bg-opacity,1))}.bg-pink-400{--tw-bg-opacity:1;background-color:rgb(244 114 182/var(--tw-bg-opacity,1))}.bg-rose-300{--tw-bg-opacity:1;background-color:rgb(253 164 175/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-500\/60{background-color:rgba(100,116,139,.6)}.bg-slate-700\/70{background-color:rgba(51,65,85,.7)}.bg-slate-800\/85{background-color:rgba(30,41,59,.85)}.bg-slate-900\/25{background-color:rgba(15,23,42,.25)}.bg-slate-900\/50{background-color:rgba(15,23,42,.5)}.bg-slate-900\/55{background-color:rgba(15,23,42,.55)}.bg-slate-900\/70{background-color:rgba(15,23,42,.7)}.bg-slate-900\/80{background-color:rgba(15,23,42,.8)}.bg-slate-900\/90{background-color:rgba(15,23,42,.9)}.bg-violet-100{--tw-bg-opacity:1;background-color:rgb(237 233 254/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/60{background-color:hsla(0,0%,100%,.6)}.bg-white\/80{background-color:hsla(0,0%,100%,.8)}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-yellow-300{--tw-bg-opacity:1;background-color:rgb(253 224 71/var(--tw-bg-opacity,1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-stops))}.from-amber-100{--tw-gradient-from:#fef3c7 var(--tw-gradient-from-position);--tw-gradient-to:hsla(48,96%,89%,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-amber-300{--tw-gradient-from:#fcd34d var(--tw-gradient-from-position);--tw-gradient-to:rgba(252,211,77,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-orange-300{--tw-gradient-from:#fdba74 var(--tw-gradient-from-position);--tw-gradient-to:hsla(31,97%,72%,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-300{--tw-gradient-from:#7dd3fc var(--tw-gradient-from-position);--tw-gradient-to:rgba(125,211,252,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-yellow-300{--tw-gradient-from:#fde047 var(--tw-gradient-from-position);--tw-gradient-to:rgba(253,224,71,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-amber-100{--tw-gradient-to:#fef3c7 var(--tw-gradient-to-position)}.to-orange-400{--tw-gradient-to:#fb923c var(--tw-gradient-to-position)}.to-sky-100{--tw-gradient-to:#e0f2fe var(--tw-gradient-to-position)}.to-white{--tw-gradient-to:#fff var(--tw-gradient-to-position)}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-7{padding-top:1.75rem;padding-bottom:1.75rem}.pb-10{padding-bottom:2.5rem}.pb-2{padding-bottom:.5rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pt-3{padding-top:.75rem}.text-center{text-align:center}.font-sans{font-family:Noto Sans TC,system-ui,sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-6xl{font-size:3.75rem;line-height:1}.text-7xl{font-size:4.5rem;line-height:1}.text-8xl{font-size:6rem;line-height:1}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-\[0\.3em\]{letter-spacing:.3em}.tracking-normal{letter-spacing:0}.tracking-wide{letter-spacing:.025em}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-blue-100{--tw-text-opacity:1;color:rgb(219 234 254/var(--tw-text-opacity,1))}.text-green-600{--tw-text-opacity:1;color:rgb(22 163 74/var(--tw-text-opacity,1))}.text-green-950\/80{color:rgba(5,46,22,.8)}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-700\/80{color:rgba(51,65,85,.8)}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-violet-700{--tw-text-opacity:1;color:rgb(109 40 217/var(--tw-text-opacity,1))}.text-violet-900{--tw-text-opacity:1;color:rgb(76 29 149/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/70{color:hsla(0,0%,100%,.7)}.underline{text-decoration-line:underline}.decoration-4{text-decoration-thickness:4px}.underline-offset-4{text-underline-offset:4px}.opacity-60{opacity:.6}.opacity-80{opacity:.8}.opacity-90{opacity:.9}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_5px_0_\#bae6fd\]{--tw-shadow:0 5px 0 #bae6fd;--tw-shadow-colored:0 5px 0 var(--tw-shadow-color)}.shadow-\[0_5px_0_\#bae6fd\],.shadow-\[0_5px_0_\#d97706\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_5px_0_\#d97706\]{--tw-shadow:0 5px 0 #d97706;--tw-shadow-colored:0 5px 0 var(--tw-shadow-color)}.shadow-\[0_6px_0_\#d97706\]{--tw-shadow:0 6px 0 #d97706;--tw-shadow-colored:0 6px 0 var(--tw-shadow-color)}.shadow-\[0_6px_0_\#d97706\],.shadow-\[0_6px_0_rgba\(0\2c 0\2c 0\2c 0\.15\)\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_6px_0_rgba\(0\2c 0\2c 0\2c 0\.15\)\]{--tw-shadow:0 6px 0 rgba(0,0,0,.15);--tw-shadow-colored:0 6px 0 var(--tw-shadow-color)}.shadow-\[0_8px_0_\#16a34a\]{--tw-shadow:0 8px 0 #16a34a;--tw-shadow-colored:0 8px 0 var(--tw-shadow-color)}.shadow-\[0_8px_0_\#16a34a\],.shadow-\[0_8px_0_\#38bdf8\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_8px_0_\#38bdf8\]{--tw-shadow:0 8px 0 #38bdf8;--tw-shadow-colored:0 8px 0 var(--tw-shadow-color)}.shadow-\[0_8px_0_\#cbd5e1\]{--tw-shadow:0 8px 0 #cbd5e1;--tw-shadow-colored:0 8px 0 var(--tw-shadow-color)}.shadow-\[0_8px_0_\#cbd5e1\],.shadow-\[0_8px_0_\#f43f5e\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_8px_0_\#f43f5e\]{--tw-shadow:0 8px 0 #f43f5e;--tw-shadow-colored:0 8px 0 var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.drop-shadow-\[0_3px_0_\#fff\]{--tw-drop-shadow:drop-shadow(0 3px 0 #fff)}.drop-shadow-\[0_3px_0_\#fff\],.grayscale{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.grayscale{--tw-grayscale:grayscale(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.disabled\:border-orange-300:disabled{--tw-border-opacity:1;border-color:rgb(253 186 116/var(--tw-border-opacity,1))}.disabled\:opacity-40:disabled{opacity:.4}.disabled\:opacity-45:disabled{opacity:.45}@media (min-width:560px){.min-\[560px\]\:my-0{margin-top:0;margin-bottom:0}.min-\[560px\]\:flex-row{flex-direction:row}}@media (min-width:640px){.sm\:bottom-\[24\%\]{bottom:24%}.sm\:bottom-\[25\%\]{bottom:25%}.sm\:left-\[14\%\]{left:14%}.sm\:right-\[10\%\]{right:10%}.sm\:ml-3{margin-left:.75rem}.sm\:inline{display:inline}.sm\:h-24{height:6rem}.sm\:h-28{height:7rem}.sm\:h-32{height:8rem}.sm\:h-9{height:2.25rem}.sm\:h-\[72px\]{height:72px}.sm\:min-h-\[118px\]{min-height:118px}.sm\:min-h-\[150px\]{min-height:150px}.sm\:min-h-\[170px\]{min-height:170px}.sm\:w-24{width:6rem}.sm\:w-\[72px\]{width:72px}.sm\:flex-none{flex:none}.sm\:scale-100{--tw-scale-x:1;--tw-scale-y:1;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.sm\:flex-row{flex-direction:row}.sm\:gap-1{gap:.25rem}.sm\:gap-2{gap:.5rem}.sm\:gap-3{gap:.75rem}.sm\:gap-4{gap:1rem}.sm\:gap-5{gap:1.25rem}.sm\:gap-6{gap:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:px-10{padding-left:2.5rem;padding-right:2.5rem}.sm\:px-2{padding-left:.5rem;padding-right:.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:py-7{padding-top:1.75rem;padding-bottom:1.75rem}.sm\:pb-4{padding-bottom:1rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-7xl{font-size:4.5rem;line-height:1}.sm\:text-8xl{font-size:6rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:768px){.md\:flex{display:flex}}@media (min-width:1024px){.lg\:order-1{order:1}.lg\:order-2{order:2}.lg\:min-h-0{min-height:0}.lg\:w-\[300px\]{width:300px}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}}</style>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -561,6 +566,14 @@
   .cam-scanline { position: absolute; left: 6%; right: 6%; height: 5px; border-radius: 999px; background: linear-gradient(90deg,transparent,#4ade80,#4ade80,transparent); box-shadow: 0 0 18px 4px rgba(74,222,128,.75); animation: camScan 2.2s ease-in-out infinite alternate; pointer-events: none; }
   @keyframes camScan { from { top: 7%; } to { top: 90%; } }
   .cam-resize { position: absolute; right: -24px; bottom: -24px; width: 52px; height: 52px; border-radius: 50%; background: #facc15; border: 4px solid #fff; color: #713f12; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; cursor: nwse-resize; touch-action: none; box-shadow: 0 6px 16px rgba(0,0,0,.4); }
+  .cam-frame-tip { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,.78); color: #fde68a; font-weight: 900; font-size: 15px; border-radius: 999px; padding: 2px 14px; white-space: nowrap; pointer-events: none; }
+  .cam-zone { position: absolute; border: 3px dashed rgba(74,222,128,.95); border-radius: 14px; background: rgba(74,222,128,.13); pointer-events: none; display: flex; align-items: flex-start; justify-content: center; }
+  .cam-zone > span { background: rgba(21,128,61,.94); color: #fff; font-weight: 900; font-size: 14px; border-radius: 999px; padding: 1px 12px; margin-top: 4px; white-space: nowrap; }
+  .cam-zone-name { left: 3%; bottom: 3%; width: 62%; height: 25%; }
+  .cam-zone-cardno { right: 3%; bottom: 3%; width: 29%; height: 25%; border-color: rgba(56,189,248,.95); background: rgba(56,189,248,.13); }
+  .cam-zone-cardno > span { background: rgba(2,132,199,.94); }
+  .cam-suggest-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 820px; margin: 0 auto 12px; }
+  .cam-suggest-btn { border-color: #facc15 !important; background: #fffbeb !important; }
   .cam-hint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: 94%; background: rgba(15,23,42,.85); border: 3px solid rgba(255,255,255,.7); border-radius: 999px; padding: 7px 18px; font-weight: 900; font-size: 17px; text-align: center; pointer-events: none; }
   .cam-controls { background: #0f172a; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
   .cam-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
@@ -606,6 +619,8 @@
     .cam-privacy { display: none; }
     .cam-hint { font-size: 14px; padding: 4px 14px; }
     .cam-picker { max-height: 52dvh; }
+    .cam-zone > span { font-size: 12px; padding: 0 9px; }
+    .cam-frame-tip { font-size: 13px; }
     .cam-pick-btn { min-height: 72px; }
   }
 
@@ -1022,6 +1037,78 @@
     .cam-pick-btn { height: 52px; }
     .save-head p { display: none; }
   }
+
+  /* ============================================================
+     安全區＋長寬比動態調整（iPad 橫放約 4:3／iPhone 橫放約 19.5:9）
+     主畫面全螢幕（black-translucent）時畫面會延伸到狀態列底下：
+     背景漸層滿版，但分頁列與內容四邊都以 safe-area-inset 留白避開
+     狀態列模糊區、瀏海與圓角；每個分頁維持一屏、不滑動。
+     ============================================================ */
+  :root { --sa-top-floor: 0px; }
+  /* iPad 全螢幕：狀態列模糊漸層比 safe-area-inset-top 還高一截，
+     頂部再保底留白（約畫面高 6.5%），分頁列完全離開模糊區。
+     只套平板尺寸，iPhone 橫放矮螢幕不吃高度、直放靠真實 inset。 */
+  @media (display-mode: standalone) and (min-width: 700px) and (min-height: 600px) {
+    :root { --sa-top-floor: clamp(44px, 6.5dvh, 56px); }
+  }
+  html, body { height: 100dvh; }
+  #root { height: 100dvh; width: 100%; }
+  .app-shell { width: 100dvw; max-width: 100dvw;
+    padding-top: max(env(safe-area-inset-top, 0px), var(--sa-top-floor, 0px));
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    padding-left: env(safe-area-inset-left, 0px); }
+  .app-header, .app-main { width: 100%; margin-left: auto; margin-right: auto; }
+  @media (min-width: 1600px) { .app-header, .app-main { max-width: 1500px; } }
+  /* 分頁字級同時受寬與高夾限：寬螢幕不爆字、矮螢幕自動縮小 */
+  .tab-btn { font-size: clamp(15px, min(1.9dvw, 4.2dvh), 24px) !important; }
+  .tab-btn > span:first-child { font-size: clamp(18px, min(4.2dvh, 2.8dvw), 34px) !important; }
+
+  /* iPad 式橫放（約 4:3、高度充足）：分頁列與營地格放大用滿高度 */
+  @media (orientation: landscape) and (max-aspect-ratio: 17/10) and (min-height: 600px) {
+    .tab-btn { height: clamp(56px, 8.6dvh, 76px) !important; }
+    .trainer-btn { min-height: clamp(52px, 7.8dvh, 68px); }
+    .roster-slot { min-height: clamp(54px, 10.2dvh, 84px); }
+    .roster-slot img, .roster-slot svg { width: clamp(30px, 5.8dvh, 48px); height: clamp(30px, 5.8dvh, 48px); }
+  }
+  /* iPhone 式橫放（約 19.5:9、寬而矮）：中欄與側欄改以 dvw 夾限，
+     燈與進化鈕同時受 dvh/dvw 夾限，不被瀏海側邊留白擠爆 */
+  @media (orientation: landscape) and (min-aspect-ratio: 17/10) {
+    .lamp-circle { width: clamp(44px, min(12dvh, 13dvw), 88px) !important;
+      height: clamp(44px, min(12dvh, 13dvw), 88px) !important;
+      font-size: clamp(22px, min(6.4dvh, 7dvw), 44px) !important; }
+    .evolve-btn { height: clamp(50px, 14dvh, 100px) !important; }
+  }
+  @media (orientation: landscape) and (min-aspect-ratio: 17/10) and (min-width: 640px) {
+    .battle-center { width: min(360px, 34dvw); }
+  }
+  @media (orientation: landscape) and (min-aspect-ratio: 17/10) and (min-width: 760px) {
+    .scan-intro { width: min(320px, 32dvw); }
+    .dex-controls { width: min(300px, 30dvw); }
+  }
+
+  /* 彈窗／相機／提示：固定定位不吃 app-shell 留白，自己補四邊安全區 */
+  .battle-q-overlay, .save-overlay, .attack-overlay, .rps-cover, .fixed.inset-0.z-40 {
+    padding-top: calc(12px + max(env(safe-area-inset-top, 0px), var(--sa-top-floor, 0px)));
+    padding-right: calc(12px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding-left: calc(12px + env(safe-area-inset-left, 0px)); }
+  .battle-q-card, .save-card, .evo-card, .parent-lock-card, .rps-cover-card {
+    max-height: calc(100dvh - max(env(safe-area-inset-top, 0px), var(--sa-top-floor, 0px))
+      - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) - 24px); }
+  .attack-card { max-height: 100%; }
+  .cam-overlay { padding-top: max(env(safe-area-inset-top, 0px), var(--sa-top-floor, 0px));
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-left: env(safe-area-inset-left, 0px); }
+  .cam-found, .cam-error {
+    padding-top: calc(14px + max(env(safe-area-inset-top, 0px), var(--sa-top-floor, 0px)));
+    padding-right: calc(14px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding-left: calc(14px + env(safe-area-inset-left, 0px)); }
+  .fixed.inset-x-3.bottom-6 {
+    left: calc(.75rem + env(safe-area-inset-left, 0px));
+    right: calc(.75rem + env(safe-area-inset-right, 0px));
+    bottom: calc(1.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
 
   @media (prefers-reduced-motion: reduce) {
     .creature-bob,.creature-sleep,.cloud,.star,.zzz,.btn-evolve-ready,.evolve-glow,.cam-scanline,.evo-halo,.evo-rays,.evo-ring,.evo-before,.evo-old-out,.evo-ghost,.evo-after,.evo-star { animation: none !important; }
@@ -4686,7 +4773,7 @@ function DexView({ state, onScanPokemon, switchTrainer }) {
    iOS Safari 沒有 BarcodeDetector/TextDetector，拍照（或相簿照片）後改用
    瀏覽器端 OCR（Tesseract.js，繁中+日文+英文，按快門才從 CDN 載入）；
    有 BarcodeDetector 的瀏覽器即時預覽時也會先掃條碼/QR。
-   辨識不到時保留點選確認，並顯示辨識到的文字與卡號手動輸入，協助除錯。
+   辨識不到時保留點選確認、顯示最接近的候選清單與辨識到的文字，另有卡號手動輸入。
    不論哪條路，拿到 dex_id 後都呼叫 onDetected(dexId)，由 App 的
    onScanPokemon(dexId) 走原本流程：高星退回 1 階、加入目前營地、上限 10 隻。
    照片只在這台裝置的 canvas 上處理，不上傳、不保存（OCR 函式庫與語言檔
@@ -4755,6 +4842,74 @@ function normJa(s) {
   return String(s || "").replace(/[ァ-ヶ]/g, function (c) { return small[c] || c; })
     .replace(/[^ァ-ヶー]/g, "").replace(/ー/g, "");
 }
+/* 簡→繁對照：由全圖鑑繁/簡名逐字對齊自動建立（OCR 常把繁中讀成簡體字形，
+   例如「畫」讀成「画」），再補幾個名字裡沒出現但卡面常見的字。
+   辨識前先把 OCR 文字轉繁再比對，命中率明顯較好。 */
+var HANS_TO_HANT = { "画": "畫", "时": "時", "这": "這", "个": "個", "乐": "樂",
+  "龙": "龍", "龟": "龜", "鱼": "魚", "鸟": "鳥", "马": "馬", "风": "風", "云": "雲",
+  "电": "電", "闪": "閃", "发": "發", "头": "頭", "壳": "殼", "铁": "鐵", "钢": "鋼",
+  "宝": "寶", "梦": "夢", "兽": "獸", "灵": "靈", "气": "氣", "战": "戰", "击": "擊",
+  "双": "雙", "飞": "飛", "叶": "葉", "树": "樹", "国": "國", "红": "紅", "蓝": "藍",
+  "绿": "綠", "黄": "黃", "银": "銀", "铜": "銅", "长": "長", "门": "門", "间": "間" };
+Object.keys(DEX_INDEX).forEach(function (id) {
+  var ix = DEX_INDEX[id];
+  if (ix.nameHans && ix.nameHans.length === ix.name.length)
+    for (var i = 0; i < ix.name.length; i++)
+      if (ix.nameHans[i] !== ix.name[i] && !HANS_TO_HANT[ix.nameHans[i]])
+        HANS_TO_HANT[ix.nameHans[i]] = ix.name[i];
+});
+function toHant(s) {
+  return String(s || "").replace(/[一-鿿]/g, function (c) { return HANS_TO_HANT[c] || c; });
+}
+/* 名字在 OCR 文字裡的最佳相似度（滑動視窗 edit distance，容許漏字/多字） */
+function windowSim(text, name) {
+  if (!text || !name) return 0;
+  if (text.indexOf(name) !== -1) return 1;
+  var best = 0;
+  for (var size = Math.max(1, name.length - 1); size <= name.length + 1; size++)
+    for (var i = 0; i + size <= text.length; i++) {
+      var sim = 1 - editDistance(text.substr(i, size), name) / Math.max(size, name.length);
+      if (sim > best) best = sim;
+    }
+  return best;
+}
+/* 辨識失敗時的「最接近候選」：依 OCR 文字對全圖鑑評分，回傳前幾隻 dexId
+   讓家長點選，不用從整排圖鑑慢慢找。精選圖鑑（孩子常拿的卡）同分優先。 */
+function suggestDexFromText(text, limit) {
+  var raw = toHant(String(text || ""));
+  var cjkText = raw.replace(/[^一-鿿]/g, "");
+  var jaText = normJa(raw);
+  var enTokens = raw.split(/[^A-Za-z]+/).map(normEn).filter(function (t) { return t.length >= 3; });
+  if (!cjkText && !jaText && !enTokens.length) return [];
+  var scored = [];
+  Object.keys(DEX_INDEX).forEach(function (id) {
+    var best = 0;
+    scanNameCandidates(id).forEach(function (cand) {
+      var name = cand.text, sim = 0;
+      if (/^[A-Za-z]/.test(name)) {
+        var en = normEn(name);
+        enTokens.forEach(function (t) {
+          sim = Math.max(sim, 1 - editDistance(t, en) / Math.max(t.length, en.length));
+        });
+      } else if (/[ァ-ヶ]/.test(name)) {
+        sim = windowSim(jaText, normJa(name));
+      } else {
+        sim = windowSim(cjkText, name);
+        /* 字有讀到但順序/位置亂掉也算接近 */
+        var hit = 0;
+        for (var i = 0; i < name.length; i++) if (cjkText.indexOf(name[i]) !== -1) hit++;
+        sim = Math.max(sim, hit / name.length * 0.75);
+      }
+      if (sim > best) best = sim;
+    });
+    if (best >= 0.5)
+      scored.push({ dexId: Number(id),
+        sim: best + (CURATED_DEX_IDS.indexOf(Number(id)) !== -1 ? 0.03 : 0),
+        nameLen: (DEX_INDEX[id].name || "").length });
+  });
+  scored.sort(function (a, b) { return b.sim - a.sim || b.nameLen - a.nameLen || a.dexId - b.dexId; });
+  return scored.slice(0, limit || 8).map(function (x) { return x.dexId; });
+}
 function scanNameCandidates(dexId) {
   var ix = DEX_INDEX[dexId] || {};
   var e = POKEMON_DB[dexId] || {};
@@ -4768,15 +4923,23 @@ function scanNameCandidates(dexId) {
   return list.filter(function (c) { return c.text; });
 }
 /* 名稱比對：exact=true 只做精確比對，false 做 OCR 容錯模糊比對。
-   回傳 { dexId, via, matched } 或 null。 */
+   回傳 { dexId, via, matched, score } 或 null；模糊比對若兩隻同分同長
+   分不出來，回傳 null 交給候選清單，避免認錯隻。 */
 function matchNameInText(text, exact) {
-  var raw = String(text || "");
+  var raw = toHant(String(text || ""));
   /* 全圖鑑索引 1025 隻一起比對：掃到任何一隻都能辨識，不限精選圖鑑 */
   var ids = Object.keys(DEX_INDEX).map(Number);
   var enText = normEn(raw);
   var jaText = normJa(raw);
   var cjkText = raw.replace(/[^一-鿿]/g, "");
-  var best = null;
+  var perDex = {};
+  function consider(id, cand, score) {
+    if (score === null) return;
+    var cur = perDex[id];
+    if (!cur || score < cur.score ||
+        (score === cur.score && cand.text.length > cur.matched.length))
+      perDex[id] = { dexId: id, via: cand.via, matched: cand.text, score: score };
+  }
   ids.forEach(function (id) {
     scanNameCandidates(id).forEach(function (cand) {
       var name = cand.text, score = null;
@@ -4797,33 +4960,47 @@ function matchNameInText(text, exact) {
       } else if (/[ァ-ヶ]/.test(name)) {
         var ja = normJa(name);
         if (ja && jaText.indexOf(ja) !== -1) score = 0;
-        else if (!exact && ja.length >= 4 && jaText.length >= 4) {
-          for (var i = 0; i + ja.length - 1 <= jaText.length; i++) {
-            var d2 = editDistance(jaText.substr(i, ja.length), ja);
-            if (d2 <= 1 && (score === null || d2 < score)) score = d2;
-          }
+        else if (!exact && ja.length >= 4 && jaText.length >= 3) {
+          var allowJa = ja.length >= 6 ? 2 : 1;
+          for (var size = ja.length - 1; size <= ja.length + 1; size++)
+            for (var i = 0; i + size <= jaText.length; i++) {
+              /* 視窗長度差也算進容錯，避免「縮短視窗＋錯一字」變成容錯兩字誤認 */
+              var d2 = editDistance(jaText.substr(i, size), ja) + Math.abs(size - ja.length);
+              if (d2 <= allowJa && (score === null || d2 < score)) score = d2;
+            }
         }
       } else {
-        /* 中文名：精確包含；模糊時 3 字以上容許錯 1 字（2 字名太容易誤判，只精確） */
+        /* 中文名：精確包含；模糊時 3 字以上容許錯 1 字、5 字以上錯 2 字，
+           視窗長度 ±1 容許 OCR 漏字/多字（2 字名太容易誤判，只精確，
+           模糊的交給候選清單點選） */
         if (cjkText.indexOf(name) !== -1) score = 0;
         else if (!exact && name.length >= 3) {
-          for (var k = 0; k + name.length <= cjkText.length; k++) {
-            var d3 = editDistance(cjkText.substr(k, name.length), name);
-            if (d3 <= 1 && (score === null || d3 < score)) score = d3;
-          }
+          var allowZh = name.length >= 5 ? 2 : 1;
+          for (var size2 = name.length - 1; size2 <= name.length + 1; size2++)
+            for (var k = 0; k + size2 <= cjkText.length; k++) {
+              var d3 = editDistance(cjkText.substr(k, size2), name) + Math.abs(size2 - name.length);
+              if (d3 <= allowZh && (score === null || d3 < score)) score = d3;
+            }
         }
       }
-      if (score !== null && (exact ? score === 0 : score > 0) &&
-          (!best || score < best.score ||
-           (score === best.score && name.length > best.matched.length)))
-        best = { dexId: id, via: cand.via, matched: name, score: score };
+      consider(id, cand, score);
     });
   });
-  return best;
+  var list = Object.keys(perDex).map(function (k) { return perDex[k]; })
+    .filter(function (r) { return exact ? r.score === 0 : r.score > 0; });
+  if (!list.length) return null;
+  list.sort(function (a, b) {
+    return a.score - b.score || b.matched.length - a.matched.length;
+  });
+  if (!exact && list.length > 1 && list[0].score === list[1].score &&
+      list[0].matched.length === list[1].matched.length) return null;
+  return list[0];
 }
 /* 辨識一段文字（OCR 結果/條碼內容）：名稱為主、卡號為輔。
-   回傳 { dexId, via, matched, cardNo, raw }；dexId 為 null 時 cardNo 帶
-   辨識到但不在對照表裡的卡號（方便顯示除錯/日後補對照）。 */
+   回傳 { dexId, via, matched, cardNo, raw, confidence, score }；
+   confidence: exact（精確名稱/圖鑑編號）| cardno（已知卡號）| fuzzy（模糊名稱，
+   多輪 OCR 時先記著、全部跑完才採用）；dexId 為 null 時 cardNo 帶辨識到
+   但不在對照表裡的卡號（方便顯示除錯/日後補對照）。 */
 function matchScanText(text, opts) {
   var raw = String(text || "");
   var cardNos = extractCardNos(raw);
@@ -4831,27 +5008,28 @@ function matchScanText(text, opts) {
   var exactName = matchNameInText(raw, true);
   if (exactName)
     return { dexId: exactName.dexId, via: exactName.via, matched: exactName.matched,
-      cardNo: knownCardNo || cardNos[0] || null, raw: raw };
+      cardNo: knownCardNo || cardNos[0] || null, raw: raw, confidence: "exact", score: 0 };
   if (knownCardNo)
     return { dexId: CARD_NO_MAP[knownCardNo], via: "卡號", matched: knownCardNo,
-      cardNo: knownCardNo, raw: raw };
+      cardNo: knownCardNo, raw: raw, confidence: "cardno", score: 0 };
   var fuzzyName = matchNameInText(raw, false);
   if (fuzzyName)
     return { dexId: fuzzyName.dexId, via: fuzzyName.via, matched: fuzzyName.matched,
-      cardNo: cardNos[0] || null, raw: raw };
+      cardNo: cardNos[0] || null, raw: raw, confidence: "fuzzy", score: fuzzyName.score };
   /* 明確標示的圖鑑編號才採信；先拿掉卡號與 Energy 數字，避免誤判 */
   var cleaned = raw.replace(/\d{1,2}\s*[-–—−.]\s*\d{1,2}\s*[-–—−.]\s*\d{1,4}/g, " ")
     .replace(/energy\s*\d+/gi, " ").replace(/ポクエネ\s*\d*/g, " ");
   var m = cleaned.match(/(?:dex|pokedex|no\.?|#|編號|圖鑑)\s*0*([0-9]{1,4})/i);
   if (m && DEX_INDEX[Number(m[1])])
     return { dexId: Number(m[1]), via: "圖鑑編號", matched: m[0].trim(),
-      cardNo: cardNos[0] || null, raw: raw };
+      cardNo: cardNos[0] || null, raw: raw, confidence: "exact", score: 0 };
   /* 條碼內容若整段就是圖鑑編號才採信（卡面 OCR 文字不走這條，Energy 數字不會誤判） */
   if (opts && opts.allowBareNumber && /^\s*0*([0-9]{1,4})\s*$/.test(raw) &&
       DEX_INDEX[Number(RegExp.$1)])
     return { dexId: Number(RegExp.$1), via: "條碼編號", matched: raw.trim(),
-      cardNo: null, raw: raw };
-  return { dexId: null, via: null, matched: null, cardNo: cardNos[0] || null, raw: raw };
+      cardNo: null, raw: raw, confidence: "exact", score: 0 };
+  return { dexId: null, via: null, matched: null, cardNo: cardNos[0] || null, raw: raw,
+    confidence: null, score: null };
 }
 function parseDexIdFromText(text) {
   var r = matchScanText(text);
@@ -4876,7 +5054,7 @@ function getCamDetectors() {
    iOS Safari 沒有 BarcodeDetector/TextDetector，靠這條辨識卡面名稱/卡號。
    按快門（或選相簿照片）才從 CDN 載入函式庫與語言檔，第一次會慢一點，
    之後瀏覽器快取；照片只在本機辨識，不上傳。 */
-var ocrWorkerPromise = null, ocrStatusCb = null;
+var ocrWorkerPromise = null, ocrStatusCb = null, ocrRoundLabel = "";
 function loadTesseractScript() {
   if (window.Tesseract) return Promise.resolve();
   return new Promise(function (resolve, reject) {
@@ -4896,7 +5074,7 @@ function getOcrWorker(onStatus) {
           if (!ocrStatusCb || !m) return;
           var pct = Math.round((m.progress || 0) * 100);
           if (m.status === "recognizing text")
-            ocrStatusCb("🔍 正在辨識卡面文字… " + pct + "%");
+            ocrStatusCb((ocrRoundLabel || "🔍 正在辨識卡面文字…") + " " + pct + "%");
           else if (m.status && m.status.indexOf("loading") !== -1)
             ocrStatusCb("⏳ 第一次辨識要下載中文/日文辨識資料… " + pct + "%");
           else if (m.status)
@@ -4905,57 +5083,236 @@ function getOcrWorker(onStatus) {
       });
     }).then(function (worker) {
       /* sparse text：卡面文字散在名字/Energy/卡號各處，不是一整段文章 */
-      return worker.setParameters({ tessedit_pageseg_mode: "11" })
+      return worker.setParameters({ tessedit_pageseg_mode: "11", user_defined_dpi: "300" })
         .then(function () { return worker; });
     }).catch(function (e) { ocrWorkerPromise = null; throw e; });
   }
   return ocrWorkerPromise;
 }
-/* OCR 前處理：卡面下方（名字/卡號所在）裁出來放大、灰階拉對比，辨識率最好；
-   找不到再辨識整張。回傳要依序嘗試的 canvas 陣列。 */
-function ocrCanvasVariants(canvas) {
-  function make(sx, sy, sw, sh, targetW) {
-    var scale = targetW / sw;
-    var c = document.createElement("canvas");
-    c.width = Math.round(sw * scale);
-    c.height = Math.round(sh * scale);
-    var ctx = c.getContext("2d");
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, c.width, c.height);
-    try {
-      var img = ctx.getImageData(0, 0, c.width, c.height), d = img.data;
-      for (var i = 0; i < d.length; i += 4) {
-        var g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        g = clampNum((g - 128) * 1.35 + 128, 0, 255);
-        d[i] = d[i + 1] = d[i + 2] = g;
+/* ---------- OCR 前處理與多輪辨識 ----------
+   實測常見失敗：卡匣在畫面中偏小、名字是卡面下方小字、塑膠反光/陰影。
+   對策：先自動裁出卡匣本體，再依序嘗試多個「區域×前處理×PSM」組合：
+   名字區放大（灰階銳化）→ 卡面下方 → 名字區自適應二值化 → 右下卡號區
+   （只認數字與 -）→ 名字區反白 → 整張 → 上下顛倒的名字區。
+   精確名稱/已知卡號一出現就停；模糊比對先記著、跑完所有輪次才採用，
+   避免第一輪誤讀就認錯隻。全部失敗時給最接近的候選清單點選。 */
+/* 自動裁切卡匣本體：用邊緣＋飽和度找卡面範圍（背景通常較單調），
+   卡匣在照片裡偏小時把名字放大到可辨識；判斷不可靠就用原圖。 */
+function autoCropCard(canvas) {
+  try {
+    var W = 240, H = Math.max(8, Math.round(canvas.height * W / canvas.width));
+    var small = document.createElement("canvas");
+    small.width = W; small.height = H;
+    var sctx = small.getContext("2d");
+    sctx.drawImage(canvas, 0, 0, W, H);
+    var d = sctx.getImageData(0, 0, W, H).data;
+    var gray = new Float32Array(W * H), active = new Uint8Array(W * H);
+    for (var i = 0; i < W * H; i++) {
+      var r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+      gray[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (Math.max(r, g, b) - Math.min(r, g, b) > 115) active[i] = 1;
+    }
+    for (var y = 0; y < H - 1; y++)
+      for (var x = 0; x < W - 1; x++) {
+        var idx = y * W + x;
+        if (Math.abs(gray[idx + 1] - gray[idx]) + Math.abs(gray[idx + W] - gray[idx]) > 42)
+          active[idx] = 1;
       }
-      ctx.putImageData(img, 0, 0);
-    } catch (e) {}
-    return c;
+    function bounds(profile) {
+      var peak = 0, peakAt = 0;
+      profile.forEach(function (v, i2) { if (v > peak) { peak = v; peakAt = i2; } });
+      if (peak < 0.16) return null;
+      var thr = Math.max(0.09, peak * 0.30), lo = peakAt, hi = peakAt, gap = 0;
+      while (lo > 0 && gap <= 2) { lo--; gap = profile[lo] > thr ? 0 : gap + 1; }
+      lo += gap; gap = 0;
+      while (hi < profile.length - 1 && gap <= 2) { hi++; gap = profile[hi] > thr ? 0 : gap + 1; }
+      hi -= gap;
+      return [lo, hi];
+    }
+    var rowProfile = [];
+    for (var y2 = 0; y2 < H; y2++) {
+      var sum = 0;
+      for (var x2 = 0; x2 < W; x2++) sum += active[y2 * W + x2];
+      rowProfile.push(sum / W);
+    }
+    var rows = bounds(rowProfile);
+    if (!rows) return canvas;
+    var colProfile = [];
+    for (var x3 = 0; x3 < W; x3++) {
+      var sum2 = 0;
+      for (var y3 = rows[0]; y3 <= rows[1]; y3++) sum2 += active[y3 * W + x3];
+      colProfile.push(sum2 / (rows[1] - rows[0] + 1));
+    }
+    var cols = bounds(colProfile);
+    if (!cols) return canvas;
+    var fx = cols[0] / W, fw = (cols[1] - cols[0] + 1) / W;
+    var fy = rows[0] / H, fh = (rows[1] - rows[0] + 1) / H;
+    fx = Math.max(0, fx - 0.025); fy = Math.max(0, fy - 0.025);
+    fw = Math.min(1 - fx, fw + 0.05); fh = Math.min(1 - fy, fh + 0.05);
+    var aspect = (fw * canvas.width) / (fh * canvas.height);
+    if (fw < 0.30 || fh < 0.30 || fw * fh > 0.96 || aspect < 0.35 || aspect > 2.6)
+      return canvas;
+    var out = document.createElement("canvas");
+    out.width = Math.round(fw * canvas.width);
+    out.height = Math.round(fh * canvas.height);
+    out.getContext("2d").drawImage(canvas,
+      fx * canvas.width, fy * canvas.height, out.width, out.height,
+      0, 0, out.width, out.height);
+    return out;
+  } catch (e) { return canvas; }
+}
+/* 裁出區域、放大到 targetW、加白邊（quiet zone），再依 mode 前處理：
+   gray 灰階＋拉對比＋銳化；adaptive 自適應二值化（抗反光/陰影）；
+   invert 反白（讀深色標籤上的白字）。 */
+function prepOcrCanvas(src, region, targetW, mode, rotate180) {
+  var sx = Math.round(region.x * src.width), sy = Math.round(region.y * src.height);
+  var sw = Math.max(8, Math.round(region.w * src.width));
+  var sh = Math.max(8, Math.round(region.h * src.height));
+  var scale = targetW / sw;
+  var iw = Math.round(sw * scale), ih = Math.round(sh * scale);
+  var pad = 44;
+  var c = document.createElement("canvas");
+  c.width = iw + pad * 2; c.height = ih + pad * 2;
+  var ctx = c.getContext("2d");
+  ctx.fillStyle = mode === "invert" ? "#000" : "#fff";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  if (rotate180) {
+    ctx.save();
+    ctx.translate(c.width, c.height);
+    ctx.rotate(Math.PI);
+    ctx.drawImage(src, sx, sy, sw, sh, pad, pad, iw, ih);
+    ctx.restore();
+  } else {
+    ctx.drawImage(src, sx, sy, sw, sh, pad, pad, iw, ih);
   }
-  var w = canvas.width, h = canvas.height;
+  try {
+    var img = ctx.getImageData(0, 0, c.width, c.height), d = img.data;
+    var w = c.width, h = c.height, n = w * h;
+    var gray = new Float32Array(n);
+    for (var i = 0; i < n; i++)
+      gray[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    var out = new Float32Array(n);
+    if (mode === "adaptive") {
+      var integral = new Float64Array((w + 1) * (h + 1));
+      for (var y = 0; y < h; y++) {
+        var rowSum = 0;
+        for (var x = 0; x < w; x++) {
+          rowSum += gray[y * w + x];
+          integral[(y + 1) * (w + 1) + x + 1] = integral[y * (w + 1) + x + 1] + rowSum;
+        }
+      }
+      var half = Math.max(12, Math.round(w / 44));
+      for (var y2 = 0; y2 < h; y2++)
+        for (var x2 = 0; x2 < w; x2++) {
+          var x0 = Math.max(0, x2 - half), x1 = Math.min(w - 1, x2 + half);
+          var y0 = Math.max(0, y2 - half), y1 = Math.min(h - 1, y2 + half);
+          var area = (x1 - x0 + 1) * (y1 - y0 + 1);
+          var sum = integral[(y1 + 1) * (w + 1) + x1 + 1] - integral[y0 * (w + 1) + x1 + 1]
+            - integral[(y1 + 1) * (w + 1) + x0] + integral[y0 * (w + 1) + x0];
+          out[y2 * w + x2] = gray[y2 * w + x2] < sum / area - 13 ? 0 : 255;
+        }
+    } else {
+      var sharp = new Float32Array(n);
+      for (var y3 = 0; y3 < h; y3++)
+        for (var x3 = 0; x3 < w; x3++) {
+          var idx = y3 * w + x3;
+          var up = gray[Math.max(0, y3 - 1) * w + x3];
+          var dn = gray[Math.min(h - 1, y3 + 1) * w + x3];
+          var lf = gray[y3 * w + Math.max(0, x3 - 1)];
+          var rt = gray[y3 * w + Math.min(w - 1, x3 + 1)];
+          sharp[idx] = gray[idx] + 0.55 * (4 * gray[idx] - up - dn - lf - rt);
+        }
+      for (var i2 = 0; i2 < n; i2++) {
+        var g = clampNum((sharp[i2] - 128) * 1.4 + 128, 0, 255);
+        out[i2] = mode === "invert" ? 255 - g : g;
+      }
+    }
+    for (var i3 = 0; i3 < n; i3++) d[i3 * 4] = d[i3 * 4 + 1] = d[i3 * 4 + 2] = out[i3];
+    ctx.putImageData(img, 0, 0);
+  } catch (e) {}
+  return c;
+}
+function ocrRounds(canvas, prefix) {
+  var nameBand = { x: 0, y: 0.63, w: 0.82, h: 0.37 };
+  var bottom = { x: 0, y: 0.47, w: 1, h: 0.53 };
+  var full = { x: 0, y: 0, w: 1, h: 1 };
+  var corner = { x: 0.40, y: 0.64, w: 0.60, h: 0.36 };
+  var topBand = { x: 0.18, y: 0, w: 0.82, h: 0.37 };
+  function round(label, region, targetW, mode, psm, extra) {
+    var r = { label: (prefix || "") + label, psm: psm,
+      make: function () {
+        return prepOcrCanvas(canvas, region, targetW, mode, !!(extra && extra.rotate));
+      } };
+    if (extra && extra.whitelist) r.whitelist = extra.whitelist;
+    return r;
+  }
   return [
-    make(0, Math.round(h * 0.52), w, Math.round(h * 0.48), 1600),
-    make(0, 0, w, h, 1400)
+    round("🔍 辨識卡面名字…", nameBand, 2000, "gray", "6"),
+    round("🔍 辨識卡面下方…", bottom, 1800, "gray", "11"),
+    round("🔍 換個方式辨識名字…", nameBand, 2000, "adaptive", "6"),
+    round("🔍 辨識右下卡號…", corner, 1500, "adaptive", "6", { whitelist: "0123456789-" }),
+    round("🔍 反白辨識名字…", nameBand, 2000, "invert", "6"),
+    round("🔍 辨識整張卡匣…", full, 1600, "gray", "11"),
+    round("🔍 卡匣可能上下顛倒，再辨識一次…", topBand, 2000, "gray", "6", { rotate: true })
   ];
 }
 async function ocrDetectInCanvas(canvas, onStatus) {
   var worker = await getOcrWorker(onStatus);
-  var variants = ocrCanvasVariants(canvas);
-  var rawAll = "", fallback = null;
-  for (var i = 0; i < variants.length; i++) {
-    if (onStatus) onStatus(i === 0 ? "🔍 正在辨識卡面名字和卡號…" : "🔍 再辨識整張卡匣一次…");
-    var ret = await worker.recognize(variants[i]);
+  var cropped = autoCropCard(canvas);
+  var rounds = ocrRounds(cropped, "");
+  /* 自動裁切若裁錯，原圖再補兩輪（名字區＋卡面下方） */
+  if (cropped !== canvas) rounds = rounds.concat(ocrRounds(canvas, "原圖").slice(0, 2));
+  var rawAll = "", bestFuzzy = null, fallback = null;
+  for (var i = 0; i < rounds.length; i++) {
+    ocrRoundLabel = rounds[i].label + "（第 " + (i + 1) + "/" + rounds.length + " 輪）";
+    if (onStatus) onStatus(ocrRoundLabel);
+    await worker.setParameters({ tessedit_pageseg_mode: rounds[i].psm,
+      tessedit_char_whitelist: rounds[i].whitelist || "" });
+    var ret = await worker.recognize(rounds[i].make());
     var text = (ret && ret.data && ret.data.text) || "";
     rawAll = rawAll ? rawAll + "\n" + text : text;
     var r = matchScanText(text);
-    if (r.dexId) { r.raw = rawAll; return r; }
+    if (r.dexId && r.confidence !== "fuzzy") { r.raw = rawAll; ocrRoundLabel = ""; return r; }
+    if (r.dexId && (!bestFuzzy || (r.score || 9) < (bestFuzzy.score || 9))) bestFuzzy = r;
     if (!fallback || (r.cardNo && !fallback.cardNo)) fallback = r;
   }
-  fallback = fallback || { dexId: null, via: null, matched: null, cardNo: null };
-  fallback.raw = rawAll;
-  return fallback;
+  ocrRoundLabel = "";
+  if (!bestFuzzy) {
+    var combined = matchScanText(rawAll);
+    if (combined.dexId) bestFuzzy = combined;
+  }
+  var out = bestFuzzy || fallback || { dexId: null, via: null, matched: null, cardNo: null };
+  out.raw = rawAll;
+  if (!out.dexId) out.suggestions = suggestDexFromText(rawAll, 8);
+  return out;
+}
+/* 清晰度分數（Laplacian 變異數，取卡面下半）：連拍幾張挑最不糊的辨識 */
+function canvasSharpness(canvas) {
+  try {
+    var W = 320, H = Math.max(8, Math.round(canvas.height * W / canvas.width));
+    var small = document.createElement("canvas");
+    small.width = W; small.height = H;
+    var ctx = small.getContext("2d");
+    ctx.drawImage(canvas, 0, 0, W, H);
+    var d = ctx.getImageData(0, 0, W, H).data;
+    var gray = new Float32Array(W * H);
+    for (var i = 0; i < W * H; i++)
+      gray[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    var mean = 0, count = 0, vals = [];
+    for (var y = Math.floor(H * 0.4); y < H - 1; y++)
+      for (var x = 1; x < W - 1; x++) {
+        var idx = y * W + x;
+        var lap = 4 * gray[idx] - gray[idx - 1] - gray[idx + 1] - gray[idx - W] - gray[idx + W];
+        vals.push(lap); mean += lap; count++;
+      }
+    if (!count) return 0;
+    mean /= count;
+    var variance = 0;
+    vals.forEach(function (v) { variance += (v - mean) * (v - mean); });
+    return variance / count;
+  } catch (e) { return 0; }
 }
 /* 完整辨識：條碼 → TextDetector（有支援的瀏覽器）→ OCR（iOS Safari 走這條）。
    live=true 時只做即時的條碼/TextDetector，不跑 OCR（拍照後才 OCR）。 */
@@ -5015,6 +5372,7 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
   const [cardNoMsg, setCardNoMsg] = useState("");
   const [pendingChain, setPendingChain] = useState(null); // 分支進化家長選的進化鏈
   const [pickQuery, setPickQuery] = useState(""); // 點選搜尋（全圖鑑名稱）
+  const [suggestions, setSuggestions] = useState([]); // 辨識失敗時最接近的候選 dexId 清單
   const [detecting, setDetecting] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
   const [hasTorch, setHasTorch] = useState(false);
@@ -5023,6 +5381,8 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
   const dragRef = useRef(null), busyRef = useRef(false), foundRef = useRef(null), ignoreRef = useRef({ id: null, until: 0 });
   foundRef.current = found;
   const autoDetect = !!(window.BarcodeDetector || window.TextDetector);
+  /* 開掃描就先在背景下載 OCR 辨識資料，按快門時不用等第一次下載 */
+  useEffect(() => { getOcrWorker(null).catch(() => {}); }, []);
   const stopStream = useCallback(() => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
@@ -5044,7 +5404,7 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
       }
       stopStream();
       const tries = [
-        { video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false },
+        { video: { facingMode: { ideal: facing }, width: { ideal: 2560 }, height: { ideal: 1920 } }, audio: false },
         { video: { facingMode: facing }, audio: false },
         { video: true, audio: false }
       ];
@@ -5071,6 +5431,11 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
         const caps = track && track.getCapabilities ? track.getCapabilities() : {};
         setHasTorch(!!caps.torch);
       } catch (e) { setHasTorch(false); }
+      try {
+        const focusTrack = stream.getVideoTracks()[0];
+        if (focusTrack && focusTrack.applyConstraints)
+          await focusTrack.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
+      } catch (e) {}
       const v = videoRef.current;
       if (v) {
         v.srcObject = stream;
@@ -5085,12 +5450,12 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
     const st = stageRef.current;
     if (!st || !st.clientWidth || !st.clientHeight) return;
     const sw = st.clientWidth, sh = st.clientHeight;
-    let h = 0.82, w = a * h * sh / sw;
+    let h = 0.88, w = a * h * sh / sw;
     if (w > 0.92) { w = 0.92; h = w * sw / (a * sh); }
     if (h > 0.92) { h = 0.92; w = a * h * sh / sw; }
     setFrame({ x: (1 - w) / 2, y: (1 - h) / 2, w, h });
   }, []);
-  useEffect(() => { applyAspect(0.78); }, [applyAspect]);
+  useEffect(() => { applyAspect(0.72); }, [applyAspect]);
   /* 把裁切框內的畫面擷取成 canvas（扣除 object-fit: cover 的裁邊；前鏡頭鏡像還原） */
   const drawCrop = useCallback((maxW) => {
     const v = videoRef.current, st = stageRef.current;
@@ -5131,8 +5496,9 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
     }, 700);
     return () => { alive = false; clearInterval(timer); };
   }, [phase, found, autoDetect, drawCrop]);
-  /* 拍照/相簿照片後完整辨識：名稱（繁中/日文/英文）為主、卡號為輔，iOS 走 OCR */
-  const runDetection = async (canvas) => {
+  /* 拍照/相簿照片後完整辨識：名稱（繁中/日文/英文）為主、卡號為輔，iOS 走 OCR。
+     第一張辨識不到時自動換連拍的備援照片再試；還是不行就給最接近候選點選。 */
+  const runDetection = async (canvas, altCanvas) => {
     setFound(null);
     setFoundInfo(null);
     setPendingChain(null);
@@ -5140,23 +5506,43 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
     setOcrError("");
     setUnknownCardNo("");
     setCardNoMsg("");
+    setSuggestions([]);
     setOcrStatus("🔍 正在辨識卡匣…");
     setDetecting(true);
     try {
-      const r = await detectInCanvas(canvas, setOcrStatus, false);
+      let r = await detectInCanvas(canvas, setOcrStatus, false);
+      if (!r.dexId && altCanvas && !r.ocrError) {
+        setOcrStatus("🔍 換連拍的另一張照片再辨識…");
+        const r2 = await detectInCanvas(altCanvas, setOcrStatus, false);
+        if (r2.dexId) r = r2;
+        else r = { ...r, raw: [r.raw, r2.raw].filter(Boolean).join("\n"),
+          cardNo: r.cardNo || r2.cardNo,
+          suggestions: (r2.suggestions && r2.suggestions.length) ? r2.suggestions : r.suggestions };
+      }
       setOcrText((r.raw || "").trim());
       if (r.ocrError) setOcrError(r.ocrError);
       if (r.dexId) { sfx.correct(); acceptFound(r); }
-      else if (r.cardNo) setUnknownCardNo(r.cardNo);
+      else {
+        if (r.cardNo) setUnknownCardNo(r.cardNo);
+        if (r.suggestions && r.suggestions.length) setSuggestions(r.suggestions);
+      }
     } finally { setDetecting(false); setOcrStatus(""); }
   };
   const capture = async () => {
     sfx.tap();
-    const canvas = drawCrop(1600);
-    if (!canvas) return;
-    setCapturedUrl(canvas.toDataURL("image/jpeg", 0.92));
+    /* 連拍 3 張挑最清晰的辨識（糊掉/反光的自動淘汰），
+       第一張辨識不到時還會自動換第二清晰的再試一次 */
+    const frames = [];
+    for (let i = 0; i < 3; i++) {
+      const c = drawCrop(2200);
+      if (c) frames.push(c);
+      if (i < 2) await new Promise((resolve) => setTimeout(resolve, 180));
+    }
+    if (!frames.length) return;
+    frames.sort((a, b) => canvasSharpness(b) - canvasSharpness(a));
+    setCapturedUrl(frames[0].toDataURL("image/jpeg", 0.92));
     setPhase("captured");
-    await runDetection(canvas);
+    await runDetection(frames[0], frames[1] || null);
   };
   const retake = () => {
     sfx.tap();
@@ -5167,6 +5553,7 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
     setOcrError("");
     setUnknownCardNo("");
     setCardNoMsg("");
+    setSuggestions([]);
     setCapturedUrl("");
     if (streamRef.current) setPhase("live");
     else { setPhase("starting"); setRetryKey((k) => k + 1); }
@@ -5178,7 +5565,7 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = async () => {
-      const sc = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const sc = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(img.naturalWidth * sc);
       canvas.height = Math.round(img.naturalHeight * sc);
@@ -5280,9 +5667,21 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
   const baseEntry = displayChain ? ensureDexEntry(displayChain[0]) : null;
   const branchOpts = foundEntry ? branchOptionsForChain(chainForDex(found)) : [];
   const scannedStage = displayChain ? displayChain.indexOf(found) + 1 : 1;
+  const renderPickBtn = (dexId, extraClass) => {
+    const e = ensureDexEntry(dexId);
+    const chain = defaultChainForDex(dexId);
+    const stage = chain.indexOf(dexId) + 1;
+    return el("button", { key: dexId,
+        className: "cam-pick-btn" + (extraClass ? " " + extraClass : ""),
+        onClick: () => pickDex(dexId),
+        "aria-label": `這張卡匣是${e.name}，加入${trainer.name}營地` },
+      el(CreatureSVG, { dexId, stage, size: 52 }),
+      el("span", null, e.name),
+      el("span", { className: "cam-pick-sub" }, `#${dexId} ${"⭐".repeat(stage)}${chain.length === 1 ? " 無法進化" : ""} ❤️${hpForChain(chain, 1)}${e.cardNos && e.cardNos.length ? "・" + e.cardNos.join("、") : ""}`));
+  };
   const hint = phase === "starting" ? "正在打開鏡頭…請允許相機權限 📷"
     : phase === "captured" ? (detecting ? (ocrStatus || "🔍 正在辨識卡匣…") : found ? "掃到了！🎉" : "這張卡匣是誰？點一下就加入營地 👇")
-    : "把卡匣放進框框裡，卡面下方的名字和右下卡號也要入鏡，按快門辨識 🎴";
+    : "卡匣填滿框框、名字對準左下綠框，避開反光再按快門 🎴";
   return el("div", { className: "cam-overlay", role: "dialog", "aria-modal": "true", "aria-label": "鏡頭掃描卡匣" },
     el("div", { className: "cam-head" },
       el("div", null,
@@ -5306,6 +5705,11 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
         el("span", { className: "cam-corner tl" }), el("span", { className: "cam-corner tr" }),
         el("span", { className: "cam-corner bl" }), el("span", { className: "cam-corner br" }),
         phase === "live" && el("span", { className: "cam-scanline" }),
+        phase === "live" && el("span", { className: "cam-frame-tip" }, "卡匣填滿框框"),
+        phase === "live" && el("span", { className: "cam-zone cam-zone-name" },
+          el("span", null, "名字放這裡")),
+        phase === "live" && el("span", { className: "cam-zone cam-zone-cardno" },
+          el("span", null, "卡號")),
         el("span", { className: "cam-resize", "data-handle": "resize", "aria-hidden": "true" }, "↘")),
       phase !== "error" && el("div", { className: "cam-hint", role: "status" }, hint),
       phase === "error" && el("div", { className: "cam-error" },
@@ -5327,6 +5731,7 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
           el("p", null, `#${found} ${"⭐".repeat(scannedStage)} ❤️ ${hpForChain(displayChain, 1)} HP（${heartsForChain(displayChain, 1)}顆心）`),
           foundInfo && foundInfo.via && el("p", { style: { color: "#0284c7", fontSize: 16 } },
             `🔍 辨識依據：${foundInfo.via}「${foundInfo.matched}」` +
+            (foundInfo.confidence === "fuzzy" ? "（有點像，請確認是不是它）" : "") +
             (foundInfo.cardNo && foundInfo.via !== "卡號" ? `・卡號 ${foundInfo.cardNo}` : "")),
           el("p", null, displayChain.length === 1
             ? `無法進化，天生 ❤️ ${hpForChain(displayChain, 1)} HP（8顆心），不用進化挑戰，加入${trainer.name}營地一起對戰吧！`
@@ -5365,6 +5770,10 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
           el("b", null, `辨識到卡號 ${unknownCardNo}`),
           "，但還不在圖鑑對照表裡，先點選下面的寶可夢加入。"),
         ocrText && el("div", null, el("b", null, "辨識到的文字："), ocrText.replace(/\s+/g, " ").slice(0, 300))),
+      !detecting && !found && suggestions.length > 0 && !pickQuery.trim() && el("div", null,
+        el("div", { className: "cam-picker-title" }, "🤔 辨識不太確定，最接近的可能是（點一下加入）："),
+        el("div", { className: "cam-suggest-grid" },
+          suggestions.map((dexId) => renderPickBtn(dexId, "cam-suggest-btn")))),
       !detecting && el("div", { className: "cam-cardno-row" },
         el("span", { style: { fontWeight: 900, color: "#475569" } }, "或輸入卡面右下卡號："),
         el("input", { className: "cam-cardno-input", value: cardNoInput,
@@ -5378,17 +5787,8 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
           placeholder: "🔍 搜尋全圖鑑：中文/日文/英文名", "aria-label": "搜尋寶可夢名稱",
           onChange: (e) => setPickQuery(e.target.value) })),
       el("div", { className: "cam-picker-grid" },
-        (pickQuery.trim() ? searchDexIndex(pickQuery, 20) : CURATED_DEX_IDS).map((dexId) => {
-          const e = ensureDexEntry(dexId);
-          const chain = defaultChainForDex(dexId);
-          const stage = chain.indexOf(dexId) + 1;
-          return el("button", { key: dexId, className: "cam-pick-btn",
-              onClick: () => pickDex(dexId),
-              "aria-label": `這張卡匣是${e.name}，加入${trainer.name}營地` },
-            el(CreatureSVG, { dexId, stage, size: 52 }),
-            el("span", null, e.name),
-            el("span", { className: "cam-pick-sub" }, `#${dexId} ${"⭐".repeat(stage)}${chain.length === 1 ? " 無法進化" : ""} ❤️${hpForChain(chain, 1)}${e.cardNos && e.cardNos.length ? "・" + e.cardNos.join("、") : ""}`));
-        })),
+        (pickQuery.trim() ? searchDexIndex(pickQuery, 20) : CURATED_DEX_IDS)
+          .map((dexId) => renderPickBtn(dexId))),
       pickQuery.trim() && searchDexIndex(pickQuery, 1).length === 0 &&
         el("div", { className: "cam-picker-title", style: { marginTop: 8 } }, "找不到這隻，換個名字試試（中文/日文/英文都可以）")),
     phase !== "error" && el("div", { className: "cam-controls" },

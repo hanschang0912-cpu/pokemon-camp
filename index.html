@@ -42,19 +42,26 @@
      平手不重猜，雙方各答一題攻擊一次；攻擊題型不連續重複、內容也不跟上一題重複；
      對戰血量只顯示愛心；猜拳按鈕按下無縮放動畫（投影遊玩看不出選了哪一個）；
      對戰初級題目混有顏色辨識挑戰：語音播放「請選出某色」，
-     小朋友點大色塊作答，有「再聽一次」重播鈕與答後語音回饋；語音播放是通用機制
-     （speakText/speakQuestion/SpeakButton，題目帶 speech/speechLang/speechAuto 欄位），
-     之後注音/英文挑戰的出題函式回傳同樣欄位即可共用（英文 speechLang 用 en-US）；
+     小朋友點大色塊作答，有「再聽一次」重播鈕與答後語音回饋；
+     對戰中級題目混有注音辨識挑戰：語音唸注音符號（如「ㄅ」），
+     小朋友從三個大選項選出正確注音，答後語音回饋帶例詞（如「包包的ㄅ」），
+     題型在數學/記憶翻牌/注音之間輪替、不連續重複，答錯一樣攻擊失敗被閃過；
+     語音播放是通用機制（speakText/speakQuestion/SpeakButton，
+     題目帶 speech/speechLang/speechAuto 欄位），
+     之後英文挑戰的出題函式回傳同樣欄位即可共用（英文 speechLang 用 en-US）；
      挑戰系統是可擴充 registry（CHALLENGE_TYPES：類型/出題/過關/每日次數/獎勵抽離），
      存檔 saveVersion=2、trainers[id].challenges[typeId]，舊存檔自動 migration 補預設、不遺失進度，
      未來加注音/英文挑戰只需在 registry 加一筆；對戰獎勵發給 BATTLE_REWARD_CHALLENGE_TYPE 指定的挑戰；
      對戰先選隊：哥哥/弟弟各自從自己營地（最多 10 隻）選 3 隻並決定出戰順序（營地不足 3 隻先選全部），
-     倒下依順序換下一隻，整隊倒下才分勝負；贏家多拿 1 次進化數學挑戰機會（每日對戰獎勵上限 +2 次，隔天重置），
+     倒下依順序換下一隻，整隊倒下才分勝負；選隊後進入選出題難度環節：
+     雙方各自選自己的難度（初/中/高級，兩邊都要點選確認才能開始對戰），
+     選好就定下來，對戰中猜拳圖示下方只顯示該難度標籤、不可點改
+     （免得小朋友一直想按難度按鈕）；再來一局沿用同樣難度，重新選隊才重選；贏家多拿 1 次進化數學挑戰機會（每日對戰獎勵上限 +2 次，隔天重置），
      POKEMON_DB 每隻另有 dexUrl 連回官方圖鑑頁；
      全新開始／重置存檔後哥哥與弟弟營地都是空的（沒有預設寶可夢），空營地引導掃描卡匣
      或從圖鑑加入第一隻，對戰選隊與進化挑戰在空營地顯示友善提示；既有存檔的營地
      原樣保留，不會被自動清空、也不會被自動補上寶可夢；
-     版面以橫放（iPad／手機 landscape）為主，分成營地／掃描／進化挑戰／雙人對戰／圖鑑／家長區六個分頁，每一頁都在一個螢幕內顯示完、不需要滑動（圖鑑一條進化鏈一頁、搜尋結果分頁，選隊與對戰依螢幕高度自動縮放）；
+     版面以橫放（iPad／手機 landscape）為主，分成營地／掃描／進化挑戰／雙人對戰／圖鑑／家長區六個分頁，每一頁都在一個螢幕內顯示完、不需要滑動（圖鑑一條進化鏈一頁、搜尋結果分頁；圖鑑進化鏈再多也不撐爆頁面：下方換頁列固定一列，只顯示目前位置附近的幾條鏈標籤（依螢幕寬度 3/5/7 個）＋上一條/下一條循環換頁＋第幾條/共幾條，找特定寶可夢用搜尋分頁；卡片本身已顯示名字/進化階段/血量，右上不再重複列進化鏈與血量；選隊與對戰依螢幕高度自動縮放）；
      存檔匯出/匯入（家長區，需解鎖）：匯出優先用 Web Share API 分享 JSON 存檔檔
      （含 saveVersion/匯出日期，可存到檔案 App 或 AirDrop；App 內 webview 下載常存不進裝置），
      不支援分享時複製存檔文字＋顯示內容供手動複製，下載 JSON 保留為備選；
@@ -175,8 +182,8 @@
     .battle-creature img, .battle-creature svg { max-height: 96px; width: auto; }
     .battle-rps-btn { height: 74px !important; }
     .battle-rps-btn .rps-icon { font-size: 40px !important; }
-    .battle-tier button { min-height: 38px !important; padding: 2px 4px !important; font-size: 15px !important; }
-    .battle-tier button span { display: inline !important; font-size: 17px !important; }
+    .battle-tier-display { min-height: 34px !important; font-size: 15px !important; }
+    .battle-tier-icon { font-size: 17px !important; }
     .battle-center { padding: 10px 12px !important; }
     .battle-center .opt-btn { height: 76px !important; font-size: 42px !important; }
     .battle-message { font-size: 20px !important; }
@@ -216,7 +223,7 @@
   .type-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; color: #fff; font-weight: 900; padding: 2px 12px; font-size: 16px; border: 3px solid rgba(255,255,255,.85); box-shadow: 0 4px 10px rgba(0,0,0,.2); white-space: nowrap; }
   .type-badge.small { font-size: 13px; padding: 0 9px; border-width: 2px; }
 
-  /* ---------- 語音題目（數學/顏色/記憶翻牌；之後注音/英文挑戰共用同一套） ---------- */
+  /* ---------- 語音題目（數學/顏色/注音/記憶翻牌；之後英文挑戰共用同一套） ---------- */
   .speak-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; padding: 8px 26px; border-radius: 999px; border: 4px solid #d97706; background: linear-gradient(180deg,#fde68a,#fbbf24); color: #78350f; font-weight: 900; font-size: 22px; box-shadow: 0 6px 0 #b45309; }
   .speak-btn.compact { min-height: 52px; font-size: 19px; padding: 5px 20px; }
   .speak-btn .speak-icon { font-size: 28px; line-height: 1; animation: speakWiggle 1.2s ease-in-out infinite; }
@@ -230,6 +237,9 @@
   .color-opt-btn.is-dimmed { opacity: .32; filter: grayscale(.55); }
   .color-opt-mark { position: relative; z-index: 1; display: block; font-size: 44px; line-height: 1.1; text-shadow: 0 3px 0 rgba(0,0,0,.3); }
   .color-opt-label { position: absolute; z-index: 1; left: 50%; bottom: 7px; transform: translateX(-50%); background: rgba(255,255,255,.94); color: #1e293b; border-radius: 999px; padding: 1px 14px; font-size: 19px; font-weight: 900; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+  /* 注音選項：單一符號放大顯示，字型確保注音符號正確呈現 */
+  .zhuyin-opt-btn { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; line-height: 1; }
+  .battle-center .opt-btn.zhuyin-opt-btn, .battle-q-card .opt-btn.zhuyin-opt-btn { font-size: clamp(44px, 11dvh, 68px) !important; }
   @media (prefers-reduced-motion: reduce) {
     .speak-btn .speak-icon, .listen-visual .listen-ear { animation: none; }
   }
@@ -444,7 +454,26 @@
     45% { opacity: 1; }
     100% { transform: translate(-50%,-50%) scale(1.3) rotate(20deg); opacity: 1; }
   }
-  .evo-hp { font-size: clamp(19px, 5vw, 26px); font-weight: 900; color: #f43f5e; margin-top: 6px; line-height: 1.3; }
+  .evo-hp { font-size: clamp(19px, 5vw, 26px); font-weight: 900; color: #f43f5e; margin-top: 6px; line-height: 1.35; }
+  /* 血量提示固定兩行：第一行 HP 變化、第二行顆心數變化，各行不被斷字 */
+  .evo-hp-line { display: block; white-space: nowrap; }
+
+  /* ---------- 提示／彈窗文字換行：整段換行、不拆字 ----------
+     line-break strict：標點不落行首、括號不被拆開；
+     text-wrap balance：短提示兩行平均分，不留單字孤行（如「吧！」獨占一行）；
+     .nb：數字/顆心/次數等小片段整段不拆，要換行就整段一起換。 */
+  body { line-break: strict; }
+  .nb { white-space: nowrap; }
+  .toast-msg, .evo-card, .parent-card, .parent-note, .parent-current,
+  .camp-scene, .camp-hint, .scan-intro, .dex-section, .dex-empty-banner,
+  .challenge-card, .battle-center, .battle-empty-card, .battle-message,
+  .team-select-wrap, .team-hint, .team-start-msg, .reward-banner, .ko-reward,
+  .cam-hint, .cam-subtitle, .cam-picker-title, .cam-privacy,
+  .cam-error-card, .cam-found-card, .battle-q-card, .parent-lock-card,
+  .rps-cover-card, .save-card, .save-error, .save-info, .save-warning,
+  .memory-status, .attack-title, .dex-card-sub, .cam-pick-sub
+  { text-wrap: balance; overflow-wrap: break-word; }
+  .dex-intro, .scan-desc, .battle-footer { text-wrap: pretty; overflow-wrap: break-word; }
   .evo-dots { font-size: 20px; letter-spacing: 6px; margin-top: 8px; }
   .evo-skip-btn { margin-top: 10px; min-height: 60px; padding: 6px 34px; border-radius: 999px; border: 4px solid #cbd5e1; border-bottom-width: 7px; background: #f1f5f9; color: #475569; font-weight: 900; font-size: 21px; }
   .evo-done-btn { margin-top: 14px; width: 100%; height: 80px; border-radius: 999px; border: 0; border-bottom: 8px solid #16a34a; background: #4ade80; color: #fff; font-weight: 900; font-size: 32px; }
@@ -453,7 +482,7 @@
     .evo-top { font-size: 30px; min-height: 34px; }
     .evo-title { font-size: 34px; }
     .evo-subtitle { font-size: 20px; }
-    .evo-stage { width: min(52vw, 250px, 42dvh); }
+    .evo-stage { width: min(52vw, 250px, 34dvh); }
     .evo-hp { font-size: 19px; }
     .evo-done-btn { height: 62px; font-size: 26px; margin-top: 8px; }
     .evo-skip-btn { min-height: 50px; font-size: 18px; margin-top: 6px; }
@@ -512,6 +541,19 @@
   .team-start-msg { font-weight: 900; font-size: clamp(17px, 3vw, 22px); color: #334155; line-height: 1.35; }
   .team-start-btn { margin-top: 6px; width: 100%; max-width: 560px; min-height: 78px; border-radius: 999px; border: 4px solid #f59e0b; border-bottom-width: 9px; background: linear-gradient(180deg,#fde047,#fb923c); color: #fff; font-weight: 900; font-size: clamp(26px, 5vw, 36px); text-shadow: 0 2px 0 rgba(146,64,14,.45); padding: 6px 16px; }
   .team-start-btn:disabled { background: #cbd5e1; border-color: #94a3b8; text-shadow: none; opacity: .75; }
+  /* ---------- 對戰選出題難度：選隊後、開戰前，雙方各自選好定下來 ---------- */
+  .diff-options { display: flex; gap: 10px; margin-top: 10px; flex: 1; min-height: 0; }
+  @media (min-width: 760px) { .diff-options { flex-direction: column; } }
+  .diff-opt-btn { position: relative; flex: 1; min-width: 0; min-height: 128px; border-radius: 1.5rem; border: 4px solid rgba(255,255,255,.95); border-bottom-width: 8px; background: rgba(255,255,255,.92); color: #1e293b; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 6px; line-height: 1.2; }
+  .diff-opt-icon { font-size: 52px; line-height: 1.1; }
+  .diff-opt-label { font-size: 32px; }
+  .diff-opt-desc { font-size: 17px; color: #64748b; }
+  .team-panel.left .diff-opt-btn.selected { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 0 0 3px #7dd3fc; }
+  .team-panel.right .diff-opt-btn.selected { border-color: #ea580c; background: #ffedd5; box-shadow: 0 0 0 3px #fdba74; }
+  .diff-back-btn { flex: none; min-height: 58px; border-radius: 999px; border: 4px solid #fcd34d; border-bottom-width: 7px; background: #fffbeb; color: #92400e; font-weight: 900; font-size: 19px; padding: 6px 20px; }
+  /* 猜拳下方難度標籤：純顯示、不可點（難度開戰前選好定下來） */
+  .battle-tier-display { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; border-radius: 999px; background: rgba(255,255,255,.78); border: 3px solid rgba(255,255,255,.92); color: #475569; font-weight: 900; font-size: 19px; padding: 2px 12px; }
+  .battle-tier-icon { font-size: 23px; line-height: 1; }
 
   /* ---------- 對戰中隊伍條：只顯示已倒下＋出戰中，待命的下一隻先藏起來 ---------- */
   .battle-team-strip { display: flex; gap: 6px; margin-top: 6px; }
@@ -704,7 +746,8 @@
     padding: clamp(8px, 1.8dvh, 18px) clamp(10px, 2vw, 22px); }
   .dex-controls { flex: none; }
   .dex-title { font-size: clamp(22px, 4.4dvh, 34px) !important; line-height: 1.15; white-space: nowrap; }
-  .dex-controls .trainer-btn { flex-wrap: nowrap; font-size: clamp(15px, 2.8dvh, 19px); gap: 5px; padding: 4px 6px; }
+  .dex-controls .trainer-toggle { min-width: 0; }
+  .dex-controls .trainer-btn { flex-wrap: nowrap; min-width: 0; font-size: clamp(15px, 2.8dvh, 19px); gap: 5px; padding: 4px 6px; }
   .dex-controls .trainer-count { white-space: nowrap; font-size: 13px; }
   .dex-controls .trainer-btn > span:first-child { white-space: nowrap; }
   .dex-intro { font-size: clamp(12px, 2.2dvh, 15px); line-height: 1.45; }
@@ -714,8 +757,6 @@
   .dex-clear-btn { min-height: clamp(42px, 7dvh, 52px); padding: 4px 18px; border-radius: 999px;
     border: 3px solid #cbd5e1; border-bottom-width: 6px; background: #f1f5f9; color: #475569; font-weight: 900; font-size: 16px; }
   .dex-body { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: clamp(6px, 1.4dvh, 12px); }
-  .dex-chain-title { flex: none; font-size: clamp(17px, 3.4dvh, 25px) !important; line-height: 1.3; }
-  .dex-chain-title span { font-size: clamp(12px, 2.4dvh, 16px) !important; }
   .dex-grid { flex: 1; min-height: 0; gap: clamp(6px, 1.4dvh, 12px); }
   .dex-grid-chain { width: 100%; max-width: 980px; margin: clamp(4px, 1dvh, 8px) auto 0; }
   .dex-grid-search { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; width: 100%; max-width: 980px; margin: 0 auto; }
@@ -725,23 +766,32 @@
   .dex-card-name { font-size: clamp(18px, 3.6dvh, 24px) !important; }
   .dex-desc { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
   .dex-scan-btn, .dex-official-btn { flex: none; min-height: clamp(40px, 7dvh, 52px); margin-top: clamp(4px, 1dvh, 8px); font-size: clamp(14px, 2.6dvh, 16px); }
+  /* 換頁列固定一列：進化鏈再多，標籤只顯示目前附近幾條（JS 依寬度給 3/5/7 個），
+     不換行、不擠壓卡片高度；標籤太長自動縮小省略，上一條/下一條永遠點得到 */
   .dex-pager { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px;
-    flex-wrap: wrap; margin-top: clamp(6px, 1.4dvh, 10px); }
-  .dex-pager-btn { min-height: clamp(42px, 7dvh, 54px); padding: 4px 20px; border-radius: 999px;
+    flex-wrap: nowrap; width: 100%; min-width: 0; margin-top: clamp(6px, 1.4dvh, 10px); }
+  .dex-pager-btn { flex: none; white-space: nowrap; min-height: clamp(42px, 7dvh, 54px); padding: 4px 14px; border-radius: 999px;
     border: 4px solid #38bdf8; border-bottom-width: 7px; background: #e0f2fe; color: #0369a1;
     font-weight: 900; font-size: clamp(15px, 2.8dvh, 19px); }
   .dex-pager-btn:disabled { opacity: .4; }
-  .dex-pager-info { font-weight: 900; color: #475569; font-size: clamp(14px, 2.6dvh, 18px); }
-  .dex-chain-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-  .dex-chain-chip { min-height: clamp(38px, 6.4dvh, 48px); padding: 3px 14px; border-radius: 999px;
-    border: 3px solid #bae6fd; background: #f0f9ff; color: #0369a1; font-weight: 900; font-size: clamp(13px, 2.4dvh, 16px); }
+  .dex-pager-info { flex: none; white-space: nowrap; font-weight: 900; color: #475569; font-size: clamp(14px, 2.6dvh, 18px); }
+  .dex-chain-more { flex: none; font-weight: 900; color: #94a3b8; }
+  .dex-chain-chips { flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; overflow: hidden; }
+  .dex-chain-chip { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    min-height: clamp(38px, 6.4dvh, 48px); padding: 3px 8px; border-radius: 999px;
+    border: 3px solid #bae6fd; background: #f0f9ff; color: #0369a1; font-weight: 900; font-size: clamp(12px, 2.2dvh, 15px); }
   .dex-chain-chip.active { background: #fbbf24; border-color: #d97706; color: #78350f; box-shadow: 0 4px 0 #d97706; }
   .dex-no-result { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 19px; }
   @media (orientation: landscape) and (min-width: 760px) {
     .dex-section { flex-direction: row; gap: clamp(10px, 2vw, 20px); }
-    .dex-controls { width: min(320px, 32vw); display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
-    .dex-body { margin-top: 0; }
-    .dex-search-input { width: 100%; }
+    .dex-controls { width: min(320px, 32vw); min-width: 0; flex: none; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+    /* 左欄不夠寬讓哥哥/弟弟營地並排（弟弟營地會被裁掉），改上下排列、各自滿寬 */
+    .dex-controls .trainer-toggle { flex-direction: column; gap: 8px; }
+    .dex-controls .trainer-btn { flex: none; width: 100%; }
+    .dex-body { margin-top: 0; min-width: 0; }
+    .dex-search-row { flex-wrap: nowrap; width: 100%; }
+    .dex-search-input { flex: 1 1 auto; min-width: 0; width: auto; }
+    .dex-clear-btn { flex: none; padding: 4px 12px; white-space: nowrap; }
   }
 
   /* ---------- 進化挑戰頁 ---------- */
@@ -813,8 +863,13 @@
   .battle-rps-btn .rps-icon { font-size: clamp(32px, 8.5dvh, 60px) !important; }
   .battle-side .min-h-\[104px\] { min-height: 0 !important; }
   .battle-tier { margin-top: clamp(4px, 1dvh, 8px) !important; }
-  .battle-tier button { min-height: clamp(38px, 7.5dvh, 56px) !important; font-size: clamp(13px, 2.6dvh, 18px) !important; }
-  .battle-tier button span { display: inline !important; font-size: clamp(15px, 3dvh, 22px) !important; }
+  .battle-tier-display { min-height: clamp(34px, 6.5dvh, 48px) !important; font-size: clamp(14px, 2.8dvh, 19px) !important; }
+  .battle-tier-icon { font-size: clamp(16px, 3.2dvh, 23px) !important; }
+  .diff-options { gap: clamp(5px, 1.2dvh, 10px); margin-top: clamp(4px, 1dvh, 10px); }
+  .diff-opt-btn { min-height: 0; padding: clamp(4px, 1dvh, 10px) 6px; }
+  .diff-opt-icon { font-size: clamp(30px, 7dvh, 52px); }
+  .diff-opt-label { font-size: clamp(20px, 4.4dvh, 32px); }
+  .diff-opt-desc { font-size: clamp(12px, 2.5dvh, 17px); }
   .strip-slot img, .strip-slot svg { width: auto; height: clamp(24px, 6dvh, 40px); }
   .battle-footer { flex: none; font-size: clamp(11px, 2dvh, 13.5px) !important; line-height: 1.35; }
   .battle-footer button { min-height: 32px !important; }
@@ -932,7 +987,6 @@
     .scan-desc { font-size: 12.5px; line-height: 1.45; }
     .dex-intro { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 12px; }
     .dex-title { font-size: 24px !important; }
-    .dex-chain-title { font-size: 17px !important; }
     .dex-card { padding: 5px; }
     .dex-card img, .dex-card svg { height: 46px; }
     .dex-card-search img, .dex-card-search svg { height: 40px; }
@@ -1030,7 +1084,9 @@
     .strip-state { display: none; }
     .challenge-visual { min-height: 52px; }
     .challenge-card .opt-btn { height: 58px !important; }
-    .dex-intro { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+    .dex-intro { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .dex-controls:has(.dex-empty-banner) .dex-intro { -webkit-line-clamp: 2; }
+    .dex-controls .trainer-toggle { gap: 5px; }
     .dex-card img, .dex-card svg { height: 15dvh; }
     .dex-desc { -webkit-line-clamp: 2; }
     .cam-subtitle, .cam-privacy { display: none; }
@@ -2825,6 +2881,9 @@ var AGE_TIERS = {
   age_6_plus: { label: "大師級", sub: "6 歲+", icon: "🦁", requiredCorrect: 3 }
 };
 var BATTLE_TIER_LABEL = { age_3: "初級", age_5: "中級", age_6_plus: "高級" };
+/* 選難度畫面每個難度底下的題型說明（跟 BATTLE_QUESTION_MIX 對應） */
+var BATTLE_TIER_DESC = { age_3: "數學・顏色・記憶", age_5: "數學・記憶・注音",
+  age_6_plus: "更難的數學・記憶" };
 /* ============================================================
    挑戰系統 registry（可擴充，存檔向後相容）
    ------------------------------------------------------------
@@ -3380,7 +3439,7 @@ function generateQuestion(tier) {
   };
 }
 /* ============================================================
-   語音播放（通用，數學/顏色/記憶翻牌都在用；之後注音/英文直接共用）
+   語音播放（通用，數學/顏色/注音/記憶翻牌都在用；之後英文直接共用）
    ------------------------------------------------------------
    題目物件的語音欄位（都可省略）：
      speech        出題時要唸的文字（省略時唸 prompt）
@@ -3518,6 +3577,83 @@ function generateColorQuestion() {
     speechAuto: true,
     speechCorrect: `答對了！這是${answer.name}！`,
     speechWrong: `差一點點，這個才是${answer.name}喔！`
+  };
+}
+/* ============================================================
+   注音辨識挑戰（混入對戰中級 age_5 題目池）：語音唸注音符號
+   （如「ㄅ」），小朋友從三個大選項選出正確注音。題目文字不寫出
+   答案符號（聽語音才是題目）；裝置不支援語音時文字才直接寫出
+   符號，遊戲照樣能玩。答後語音回饋帶例詞（「包包的ㄅ」）邊玩邊學，
+   就算裝置語音唸不出注音符號，例詞也能提示讀音。
+   near = 發音太像（ㄅ/ㄆ、ㄓ/ㄗ…）或長得太像（ㄚ/ㄛ、ㄢ/ㄤ…）的
+   符號，不當同一題的干擾選項，剛開始認識注音先分得出來。
+   ============================================================ */
+var ZHUYIN_CHOICES = [
+  { symbol: "ㄅ", example: "包包",   near: ["ㄆ"] },
+  { symbol: "ㄆ", example: "泡泡",   near: ["ㄅ"] },
+  { symbol: "ㄇ", example: "帽子",   near: [] },
+  { symbol: "ㄈ", example: "飛機",   near: ["ㄏ"] },
+  { symbol: "ㄉ", example: "蛋糕",   near: ["ㄊ"] },
+  { symbol: "ㄊ", example: "兔子",   near: ["ㄉ"] },
+  { symbol: "ㄋ", example: "牛奶",   near: ["ㄌ"] },
+  { symbol: "ㄌ", example: "藍色",   near: ["ㄋ"] },
+  { symbol: "ㄍ", example: "狗狗",   near: ["ㄎ"] },
+  { symbol: "ㄎ", example: "蝌蚪",   near: ["ㄍ"] },
+  { symbol: "ㄏ", example: "花朵",   near: ["ㄈ"] },
+  { symbol: "ㄐ", example: "雞蛋",   near: ["ㄑ"] },
+  { symbol: "ㄑ", example: "氣球",   near: ["ㄐ"] },
+  { symbol: "ㄒ", example: "西瓜",   near: [] },
+  { symbol: "ㄓ", example: "蜘蛛",   near: ["ㄔ", "ㄗ"] },
+  { symbol: "ㄔ", example: "吃飯",   near: ["ㄓ", "ㄘ"] },
+  { symbol: "ㄕ", example: "獅子",   near: ["ㄙ"] },
+  { symbol: "ㄖ", example: "日出",   near: [] },
+  { symbol: "ㄗ", example: "自行車", near: ["ㄘ", "ㄓ"] },
+  { symbol: "ㄘ", example: "草莓",   near: ["ㄗ", "ㄔ"] },
+  { symbol: "ㄙ", example: "雨傘",   near: ["ㄕ"] },
+  { symbol: "ㄧ", example: "衣服",   near: [] },
+  { symbol: "ㄨ", example: "烏龜",   near: [] },
+  { symbol: "ㄩ", example: "小魚",   near: [] },
+  { symbol: "ㄚ", example: "阿姨",   near: ["ㄛ"] },
+  { symbol: "ㄛ", example: "鳥窩",   near: ["ㄚ"] },
+  { symbol: "ㄜ", example: "白鵝",   near: [] },
+  { symbol: "ㄝ", example: "葉子",   near: [] },
+  { symbol: "ㄞ", example: "愛心",   near: ["ㄟ"] },
+  { symbol: "ㄟ", example: "杯子",   near: ["ㄞ"] },
+  { symbol: "ㄠ", example: "小貓",   near: ["ㄡ"] },
+  { symbol: "ㄡ", example: "猴子",   near: ["ㄠ"] },
+  { symbol: "ㄢ", example: "安全",   near: ["ㄤ", "ㄣ"] },
+  { symbol: "ㄣ", example: "大門",   near: ["ㄥ", "ㄢ"] },
+  { symbol: "ㄤ", example: "小羊",   near: ["ㄢ", "ㄥ"] },
+  { symbol: "ㄥ", example: "大風",   near: ["ㄣ", "ㄤ"] },
+  { symbol: "ㄦ", example: "耳朵",   near: [] }
+];
+var lastZhuyinAnswer = null; /* 避免連續兩題同一個注音 */
+function generateZhuyinQuestion() {
+  var pool = ZHUYIN_CHOICES.filter((c) => c.symbol !== lastZhuyinAnswer);
+  var answer = pool[randInt(0, pool.length - 1)];
+  lastZhuyinAnswer = answer.symbol;
+  var distractors = shuffle(ZHUYIN_CHOICES.filter((c) =>
+    c.symbol !== answer.symbol && answer.near.indexOf(c.symbol) === -1)).slice(0, 2);
+  var optionMeta = {};
+  [answer].concat(distractors).forEach((c) => {
+    optionMeta[c.symbol] = { label: c.symbol };
+  });
+  return {
+    kind: "zhuyin",
+    prompt: speechSupported() ? "👂 聽一聽，選出正確的注音！" : `選出「${answer.symbol}」！`,
+    visual: { type: "listen", icon: "📖" },
+    answer: answer.symbol,
+    answerLabel: answer.symbol,
+    options: shuffle([answer.symbol].concat(distractors.map((c) => c.symbol))),
+    optionMeta: optionMeta,
+    optionKind: "zhuyin",
+    explain: `跟著念一次：${answer.symbol}，${answer.example}的${answer.symbol}！`,
+    speech: `注音挑戰，請選出，${answer.symbol}！${answer.symbol}！`,
+    speechLang: "zh-TW",
+    speechRate: 0.82,
+    speechAuto: true,
+    speechCorrect: `答對了！這是${answer.symbol}，${answer.example}的${answer.symbol}！`,
+    speechWrong: `差一點點，這個才是${answer.symbol}，${answer.example}的${answer.symbol}喔！`
   };
 }
 /* ============================================================
@@ -3674,32 +3810,34 @@ function generateMemoryQuestion(tier) {
 }
 /* ============================================================
    對戰題目池（可擴充混題）：每個難度一組 { type, weight }，
-   依權重隨機抽一種題型。初級（age_3）數學與顏色辨識各半，
-   中級/高級維持數學。之後新增注音/英文對戰題：
-   1. 寫 generateZhuyinQuestion(tier) / generateEnglishQuestion(tier)，
+   依權重隨機抽一種題型。初級（age_3）數學＋顏色辨識＋記憶翻牌，
+   中級（age_5）數學＋記憶翻牌＋注音辨識，高級數學＋記憶翻牌。
+   之後新增英文對戰題：
+   1. 寫 generateEnglishQuestion(tier)，
       回傳共通題目物件（kind/prompt/visual/answer/options/explain，
       語音題再帶 speech/speechLang/speechAuto/speechCorrect/speechWrong，
       英文 speechLang: "en-US"；選項要顯示文字用 optionMeta 的 label，
       要顯示色塊再加 bg/dark）；
    2. 在 QUESTION_GENERATORS 加一筆，並在 BATTLE_QUESTION_MIX
-      想混入的難度加 { type: "zhuyin", weight: 1 }；
+      想混入的難度加 { type: "english", weight: 1 }；
    播放/重播/答後回饋/選項渲染全部共用，不用改對戰流程與存檔。
    答題規則也共用：每題只有一次機會，答錯＝攻擊失敗、被防守方閃過
-   （answerQuestion 統一處理），未來記憶/注音/英文題自動套用同一規則。
+   （answerQuestion 統一處理），注音與未來英文題自動套用同一規則。
    ============================================================ */
 var QUESTION_GENERATORS = {
   math: function (tier) { return generateQuestion(tier); },
   color: function () { return generateColorQuestion(); },
+  zhuyin: function () { return generateZhuyinQuestion(); },
   memory: function (tier) { return generateMemoryQuestion(tier); }
   /* 未來範例（尚未啟用）：
-  , zhuyin: function (tier) { return generateZhuyinQuestion(tier); }
   , english: function (tier) { return generateEnglishQuestion(tier); }
   */
 };
 var BATTLE_QUESTION_MIX = {
-  /* 初級：數學＋顏色辨識＋記憶翻牌；中級/高級：數學＋記憶翻牌 */
+  /* 初級：數學＋顏色辨識＋記憶翻牌；中級：數學＋記憶翻牌＋注音辨識；
+     高級：數學＋記憶翻牌（題型輪替、不連續重複，見 generateBattleQuestion） */
   age_3: [{ type: "math", weight: 1 }, { type: "color", weight: 1 }, { type: "memory", weight: 1 }],
-  age_5: [{ type: "math", weight: 1 }, { type: "memory", weight: 1 }],
+  age_5: [{ type: "math", weight: 1 }, { type: "memory", weight: 1 }, { type: "zhuyin", weight: 1 }],
   age_6_plus: [{ type: "math", weight: 1 }, { type: "memory", weight: 1 }]
 };
 /* 上一題的題型與內容：下一題題型一定不同（不會連續五六題記憶翻牌），
@@ -3711,6 +3849,7 @@ function battleQuestionKey(q) {
     return "memory:" + q.memory.mode + ":" +
       q.memory.cards.map((c) => c.pairKey + "/" + c.name).sort().join(",");
   if (q.kind === "color") return "color:" + q.answer;
+  if (q.kind === "zhuyin") return "zhuyin:" + q.answer;
   var v = q.visual || {};
   return "math:" + v.type + ":" +
     [v.n, v.left, v.right, v.a, v.b, v.op, v.text]
@@ -3738,7 +3877,7 @@ function generateBattleQuestion(tier) {
   }
   lastBattleQuestionType = q.kind;
   lastBattleQuestionKey = key;
-  /* 所有題型都帶 speech 語音：數學/顏色出題自動唸，記憶翻牌由
+  /* 所有題型都帶 speech 語音：數學/顏色/注音出題自動唸，記憶翻牌由
      MemoryBoard 先唸題目、唸完才翻牌倒數 */
   return q;
 }
@@ -4056,7 +4195,7 @@ function QuestionVisual({ q, big = true }) {
       className: "text-6xl font-black text-slate-700"
     }, "= ?"));
   if (v.type === "listen")
-    /* 語音題（顏色辨識等）：題目用聽的，畫面只給耳朵提示，答案在選項裡 */
+    /* 語音題（顏色/注音辨識）：題目用聽的，畫面只給耳朵提示，答案在選項裡 */
     return el("div", { className: "listen-visual", "aria-hidden": "true" },
       el("span", { className: "listen-ear" }, "👂"),
       el("span", null, v.icon || "🎨"));
@@ -4066,7 +4205,8 @@ function QuestionVisual({ q, big = true }) {
 }
 /* 選項按鈕（通用）：一般題顯示數字/文字；題目帶 optionMeta 時，
    meta.bg 存在就渲染成大色塊（顏色辨識），meta.label 是顯示文字
-   （色塊答完才顯示名稱；之後注音/英文選項用 label 顯示注音/字母）。 */
+   （色塊答完才顯示名稱；注音選項用 label 顯示大注音符號，
+   之後英文選項同樣用 label 顯示字母）。 */
 function OptionButtons({ q, picked, onPick, compact = false }) {
   return el("div", { className: "flex justify-center gap-3 sm:gap-6 w-full" },
     q.options.map((opt) => {
@@ -4101,12 +4241,13 @@ function OptionButtons({ q, picked, onPick, compact = false }) {
         key: opt,
         disabled: picked !== null,
         onClick: () => onPick(opt),
-        className: `opt-btn flex-1 ${compact ? "max-w-[130px] h-24 text-5xl" : "max-w-[190px] h-28 sm:h-32 text-6xl sm:text-7xl"} rounded-[2rem] border-4 font-black ${cls}`
+        className: `opt-btn${q.optionKind === "zhuyin" ? " zhuyin-opt-btn" : ""} flex-1 ${compact ? "max-w-[130px] h-24 text-5xl" : "max-w-[190px] h-28 sm:h-32 text-6xl sm:text-7xl"} rounded-[2rem] border-4 font-black ${cls}`,
+        "aria-label": meta && meta.label ? `選${meta.label}` : String(opt)
       }, meta && meta.label ? meta.label : opt);
     }));
 }
 /* 語音重播鈕（通用）：題目有 speech 且裝置支援語音才出現；
-   之後注音/英文挑戰的題目帶 speech 欄位就會自動有這顆按鈕。 */
+   注音與之後英文挑戰的題目帶 speech 欄位就會自動有這顆按鈕。 */
 function SpeakButton({ q, compact = false }) {
   if (!q || !q.speech || !speechSupported()) return null;
   return el("button", {
@@ -4315,20 +4456,6 @@ function MemoryBoard({ q, onDone }) {
             : el("span", { className: "memory-back", "aria-hidden": "true" }, "❓"));
       })));
 }
-function TierPicker({ value, onChange, labels, tiers = AGE_TIERS }) {
-  return /* @__PURE__ */ React.createElement("div", {
-    className: "flex gap-2"
-  }, Object.keys(tiers).map((tier) => /* @__PURE__ */ React.createElement("button", {
-    key: tier,
-    onClick: () => {
-      sfx.tap();
-      onChange(tier);
-    },
-    className: `flex-1 min-h-[56px] rounded-2xl border-4 px-2 py-1 font-black text-base sm:text-lg leading-tight ${value === tier ? "bg-amber-300 border-amber-500 text-amber-950 shadow-[0_5px_0_#d97706]" : "bg-white/85 border-slate-300 text-slate-500"}`
-  }, /* @__PURE__ */ React.createElement("span", {
-    className: "text-2xl block"
-  }, tiers[tier].icon), labels ? labels[tier] : `${tiers[tier].label} ${tiers[tier].sub}`)));
-}
 function ParentLock({ actionLabel, onSuccess, onCancel }) {
   const [quiz, setQuiz] = useState(() => ({ a: randInt(13, 39), b: randInt(14, 48) }));
   const [input, setInput] = useState("");
@@ -4409,10 +4536,10 @@ function SaveSummaryBlock({ title, state, imported = false, meta = null }) {
     el("h4", null, title),
     exportedText && el("p", null, `📅 ${exportedText}`),
     rows.map((r) => el("p", { key: r.id },
-      `${r.icon} ${r.name}營地：${r.count} 隻`,
+      el("span", { className: "nb" }, `${r.icon} ${r.name}營地：${r.count} 隻`),
       r.mons.length ? `（${r.mons.join("、")}）` : "（還沒有寶可夢）",
-      `・今日挑戰還剩 ${r.attemptsLeft} 次`,
-      r.bonusToday ? `（含對戰獎勵 +${r.bonusToday}）` : "")));
+      el("span", { className: "nb" }, `・今日挑戰還剩 ${r.attemptsLeft} 次`),
+      r.bonusToday ? el("span", { className: "nb" }, `（含對戰獎勵 +${r.bonusToday}）`) : "")));
 }
 function SaveTransfer({ state, onImport, onClose, showToast }) {
   const [pending, setPending] = useState(null); // { state, meta, warnings, fileName }
@@ -4632,14 +4759,26 @@ function DexView({ state, onScanPokemon, switchTrainer }) {
   const [dexQuery, setDexQuery] = useState("");
   const [chainPage, setChainPage] = useState(0);
   const [searchPage, setSearchPage] = useState(0);
+  const [viewportW, setViewportW] = useState(() => window.innerWidth || 1024);
+  useEffect(() => {
+    const onResize = () => setViewportW(window.innerWidth || 1024);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    return () => { window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize); };
+  }, []);
   const trainerId = state.activeTrainer;
   const trainer = TRAINERS[trainerId];
   const campCount = state.trainers[trainerId].camp.length;
   const ownersOf = (dexId) => ["brother", "younger"].filter((id) =>
     state.trainers[id].camp.some((pp) => pp.currentDexId === dexId));
   /* 圖鑑依 POKEMON_DB 的 chain 自動分組（依鏈首圖鑑編號排序）：
-     日後批量新增進化鏈/無法進化的寶可夢，只要在 POKEMON_DB 加資料就會自動出現。
-     版面一屏放完：一條進化鏈一頁（下方按鈕換頁），搜尋結果每頁 6 隻，不用滑動。 */
+     日後批量新增進化鏈/無法進化的寶可夢（或掃描自動建檔），只要進 POKEMON_DB 就會自動出現。
+     版面一屏放完、不用滑動，鏈再多也不超出頁面：
+       - 一條進化鏈一頁，卡片區高度固定，不隨鏈數增加被擠壓；
+       - 下方換頁列固定一列：上一條/下一條（頭尾循環）＋只顯示目前位置附近的
+         幾條鏈標籤（依螢幕寬度 3/5/7 個，前後還有更多時顯示 …）＋第幾條/共幾條；
+       - 想找特定寶可夢用搜尋（全圖鑑 1025 隻，結果每頁 6 隻分頁），不用一條條翻。 */
   const chains = [];
   const seenChains = new Set();
   Object.keys(POKEMON_DB).map(Number).sort((a, b) => a - b).forEach((id) => {
@@ -4658,6 +4797,12 @@ function DexView({ state, onScanPokemon, switchTrainer }) {
   const safeSearchPage = Math.min(searchPage, searchPageCount - 1);
   const safeChainPage = Math.min(chainPage, Math.max(0, chains.length - 1));
   const chain = chains[safeChainPage] || [];
+  /* 鏈標籤視窗：只露目前附近幾條，鏈數再多換頁列都是一列 */
+  const chipWindowSize = viewportW >= 1280 ? 7 : viewportW >= 1024 ? 5 : 3;
+  const chipStart = Math.min(
+    Math.max(0, safeChainPage - Math.floor(chipWindowSize / 2)),
+    Math.max(0, chains.length - chipWindowSize));
+  const visibleChains = chains.slice(chipStart, chipStart + chipWindowSize);
   const pagerBtn = (label, disabled, onClick, aria) =>
     el("button", { className: "dex-pager-btn", disabled,
       onClick: () => { sfx.tap(); onClick(); }, "aria-label": aria }, label);
@@ -4674,7 +4819,7 @@ function DexView({ state, onScanPokemon, switchTrainer }) {
           `🥚 ${trainer.name}的營地還沒有寶可夢，點下面任何一隻的「加入${trainer.name}營地」，就是第一隻囉！`),
         el("div", { className: "dex-search-row mt-2" },
           el("input", { className: "cam-cardno-input dex-search-input",
-            value: dexQuery, placeholder: "🔍 搜尋全圖鑑：中文 / 日文 / 英文名 / 編號",
+            value: dexQuery, placeholder: "🔍 搜尋全圖鑑：名字或編號",
             "aria-label": "搜尋全圖鑑寶可夢",
             onChange: (e) => { setDexQuery(e.target.value); setSearchPage(0); } }),
           searching && el("button", { className: "dex-clear-btn",
@@ -4694,7 +4839,7 @@ function DexView({ state, onScanPokemon, switchTrainer }) {
                           el("div", { className: "font-black text-slate-400 text-sm" }, `No.${String(dexId).padStart(4, "0")}`),
                           el("div", { className: "text-xl font-black text-slate-800 leading-tight" }, e.name),
                           el("div", { className: "font-bold text-slate-400 text-sm" }, [e.nameEn, e.nameJa].filter(Boolean).join("・")),
-                          el("div", { className: "font-bold text-slate-500 text-sm" },
+                          el("div", { className: "dex-card-sub font-bold text-slate-500 text-sm" },
                             c.map((d) => ensureDexEntry(d).name).join(" ➡️ ")),
                           el("button", { className: "dex-scan-btn", onClick: () => onScanPokemon(dexId) },
                             `📷 加入${trainer.name}營地`));
@@ -4709,10 +4854,7 @@ function DexView({ state, onScanPokemon, switchTrainer }) {
                 : el("p", { className: "dex-no-result text-center font-bold text-slate-400" },
                     "找不到這隻，換個名字試試。"))
           : el(React.Fragment, null,
-              el("h3", { className: "dex-chain-title text-xl sm:text-2xl font-black text-slate-700 text-center" },
-                chain.map((d) => POKEMON_DB[d].name).join(" ➡️ "),
-                el("span", { className: "block sm:inline text-base text-rose-500 sm:ml-2" },
-                  `${chain.length === 1 ? "血量" : "進化血量"}：${chain.map((d, i) => `${"❤️".repeat(heartsForChain(chain, i + 1))}${hpForChain(chain, i + 1)}`).join(" → ")} HP${hpTableLabel(chain)}・${evolutionChallengeSummary(chain)}`)),
+              /* 右上不再重複列進化鏈名字與血量：每張卡片已有圖、名字、⭐階級、愛心與 HP */
               el("div", { className: "dex-grid dex-grid-chain",
                   style: { gridTemplateColumns: `repeat(${Math.max(1, chain.length)}, minmax(0, 1fr))` } },
                 chain.map((dexId, i) => {
@@ -4730,7 +4872,9 @@ function DexView({ state, onScanPokemon, switchTrainer }) {
                     el("div", { className: "dex-card-sub font-bold text-slate-400 text-sm" },
                       [e.nameEn, e.nameJa].filter(Boolean).join("・") +
                       (e.cardNos && e.cardNos.length ? `・卡號 ${e.cardNos.join("、")}` : "")),
-                    el("div", { className: "dex-card-sub font-bold text-slate-500 text-sm" }, `身高 ${e.height}・體重 ${e.weight}`),
+                    el("div", { className: "dex-card-sub font-bold text-slate-500 text-sm" },
+                      el("span", { className: "nb" }, `身高 ${e.height}`),
+                      el("span", { className: "nb" }, `・體重 ${e.weight}`)),
                     el("div", { className: "mt-1" }, el(HpHearts, { hp: hpForChain(chain, stage), maxHp: hpForChain(chain, stage), size: 17 }),
                       el("span", { className: "font-black text-rose-500 ml-1" }, `${hpForChain(chain, stage)} HP`)),
                     el("div", { className: "font-black text-violet-700 text-sm mt-0.5" },
@@ -4748,17 +4892,29 @@ function DexView({ state, onScanPokemon, switchTrainer }) {
                       `📷 加入${trainer.name}營地`));
                 })),
               el("div", { className: "dex-pager", "aria-label": "進化鏈換頁" },
-                pagerBtn("◀ 上一條", safeChainPage <= 0,
-                  () => setChainPage(safeChainPage - 1), "上一條進化鏈"),
+                pagerBtn("◀ 上一條", chains.length <= 1,
+                  () => setChainPage((safeChainPage - 1 + chains.length) % chains.length),
+                  "上一條進化鏈"),
                 el("div", { className: "dex-chain-chips" },
-                  chains.map((c, i) => el("button", { key: c.join("-"),
+                  chipStart > 0 && el("span", { className: "dex-chain-more", "aria-hidden": "true" }, "…"),
+                  visibleChains.map((c, vi) => {
+                    const i = chipStart + vi;
+                    return el("button", { key: c.join("-"),
                       className: `dex-chain-chip${i === safeChainPage ? " active" : ""}`,
                       onClick: () => { sfx.tap(); setChainPage(i); },
+                      title: c.map((d) => POKEMON_DB[d].name).join(" ➡️ "),
                       "aria-label": `看${c.map((d) => POKEMON_DB[d].name).join("進化成")}這條進化鏈`,
                       "aria-current": i === safeChainPage ? "page" : undefined },
-                    POKEMON_DB[c[0]].name + (c.length > 1 ? "鏈" : "")))),
-                pagerBtn("下一條 ▶", safeChainPage >= chains.length - 1,
-                  () => setChainPage(safeChainPage + 1), "下一條進化鏈"))))));
+                      POKEMON_DB[c[0]].name);
+                  }),
+                  chipStart + visibleChains.length < chains.length &&
+                    el("span", { className: "dex-chain-more", "aria-hidden": "true" }, "…")),
+                el("span", { className: "dex-pager-info",
+                    "aria-label": `第 ${safeChainPage + 1} 條，共 ${chains.length} 條進化鏈` },
+                  `第${safeChainPage + 1}/${chains.length}條`),
+                pagerBtn("下一條 ▶", chains.length <= 1,
+                  () => setChainPage((safeChainPage + 1) % chains.length),
+                  "下一條進化鏈"))))));
 }
 /* ============================================================
    鏡頭掃描卡匣：getUserMedia 即時預覽＋可拖曳/縮放裁切框＋拍照擷取裁切範圍
@@ -5728,7 +5884,9 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
         el("div", { className: "cam-found-card pop-in" },
           el(CreatureSVG, { dexId: found, stage: scannedStage, size: 130 }),
           el("h3", null, `掃到了 ${foundEntry.name}！`),
-          el("p", null, `#${found} ${"⭐".repeat(scannedStage)} ❤️ ${hpForChain(displayChain, 1)} HP（${heartsForChain(displayChain, 1)}顆心）`),
+          el("p", null,
+            el("span", { className: "nb" }, `#${found} ${"⭐".repeat(scannedStage)} ❤️ ${hpForChain(displayChain, 1)} HP`),
+            el("span", { className: "nb" }, `（${heartsForChain(displayChain, 1)}顆心）`)),
           foundInfo && foundInfo.via && el("p", { style: { color: "#0284c7", fontSize: 16 } },
             `🔍 辨識依據：${foundInfo.via}「${foundInfo.matched}」` +
             (foundInfo.confidence === "fuzzy" ? "（有點像，請確認是不是它）" : "") +
@@ -5893,7 +6051,8 @@ function EvolutionShow({ show, onClose, onReveal }) {
       phase === "after" && el("div", null,
         el("p", { className: "evo-subtitle" }, `${fromName} 進化成 ${toName} 了！`),
         el("p", { className: "evo-hp" },
-          `❤️ 血量變多了！${fromHp} → ${toHp} HP（${fromHp / 20}顆→${toHp / 20}顆心）`),
+          el("span", { className: "evo-hp-line" }, `❤️ 血量變多了！${fromHp} → ${toHp} HP`),
+          el("span", { className: "evo-hp-line" }, `（${fromHp / 20}顆心 → ${toHp / 20}顆心）`)),
         el("div", { className: "mt-1" }, el(HpHearts, { hp: toHp, maxHp: toHp, size: 26 })),
         el("p", { className: "evo-subtitle", style: { fontSize: 18 } },
           show.toStage >= POKEMON_DB[show.to].chain.length
@@ -6004,6 +6163,10 @@ function App() {
                     : "🍚 餵食完成！吃飯燈亮起來了！")
         : `🍚 餵食完成！吃飯進度 ${nextCount}/${need}，還要再吃 ${need - nextCount} 次才亮燈喔！`);
     } else if (type === "sleep") {
+      if (active && active.lamps.sleepCount >= lampNeedForMon(active)) {
+        showToast("🌙 睡覺燈已經亮了，不用再睡囉！");
+        return;
+      }
       setState((s) => ({ ...s, campMode: "night" }));
       sfx.sleep();
       showToast("🌙 晚安！營地變成星空模式，寶可夢睡覺囉～");
@@ -6123,7 +6286,7 @@ function App() {
         onBattleWin: awardBattleWin }),
       view === "dex" && el(DexView, { state, onScanPokemon, switchTrainer })),
     toast && el("div", { className: "fixed inset-x-3 bottom-6 z-40 flex justify-center pointer-events-none", role: "status" },
-      el("div", { className: "pop-in max-w-[640px] bg-slate-900/90 text-white text-center text-lg sm:text-2xl font-black rounded-3xl px-5 py-4 shadow-2xl border-4 border-white/30" }, toast)),
+      el("div", { className: "toast-msg pop-in max-w-[640px] bg-slate-900/90 text-white text-center text-lg sm:text-2xl font-black rounded-3xl px-5 py-4 shadow-2xl border-4 border-white/30" }, toast)),
     parentAction && el(ParentLock, { actionLabel: parentAction.label, onSuccess: doParentAction, onCancel: () => setParentAction(null) }),
     saveOpen && el(SaveTransfer, { state, showToast,
       onClose: () => setSaveOpen(false),
@@ -6189,6 +6352,7 @@ function ParentView({ state, night, current, askParent, switchTrainer }) {
   const lamps = active ? active.lamps : emptyLamps();
   const lampNeed = lampNeedForMon(active);
   const eatOn = lamps.eatCount >= lampNeed;
+  const sleepOn = !!active && lamps.sleepCount >= lampNeed;
   return el("div", { className: "parent-page flex-1 flex flex-col min-h-0" },
     el(TrainerToggle, { state, onSwitch: switchTrainer }),
     el("section", { className: "parent-card bg-white/90 backdrop-blur rounded-[2rem] border-4 border-white shadow-2xl" },
@@ -6197,7 +6361,11 @@ function ParentView({ state, night, current, askParent, switchTrainer }) {
         el("span", { className: "text-base text-slate-400" }, "（每個操作都要解鎖 🔐）")),
       el("p", { className: "parent-current text-center font-black text-slate-600 mt-1" },
         active
-          ? `${trainer.icon} ${trainer.name}目前培養：${current.name}（${monStageLabel(active)}・❤️ ${hpForMon(active)} HP・吃飯 ${Math.min(lamps.eatCount, lampNeed)}/${lampNeed}・睡覺 ${Math.min(lamps.sleepCount, lampNeed)}/${lampNeed}）`
+          ? el(React.Fragment, null,
+              el("span", { className: "nb" }, `${trainer.icon} ${trainer.name}目前培養：${current.name}`),
+              el("span", { className: "nb" }, `（${monStageLabel(active)}・❤️ ${hpForMon(active)} HP`),
+              el("span", { className: "nb" }, `・吃飯 ${Math.min(lamps.eatCount, lampNeed)}/${lampNeed}`),
+              el("span", { className: "nb" }, `・睡覺 ${Math.min(lamps.sleepCount, lampNeed)}/${lampNeed}）`))
           : `${trainer.icon} ${trainer.name}的營地還沒有寶可夢，先去掃描分頁加入第一隻吧！`),
       el("div", { className: "parent-actions" },
         el("button", { onClick: () => askParent("eat", "餵食完成"), disabled: !active || eatOn,
@@ -6206,8 +6374,9 @@ function ParentView({ state, night, current, askParent, switchTrainer }) {
         night
           ? el("button", { onClick: () => askParent("wake", "早安喚醒"),
               className: "parent-action-btn min-h-[64px] rounded-2xl bg-amber-400 border-b-[6px] border-amber-600 text-white text-lg font-black" }, "☀️ 早安喚醒")
-          : el("button", { onClick: () => askParent("sleep", "晚安睡覺"),
-              className: "parent-action-btn min-h-[64px] rounded-2xl bg-indigo-500 border-b-[6px] border-indigo-700 text-white text-lg font-black" }, "🌙 晚安睡覺"),
+          : el("button", { onClick: () => askParent("sleep", "晚安睡覺"), disabled: sleepOn,
+              className: "parent-action-btn min-h-[64px] rounded-2xl bg-indigo-500 border-b-[6px] border-indigo-700 text-white text-lg font-black disabled:opacity-45" },
+              lampNeed > 1 ? `🌙 晚安睡覺 ${Math.min(lamps.sleepCount, lampNeed)}/${lampNeed}` : "🌙 晚安睡覺"),
         el("button", { onClick: () => askParent("remove", `移除${current ? current.name : "寶可夢"}`), disabled: !active,
           className: "parent-action-btn min-h-[56px] rounded-2xl bg-rose-50 border-b-[6px] border-rose-300 text-rose-500 text-base font-black disabled:opacity-45" }, "👋 移除目前寶可夢"),
         el("button", { onClick: () => askParent("reset", "重置全部存檔"),
@@ -6239,7 +6408,7 @@ function CampView({ state, night, allLampsOn, isFinalStage, finalForm, current, 
     { key: "eat", icon: "🍚", label: "吃飯燈", on: eatOn, count: Math.min(lamps.eatCount, lampNeed), need: lampNeed,
       onClick: () => active && !eatOn && askParent("eat", "餵食完成") },
     { key: "sleep", icon: "🌙", label: "睡覺燈", on: sleepOn, count: Math.min(lamps.sleepCount, lampNeed), need: lampNeed,
-      onClick: () => active && askParent(night ? "wake" : "sleep", night ? "早安喚醒" : "晚安睡覺") },
+      onClick: () => active && (night || !sleepOn) && askParent(night ? "wake" : "sleep", night ? "早安喚醒" : "晚安睡覺") },
     { key: EVOLUTION_CHALLENGE_TYPE, icon: challengeType(EVOLUTION_CHALLENGE_TYPE).icon,
       label: challengeType(EVOLUTION_CHALLENGE_TYPE).lampLabel,
       on: lampPassedFor(active, EVOLUTION_CHALLENGE_TYPE),
@@ -6330,7 +6499,7 @@ function CampView({ state, night, allLampsOn, isFinalStage, finalForm, current, 
             night && el("span", { className: "ml-2 text-xl" }, "💤"),
             el("div", { className: "flex items-center justify-center gap-1 pb-0.5" },
               el(HpHearts, { hp: hpForMon(active), maxHp: hpForMon(active), size: 16 }),
-              el("span", { className: "font-black text-rose-500 text-sm sm:text-base" },
+              el("span", { className: "nb font-black text-rose-500 text-sm sm:text-base" },
                 `${hpForMon(active)} HP（${monStageLabel(active)}・${hpForMon(active) / 20}顆心）`)))),
         active && !isFinalStage && el("div", { className: "camp-target-mon absolute right-[2%] sm:right-[10%] bottom-[31%] sm:bottom-[25%] flex flex-col items-center opacity-90 scale-[0.72] sm:scale-100 origin-bottom" },
           el(CreatureSVG, { dexId: finalForm.dex_id, stage: active.chain.length, size: 165, silhouette: true }),
@@ -6361,13 +6530,17 @@ function CampView({ state, night, allLampsOn, isFinalStage, finalForm, current, 
             el("button", { onClick: onEvolve, disabled: !allLampsOn || isFinalStage,
               className: `evolve-btn ml-1 sm:ml-3 h-[76px] sm:h-28 px-4 sm:px-10 rounded-[2rem] border-4 font-black text-2xl sm:text-4xl whitespace-nowrap ${allLampsOn && !isFinalStage ? "bg-gradient-to-b from-yellow-300 to-orange-400 border-yellow-500 text-white btn-evolve-ready" : "bg-slate-500/60 border-slate-400/60 text-white/70"}` },
               isFinalStage ? "🏆 完成" : "✨ 進化！")),
-          el("p", { className: `text-center font-black mt-1.5 text-sm sm:text-base ${night ? "text-blue-100" : "text-green-950/80"}` },
+          el("p", { className: `camp-hint text-center font-black mt-1.5 text-sm sm:text-base ${night ? "text-blue-100" : "text-green-950/80"}` },
             !active ? `先幫${trainer.name}掃描卡匣、或從圖鑑加入第一隻寶可夢吧 🎒`
               : active.chain.length === 1 ? `這隻寶可夢無法進化，天生就有 ❤️ ${hpForMon(active)} HP（8顆心），不用做進化挑戰，可以直接去對戰囉！⚔️`
               : isFinalStage ? `已經是最終型態（❤️ ${hpForMon(active)} HP，${hpForMon(active) / 20}顆心）囉！可以掃描新的卡匣培養下一隻 🎴`
               : allLampsOn ? `三顆燈都亮了！快按進化，血量會變成 ❤️ ${hpForChain(active.chain, active.stage + 1)} HP（${hpForChain(active.chain, active.stage + 1) / 20}顆心）！🌟`
               : lampNeed > 1
-                ? `這次進化要吃飯 ${lampNeed} 次、睡覺 ${lampNeed} 次（吃飯 ${Math.min(lamps.eatCount, lampNeed)}/${lampNeed}、睡覺 ${Math.min(lamps.sleepCount, lampNeed)}/${lampNeed}），三顆燈都亮就可以進化囉！這次進化挑戰是${evolutionTierLabel(evolutionTierForMon(active))}，進化後血量 ${hpForMon(active)} → ${hpForChain(active.chain, active.stage + 1)} HP ❤️`
+                ? el(React.Fragment, null,
+                    el("span", { className: "block" },
+                      `這次進化要吃飯 ${lampNeed} 次、睡覺 ${lampNeed} 次（吃飯 ${Math.min(lamps.eatCount, lampNeed)}/${lampNeed}、睡覺 ${Math.min(lamps.sleepCount, lampNeed)}/${lampNeed}），三顆燈都亮就可以進化囉！`),
+                    el("span", { className: "block" },
+                      `這次進化挑戰是${evolutionTierLabel(evolutionTierForMon(active))}，進化後血量 ${hpForMon(active)} → ${hpForChain(active.chain, active.stage + 1)} HP ❤️`))
                 : `把三顆燈都點亮，就可以進化囉！這次進化挑戰是${evolutionTierLabel(evolutionTierForMon(active))}，進化後血量 ${hpForMon(active)} → ${hpForChain(active.chain, active.stage + 1)} HP ❤️`)))));
 }
 /* 通用挑戰畫面：題目/題數/過關/次數/燈號全由 CHALLENGE_TYPES[challengeType] 決定，
@@ -6445,7 +6618,10 @@ function ChallengeView({ state, setState, setTier, burst, goCamp, goBattle, goDe
   }, `${trainer.icon} ${trainer.name}的${type.label}`), el("div", { className: "max-w-xl mx-auto mt-3" },
     el(TrainerToggle, { state, onSwitch: switchTrainer })),
   activeMon && el("p", { className: "text-lg font-black text-slate-600 mt-2" },
-    `正在培養：${POKEMON_DB[activeMon.currentDexId].name}（${monStageLabel(activeMon)} ❤️ ${hpForMon(activeMon)} HP${evoTier ? `，進化到 ${activeMon.stage + 1} 階是${evolutionTierLabel(evoTier)}挑戰` : ""}）`),
+    el("span", { className: "nb" }, `正在培養：${POKEMON_DB[activeMon.currentDexId].name}`),
+    el("span", { className: "nb" }, `（${monStageLabel(activeMon)} ❤️ ${hpForMon(activeMon)} HP`),
+    evoTier && el("span", { className: "nb" }, `，進化到 ${activeMon.stage + 1} 階是${evolutionTierLabel(evoTier)}挑戰`),
+    el("span", { className: "nb" }, "）")),
   /* @__PURE__ */ React.createElement("p", {
     className: "text-lg sm:text-xl font-bold text-slate-500 mt-1"
   }, evoTier ? `${type.totalQuestions} 題裡答對 ${evoRequiredCorrect} 題，${type.lampLabel}就會亮起來！`
@@ -6464,7 +6640,8 @@ function ChallengeView({ state, setState, setTier, burst, goCamp, goBattle, goDe
   }, /* @__PURE__ */ React.createElement("span", null, "今天還可以挑戰"), /* @__PURE__ */ React.createElement("span", {
     className: "text-4xl"
   }, ec.dailyAttemptsLeft > 0 ? "❤️".repeat(ec.dailyAttemptsLeft) : "\uD83E\uDD0D\uD83E\uDD0D"), /* @__PURE__ */ React.createElement("span", null, ec.dailyAttemptsLeft, " 次")), (ec.bonusAttemptsToday || 0) > 0 && el("p", { className: "text-lg font-black text-amber-600 mt-1" },
-    `🎁 含對戰獲勝獎勵 +${ec.bonusAttemptsToday} 次（每天對戰獎勵最多 +${type.maxBonusAttempts} 次）`),
+    el("span", { className: "nb" }, `🎁 含對戰獲勝獎勵 +${ec.bonusAttemptsToday} 次`),
+    el("span", { className: "nb" }, `（每天對戰獎勵最多 +${type.maxBonusAttempts} 次）`)),
   !activeMon ? el("div", { className: "mt-5" },
       el("div", { className: "text-2xl sm:text-3xl font-black text-sky-800 bg-sky-50 border-4 border-sky-300 rounded-3xl px-5 py-5 leading-relaxed" },
         `🥚 ${trainer.name}的營地還沒有寶可夢，沒有可以培養進化的對象喔。先掃描卡匣、或從圖鑑加入第一隻吧！`),
@@ -6593,7 +6770,8 @@ function typeInfoForMon(mon) {
    也可以用隊伍列上的 ◀ ▶ 調整順序；營地不足 3 隻時先選全部。
    目前出戰的寶可夢 HP 歸零就換下一隻上場，3 隻都倒下才分勝負。
    攻擊題目由 generateBattleQuestion 依難度抽題型：數學、顏色辨識
-   （唸「請選出某色」點色塊）、記憶翻牌都會唸語音題目並有重播鈕，
+   （初級，唸「請選出某色」點色塊）、注音辨識（中級，唸注音符號
+   選大注音）、記憶翻牌都會唸語音題目並有重播鈕，
    答後有語音回饋；記憶翻牌先唸題目，唸完才翻牌記憶並倒數。
    每題只有一次作答機會（選項按下即鎖定，不能繼續答到對為止）：
    答對才打中扣血；答錯先秀正確答案，再播防守方閃過攻擊的動畫，
@@ -6608,8 +6786,11 @@ var BATTLE_SIDES = {
 };
 function teamTargetFor(camp) { return Math.min(TEAM_SIZE, camp.length); }
 function BattleView({ trainers, burst, goCamp, goDex, goScan, onBattleWin }) {
+  /* 流程：select 選隊 → difficulty 雙方各自選出題難度 → match 對戰；
+     難度在這裡持有，選好定下來傳進 BattleMatch，對戰中只顯示不可改 */
   const [screen, setScreen] = useState("select");
   const [selections, setSelections] = useState({ left: [], right: [] });
+  const [tiers, setTiers] = useState({ left: "age_3", right: "age_5" });
   const [matchKey, setMatchKey] = useState(0);
   const camps = { left: trainers.younger.camp, right: trainers.brother.camp };
   if (!camps.left.length || !camps.right.length) {
@@ -6646,15 +6827,20 @@ function BattleView({ trainers, burst, goCamp, goDex, goScan, onBattleWin }) {
   if (screen === "match" && bothReady) {
     return el(BattleMatch, {
       key: matchKey + "-" + validSelections.left.join(",") + "|" + validSelections.right.join(","),
-      leftTeam: teams.left, rightTeam: teams.right, burst,
+      leftTeam: teams.left, rightTeam: teams.right, tiers, burst,
       onWin: (side) => onBattleWin(BATTLE_SIDES[side].trainerId),
       onRematch: () => setMatchKey((k) => k + 1),
       onReselect: () => setScreen("select")
     });
   }
+  if (screen === "difficulty" && bothReady) {
+    return el(DifficultySelect, { tiers, onChange: setTiers,
+      onBack: () => { sfx.tap(); setScreen("select"); },
+      onStart: () => { sfx.lamp(); setMatchKey((k) => k + 1); setScreen("match"); } });
+  }
   return el(TeamSelect, { trainers, camps, selections: validSelections,
     onChange: setSelections,
-    onStart: () => { sfx.lamp(); setMatchKey((k) => k + 1); setScreen("match"); } });
+    onStart: () => { sfx.tap(); setScreen("difficulty"); } });
 }
 function TeamSelect({ trainers, camps, selections, onChange, onStart }) {
   const [hints, setHints] = useState({ left: "", right: "" });
@@ -6790,16 +6976,73 @@ function TeamSelect({ trainers, camps, selections, onChange, onStart }) {
         el("br", null),
         "點選的先後就是出戰順序 1→2→3，倒下就換下一隻上場！"),
       el("span", { className: "reward-banner" },
-        `🏆 贏的人多拿 ${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).battleRewardAttempts} 次${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).label}機會！（每天對戰獎勵最多 +${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).maxBonusAttempts} 次）`)),
+        el("span", { className: "nb" }, `🏆 贏的人多拿 ${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).battleRewardAttempts} 次${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).label}機會！`),
+        el("span", { className: "nb" }, `（每天對戰獎勵最多 +${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).maxBonusAttempts} 次）`))),
     el("div", { className: "team-sides" }, renderPanel("left"), renderPanel("right")),
     el("div", { className: "team-start-bar" },
       el("p", { className: "team-start-msg", role: "status" },
-        bothReady ? "🎉 兩邊都選好了，準備對戰！"
+        bothReady ? "🎉 兩邊隊伍都選好了，下一步選出題難度！"
           : !ready.left && !ready.right ? "🔵 弟弟和 🟠 哥哥都要選好隊伍喔！"
           : !ready.left ? `🔵 等弟弟選好（還差 ${teamTargetFor(camps.left) - selections.left.length} 隻）…`
           : `🟠 等哥哥選好（還差 ${teamTargetFor(camps.right) - selections.right.length} 隻）…`),
       el("button", { className: "team-start-btn", disabled: !bothReady, onClick: onStart },
-        bothReady ? "⚔️ 開始對戰！" : "選好隊伍才能開始")));
+        bothReady ? "下一步：選出題難度 ➡️" : "選好隊伍才能下一步")));
+}
+
+/* 選出題難度（選隊後、開戰前的環節）：哥哥/弟弟各自點選自己的
+   難度，兩邊都選好才能開始；選好就定下來，對戰中猜拳下方只顯示
+   難度標籤、不能改。再來一局沿用同樣難度，重新選隊才會重選。 */
+function DifficultySelect({ tiers, onChange, onBack, onStart }) {
+  const [picked, setPicked] = useState({ left: false, right: false });
+  const pick = (side, tier) => {
+    sfx.tap();
+    onChange({ ...tiers, [side]: tier });
+    setPicked((p) => ({ ...p, [side]: true }));
+  };
+  const bothPicked = picked.left && picked.right;
+  const renderPanel = (side) => {
+    const info = BATTLE_SIDES[side];
+    const trainer = TRAINERS[info.trainerId];
+    return el("section", { className: `team-panel ${side}`,
+        "aria-label": `${info.name}選出題難度` },
+      el("div", { className: "team-panel-head" },
+        el("span", { className: "text-3xl" }, info.dot),
+        el("h3", null, `${trainer.icon} ${info.name}的題目難度`),
+        el("span", { className: "team-count-pill" },
+          picked[side] ? `✔️ ${BATTLE_TIER_LABEL[tiers[side]]}` : "還沒選")),
+      el("p", { className: "team-hint", role: "status" },
+        picked[side]
+          ? `🎉 ${info.name}選好${BATTLE_TIER_LABEL[tiers[side]]}了！想換就再點別的。`
+          : `點一個難度，${info.name}的攻擊題目就用這個難度喔！`),
+      el("div", { className: "diff-options" },
+        Object.keys(AGE_TIERS).map((tier) => {
+          const selected = picked[side] && tiers[side] === tier;
+          return el("button", { key: tier, onClick: () => pick(side, tier),
+              className: `diff-opt-btn${selected ? " selected" : ""}`,
+              "aria-pressed": selected,
+              "aria-label": `${info.name}選${BATTLE_TIER_LABEL[tier]}（${BATTLE_TIER_DESC[tier]}）` },
+            selected && el("span", { className: "pick-check", "aria-hidden": "true" }, "✔️"),
+            el("span", { className: "diff-opt-icon", "aria-hidden": "true" }, AGE_TIERS[tier].icon),
+            el("span", { className: "diff-opt-label" }, BATTLE_TIER_LABEL[tier]),
+            el("span", { className: "diff-opt-desc" }, BATTLE_TIER_DESC[tier]));
+        })));
+  };
+  return el("div", { className: "team-select-wrap" },
+    el("div", { className: "team-title-card" },
+      el("h2", null, "🎯 選出題難度！"),
+      el("p", null, "哥哥和弟弟各自選自己的題目難度，",
+        el("br", null),
+        "選好就定下來，對戰中不能改喔！")),
+    el("div", { className: "team-sides" }, renderPanel("left"), renderPanel("right")),
+    el("div", { className: "team-start-bar" },
+      el("button", { className: "diff-back-btn", onClick: onBack }, "🎒 回去選隊"),
+      el("p", { className: "team-start-msg", role: "status" },
+        bothPicked ? "🎉 兩邊難度都選好了，準備對戰！"
+          : !picked.left && !picked.right ? "🔵 弟弟和 🟠 哥哥都要選難度喔！"
+          : !picked.left ? "🔵 等弟弟選難度…"
+          : "🟠 等哥哥選難度…"),
+      el("button", { className: "team-start-btn", disabled: !bothPicked, onClick: onStart },
+        bothPicked ? "⚔️ 開始對戰！" : "選好難度才能開始")));
 }
 
 /* ============================================================
@@ -7770,9 +8013,9 @@ var ANSWER_MIN_HOLD_MS = 1000; // 語音很快講完/沒語音時，答案至少
 var ANSWER_MAX_HOLD_MS = 8000; // 語音卡住沒結束的保險上限，到了就進動畫
 var ATTACK_ANIM_MS = 5000;  // 攻擊動畫總長（命中與閃避都一樣）
 var ATTACK_HIT_MS = 2700;   // 動畫開始後多久命中扣血（配合 CSS 飛行動畫）
-function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect }) {
+function BattleMatch({ leftTeam, rightTeam, tiers, burst, onWin, onRematch, onReselect }) {
   const teams = { left: leftTeam, right: rightTeam };
-  const [tiers, setTiers] = useState({ left: "age_3", right: "age_5" });
+  /* tiers 開戰前在選難度環節選好定下來，這裡只顯示、不可改 */
   const [idx, setIdx] = useState({ left: 0, right: 0 });
   const [hpArr, setHpArr] = useState(() => ({
     left: leftTeam.map((m) => hpForMon(m)),
@@ -7780,13 +8023,12 @@ function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect 
   }));
   const [streak, setStreak] = useState({ left: 0, right: 0 });
   const [picks, setPicks] = useState({ left: null, right: null });
-  /* 猜拳輪流選（防偷看）：先出拳的人選完跳遮蔽畫面交給對方，
-     對方點「我準備好了」才出現他的按鈕；雙方都選完才同時揭曉。
+  /* 猜拳輪流選（防偷看）：先出拳的人選完只顯示 🔒 已出拳，
+     直接換對方出拳（不跳換手提醒、不用再多點一次）；雙方都選完才同時揭曉。
      每一輪交換誰先出拳（firstPickerRef，第一輪弟弟先）；
      平手不重猜，雙方各攻擊一次（pendingAttacker = 等著攻的另一方，
      attackReason 只決定提示文字：win / tie-first / tie-second） */
   const [rpsTurn, setRpsTurn] = useState("left");
-  const [rpsCover, setRpsCover] = useState(false);
   const firstPickerRef = useRef("left");
   const [pendingAttacker, setPendingAttacker] = useState(null);
   const [attackReason, setAttackReason] = useState("win");
@@ -7831,7 +8073,6 @@ function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect 
     firstPickerRef.current = nextFirst;
     setPicks({ left: null, right: null });
     setRpsTurn(nextFirst);
-    setRpsCover(false);
     setAttackType(null);
     setAttacker(null);
     setPendingAttacker(null);
@@ -7861,7 +8102,9 @@ function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect 
         : `${dot} ${sideName[winner]}猜拳贏了！`;
     setMessage(prefix + `用${chosenType}屬性攻擊！` + (q.kind === "color"
       ? "🎨 顏色挑戰：聽語音選顏色，答對打中對方，答錯會被閃過喔！"
-      : q.kind === "memory"
+      : q.kind === "zhuyin"
+        ? "📖 注音挑戰：聽語音選注音，答對打中對方，答錯會被閃過喔！"
+        : q.kind === "memory"
         ? "🃏 記憶翻牌：先聽題目，聽完翻牌記位置，全部成功就打中對方，配錯一次就攻擊失敗、會被閃過喔！"
         : "答對數學題打中對方，答錯會被閃過喔！"));
     if (q.speechAuto) later(() => speakQuestion(q), 400);
@@ -7893,8 +8136,8 @@ function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect 
     startQuestion(attacker, name, attackReason);
   };
   const pickRps = (side, id) => {
-    /* 輪流選：只有輪到的人能按，遮蔽畫面出現時誰都不能按 */
-    if (phase !== "pick" || picks[side] || side !== rpsTurn || rpsCover) return;
+    /* 輪流選：只有輪到的人能按 */
+    if (phase !== "pick" || picks[side] || side !== rpsTurn) return;
     sfx.tap();
     const next = { ...picks, [side]: id };
     setPicks(next);
@@ -7913,18 +8156,12 @@ function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect 
         beginAttack(winner, "win");
       }, 1100);
     } else {
-      /* 第一個人選完：遮蔽畫面，交給另一個人，點了才換他選 */
-      setRpsCover(true);
-      setMessage(`${sideName[side]}出好拳了！把畫面交給${sideName[other(side)]}吧 🙈`);
+      /* 第一個人選完：他那側顯示 🔒 已出拳，直接換另一個人出拳，不跳換手提醒 */
+      setRpsTurn(other(side));
+      setMessage(`換${sideName[other(side)]}出拳！${sideName[side]}先不要看喔！🙈`);
     }
   };
-  const rpsCoverReady = () => {
-    sfx.tap();
-    setRpsCover(false);
-    setRpsTurn(other(rpsTurn));
-    setMessage(`換${sideName[other(rpsTurn)]}出拳！${sideName[rpsTurn]}先不要看喔！🙈`);
-  };
-  /* 答題結算（數學/顏色/記憶翻牌/未來題型共用）：
+  /* 答題結算（數學/顏色/注音/記憶翻牌/未來題型共用）：
      答完唸語音講解，講完就直接播 ATTACK_ANIM_MS（5 秒）屬性攻擊動畫，
      不再固定停留等秒數（至少秀答案 1 秒；語音卡住最多等 8 秒保險）：
      答對命中扣血；答錯攻擊失敗、被防守方閃過、不扣血。
@@ -8074,17 +8311,17 @@ function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect 
       el("div", { className: "flex items-center gap-2 flex-wrap" },
         el("span", { className: "text-3xl" }, theme.dot),
         el("h3", { className: "text-2xl sm:text-3xl font-black text-slate-800" }, sideName[side]),
-        el("span", { className: "font-black text-slate-600 text-base sm:text-lg" },
+        el("span", { className: "nb font-black text-slate-600 text-base sm:text-lg" },
           `第 ${idx[side] + 1} 隻・${POKEMON_DB[mon.currentDexId].name} ${"⭐".repeat(mon.stage)}`),
         el("span", { className: "type-badge small", style: { background: typeInfoForMon(mon).color } },
           `${typeInfoForMon(mon).icon} ${typeInfoForMon(mon).full}屬性`),
         streak[side] >= 2 && el("span", { className: "bg-rose-500 text-white font-black rounded-full px-3 py-0.5 text-base sm:text-lg" },
           `🔥 COMBO ×${streak[side]}`),
-        el("span", { className: "ml-auto font-black text-slate-700 text-lg sm:text-xl" },
+        el("span", { className: "nb ml-auto font-black text-slate-700 text-lg sm:text-xl" },
           `${hp[side]} / ${maxHp[side]} HP`)),
       el("div", { className: "flex items-center gap-1.5 mt-1 flex-wrap" },
         el(HpHearts, { hp: hp[side], maxHp: maxHp[side], size: 22 }),
-        el("span", { className: "font-black text-rose-500 text-sm" },
+        el("span", { className: "nb font-black text-rose-500 text-sm" },
           `${monStageLabel(mon)}・滿血 ${maxHp[side]} HP（${maxHp[side] / 20}顆心）`)),
       renderTeamStrip(side),
       el("div", { className: "battle-creature relative flex-1 flex items-center justify-center min-h-[128px] sm:min-h-[150px]" },
@@ -8101,15 +8338,15 @@ function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect 
           el("span", { className: "text-5xl" }, switching ? "💫" : "⏳"),
           el("span", { className: "font-black text-xl mt-1" },
             switching ? "換下一隻上場…" : `等${sideName[other(side)]}換寶可夢…`)),
-        phase === "pick" && !picks[side] && side === rpsTurn && !rpsCover && el("div", { className: "flex gap-2 sm:gap-3" },
+        phase === "pick" && !picks[side] && side === rpsTurn && el("div", { className: "flex gap-2 sm:gap-3" },
           RPS.map((r) => el("button", { key: r.id, onClick: () => pickRps(side, r.id),
             className: `battle-rps-btn rps-pick-btn flex-1 h-24 sm:h-28 rounded-[1.6rem] ${theme.btn} border-b-8 text-white flex flex-col items-center justify-center`,
             "aria-label": `${sideName[side]}出${r.label}` },
             el("span", { className: "rps-icon text-5xl sm:text-6xl leading-none" }, r.icon),
             el("span", { className: "font-black text-base sm:text-lg mt-1" }, r.label)))),
-        phase === "pick" && !picks[side] && (side !== rpsTurn || rpsCover) && el("div", { className: "battle-rps-btn h-24 sm:h-28 rounded-[1.6rem] bg-slate-800/85 border-4 border-slate-600 text-white flex flex-col items-center justify-center pop-in" },
+        phase === "pick" && !picks[side] && side !== rpsTurn && el("div", { className: "battle-rps-btn h-24 sm:h-28 rounded-[1.6rem] bg-slate-800/85 border-4 border-slate-600 text-white flex flex-col items-center justify-center pop-in" },
           el("span", { className: "text-5xl" }, "🙈"),
-          el("span", { className: "font-black text-xl mt-1" }, side === rpsTurn ? "等一下下…" : "先不要看，等一下換你")),
+          el("span", { className: "font-black text-xl mt-1" }, "先不要看，等一下換你")),
         phase === "pick" && picks[side] && el("div", { className: "battle-rps-btn h-24 sm:h-28 rounded-[1.6rem] bg-slate-800/85 border-4 border-slate-600 text-white flex flex-col items-center justify-center pop-in" },
           el("span", { className: "text-5xl" }, "🔒"),
           el("span", { className: "font-black text-xl mt-1" }, "已出拳")),
@@ -8117,9 +8354,13 @@ function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect 
           className: `battle-rps-btn h-24 sm:h-28 rounded-[1.6rem] border-4 flex flex-col items-center justify-center flip-in ${attacker === side ? "bg-yellow-300 border-yellow-500" : "bg-white/85 border-white"}` },
           el("span", { className: "rps-icon text-6xl sm:text-7xl leading-none" }, rpsIcon(picks[side])),
           attacker === side && el("span", { className: "font-black text-amber-800 text-lg" }, "⭐ 攻擊方"))),
+      /* 猜拳圖示下方直接顯示該難度：純顯示標籤、不可點 */
       el("div", { className: "battle-tier mt-2" },
-        el(TierPicker, { value: tiers[side], labels: BATTLE_TIER_LABEL,
-          onChange: (t) => setTiers((s) => ({ ...s, [side]: t })) })));
+        el("div", { className: "battle-tier-display",
+            "aria-label": `${sideName[side]}的出題難度是${BATTLE_TIER_LABEL[tiers[side]]}` },
+          el("span", { className: "battle-tier-icon", "aria-hidden": "true" },
+            AGE_TIERS[tiers[side]].icon),
+          `${BATTLE_TIER_LABEL[tiers[side]]}題目`)));
   };
   const winnerSide = phase === "ko" ? (hp.left <= 0 && idx.left >= teams.left.length - 1 ? "right" : "left") : null;
   const center = el("div", { className: "battle-center bg-white/90 backdrop-blur rounded-[1.75rem] border-4 border-white shadow-xl px-4 py-3" },
@@ -8141,8 +8382,14 @@ function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect 
           el("p", { className: "battle-message text-2xl sm:text-3xl font-black text-center text-slate-800" }, message),
           phase === "ko" && reward && el("div", { className: "ko-reward pop-in", role: "status" },
             reward.awarded
-              ? `🎁 ${sideName[winnerSide]}獲得額外${reward.challengeLabel} +${reward.rewardAttempts} 次！現在有 ${reward.attemptsLeft} 次挑戰機會（今日對戰獎勵 ${reward.bonusToday}/${reward.maxBonusAttempts}）`
-              : `🎁 ${sideName[winnerSide]}今日對戰獎勵已拿滿（+${reward.maxBonusAttempts} 次），明天再來拿！現在有 ${reward.attemptsLeft} 次${reward.challengeLabel}機會`),
+              ? el(React.Fragment, null,
+                  el("span", { className: "nb" }, `🎁 ${sideName[winnerSide]}獲得額外${reward.challengeLabel} +${reward.rewardAttempts} 次！`),
+                  el("span", { className: "nb" }, `現在有 ${reward.attemptsLeft} 次挑戰機會`),
+                  el("span", { className: "nb" }, `（今日對戰獎勵 ${reward.bonusToday}/${reward.maxBonusAttempts}）`))
+              : el(React.Fragment, null,
+                  el("span", { className: "nb" }, `🎁 ${sideName[winnerSide]}今日對戰獎勵已拿滿（+${reward.maxBonusAttempts} 次），`),
+                  el("span", { className: "nb" }, "明天再來拿！"),
+                  el("span", { className: "nb" }, `現在有 ${reward.attemptsLeft} 次${reward.challengeLabel}機會`))),
           phase === "ko" && el("div", { className: "ko-buttons" },
             el("button", { onClick: () => { sfx.tap(); onRematch(); },
               className: "ko-btn-main btn-evolve-ready" },
@@ -8182,6 +8429,7 @@ function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect 
             ? el("p", { className: "text-lg sm:text-2xl font-black text-center text-slate-700 mt-3" }, message)
             : el("p", { className: "font-black text-slate-400 mt-3" },
                 question.kind === "color" ? "👂 聽語音，點正確的顏色！只有一次機會喔"
+                : question.kind === "zhuyin" ? "👂 聽語音，點正確的注音！只有一次機會喔"
                 : question.kind === "memory" ? "🃏 先聽題目，聽完翻牌記位置！全部成功就能攻擊，配錯一次就攻擊失敗、會被閃過喔"
                 : "👆 選一個答案吧！只有一次機會喔")))
     : null;
@@ -8229,20 +8477,6 @@ function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect 
     : null;
   const anyDamage = hpArr.left.some((v, i) => v < hpForMon(teams.left[i])) ||
     hpArr.right.some((v, i) => v < hpForMon(teams.right[i]));
-  /* 猜拳遮蔽：第一個人選完蓋住整個畫面，交給第二個人點了才換他選 */
-  const rpsCoverOverlay = phase === "pick" && rpsCover
-    ? el("div", { className: "rps-cover", role: "dialog", "aria-modal": "true",
-        "aria-label": `${sideName[rpsTurn]}出好拳了，換${sideName[other(rpsTurn)]}出拳` },
-        el("div", { className: "rps-cover-card pop-in" },
-          el("div", { className: "text-7xl" }, "🙈"),
-          el("h3", { className: "text-3xl sm:text-4xl font-black text-slate-800 mt-2" },
-            `${sideName[rpsTurn]}出好拳了！`),
-          el("p", { className: "text-xl font-bold text-slate-500 mt-2" },
-            `把畫面交給${sideName[other(rpsTurn)]}，${sideName[rpsTurn]}先不要看喔！`),
-          el("button", { onClick: rpsCoverReady,
-            className: "mt-5 w-full h-20 rounded-full bg-sky-400 border-b-8 border-sky-600 text-white text-3xl font-black" },
-            `${other(rpsTurn) === "left" ? "🔵" : "🟠"} ${sideName[other(rpsTurn)]}準備好了，換我出拳！`)))
-    : null;
   /* 雙屬性選擇：猜拳贏了先選攻擊屬性，選完才答題 */
   const dualTypeOverlay = phase === "chooseType" && attacker
     ? el("div", { className: "rps-cover", role: "dialog", "aria-modal": "true",
@@ -8269,10 +8503,9 @@ function BattleMatch({ leftTeam, rightTeam, burst, onWin, onRematch, onReselect 
       el("div", { className: "battle-sides" }, renderSide("left"), renderSide("right"))),
     questionModal,
     attackOverlay,
-    rpsCoverOverlay,
     dualTypeOverlay,
     el("p", { className: "battle-footer text-center font-black text-slate-700/80 text-sm sm:text-base" },
-      `🎮 3 對 3 隊伍戰：猜拳每一輪交換誰先出拳（選完遮蔽畫面換對方選，防偷看；平手雙方各攻擊一次），贏了答題攻擊（雙屬性先選攻擊屬性）（題目都會唸語音、題型不會連續重複：初級混有🎨顏色辨識，初/中/高級都混有🃏記憶翻牌，記憶題先唸題目、唸完才翻牌倒數；答對扣 20 HP、Combo 扣 30 HP），每題只有一次機會，答錯或記憶翻牌配錯一次都攻擊失敗、被防守方閃過（不扣任何人的血）；答完唸完答案就直接播 5 秒攻擊動畫；倒下就換下一隻，整隊倒下才分勝負。🏆 贏家多拿 ${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).battleRewardAttempts} 次${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).label}機會（每天最多 +${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).maxBonusAttempts} 次），但不會直接點亮${challengeType(EVOLUTION_CHALLENGE_TYPE).lampLabel}喔！`,
+      `🎮 3 對 3 隊伍戰：選隊後雙方各自選出題難度（選好定下來，猜拳下方只顯示難度、不能改），猜拳每一輪交換誰先出拳（選完顯示 🔒 直接換對方選，防偷看；平手雙方各攻擊一次），贏了答題攻擊（雙屬性先選攻擊屬性）（題目都會唸語音、題型不會連續重複：初級混有🎨顏色辨識，中級混有📖注音辨識，初/中/高級都混有🃏記憶翻牌，記憶題先唸題目、唸完才翻牌倒數；答對扣 20 HP、Combo 扣 30 HP），每題只有一次機會，答錯或記憶翻牌配錯一次都攻擊失敗、被防守方閃過（不扣任何人的血）；答完唸完答案就直接播 5 秒攻擊動畫；倒下就換下一隻，整隊倒下才分勝負。🏆 贏家多拿 ${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).battleRewardAttempts} 次${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).label}機會（每天最多 +${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).maxBonusAttempts} 次），但不會直接點亮${challengeType(EVOLUTION_CHALLENGE_TYPE).lampLabel}喔！`,
       phase !== "ko" && el("button", { onClick: () => { sfx.tap(); onReselect(); },
           className: "ml-2 underline decoration-4 underline-offset-4 text-sky-700 min-h-[36px] px-2" }, "🎒 重新選隊"),
       anyDamage && phase !== "ko" &&

@@ -38,7 +38,11 @@
      顏色題答錯同一規則；所有題目都有語音出題/重播/回饋
      （數學題也會唸出來給小朋友聽），但記憶翻牌先唸題目、
      唸完才翻牌記憶並倒數（聽題目時牌先蓋著，不會邊聽邊記）；
-     答完語音講解完就直接進攻擊動畫（命中/閃避 5 秒）；猜拳每一輪交換誰先出拳、
+     答完語音講解完就直接進攻擊動畫（命中/閃避 5 秒）；
+     攻擊題目全題型（數一數/比一比/加減圖示/算式/顏色/注音/記憶翻牌）
+     圖示、選項與記憶牌一律依螢幕高度自動縮放（記憶牌再依列數夾寬），
+     橫放中欄與直放彈窗都不裁切，記憶題橫放只顯示短標題、說明在語音與狀態列；
+     猜拳每一輪交換誰先出拳、
      平手不重猜，雙方各答一題攻擊一次；攻擊題型不連續重複、內容也不跟上一題重複；
      對戰血量只顯示愛心；猜拳按鈕按下無縮放動畫（投影遊玩看不出選了哪一個）；
      對戰初級題目混有顏色辨識挑戰：語音播放「請選出某色」，
@@ -52,7 +56,7 @@
      挑戰系統是可擴充 registry（CHALLENGE_TYPES：類型/出題/過關/每日次數/獎勵抽離），
      存檔 saveVersion=2、trainers[id].challenges[typeId]，舊存檔自動 migration 補預設、不遺失進度，
      未來加注音/英文挑戰只需在 registry 加一筆；對戰獎勵發給 BATTLE_REWARD_CHALLENGE_TYPE 指定的挑戰；
-     對戰先選隊：哥哥/弟弟各自從自己營地（最多 10 隻）選 3 隻並決定出戰順序（營地不足 3 隻先選全部），
+     對戰先選隊：哥哥/弟弟各自點任意順位格跳出小視窗，從自己營地（最多 10 隻）選 3 隻並決定出戰順序（視窗只列還可以選的，其他順位選走的不出現；下方不顯示寶可夢清單；營地不足 3 隻先選全部），
      倒下依順序換下一隻，整隊倒下才分勝負；選隊後進入選出題難度環節：
      雙方各自選自己的難度（初/中/高級，兩邊都要點選確認才能開始對戰），
      選好就定下來，對戰中猜拳圖示下方只顯示該難度標籤、不可點改
@@ -468,6 +472,7 @@
   .camp-scene, .camp-hint, .scan-intro, .dex-section, .dex-empty-banner,
   .challenge-card, .battle-center, .battle-empty-card, .battle-message,
   .team-select-wrap, .team-hint, .team-start-msg, .reward-banner, .ko-reward,
+  .team-picker-title, .team-picker-subtitle, .team-picker-empty,
   .cam-hint, .cam-subtitle, .cam-picker-title, .cam-privacy,
   .cam-error-card, .cam-found-card, .battle-q-card, .parent-lock-card,
   .rps-cover-card, .save-card, .save-error, .save-info, .save-warning,
@@ -495,7 +500,7 @@
   .lamp-pip.filled { background: #fde047; box-shadow: 0 0 10px 2px rgba(253,224,71,.95); }
   @media (min-width: 640px) { .lamp-pip { width: 19px; height: 19px; } .lamp-pips { min-height: 21px; } }
 
-  /* ---------- 對戰選隊：各自從營地（最多 10 隻）選 3 隻＋決定出戰順序 ---------- */
+  /* ---------- 對戰選隊：點任意順位格跳出小視窗，各自從營地（最多 10 隻）選 3 隻＋決定出戰順序 ---------- */
   .team-select-wrap { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 4px; }
   .team-title-card { background: rgba(255,255,255,.92); border: 4px solid #fff; border-radius: 1.75rem; box-shadow: 0 10px 24px rgba(2,132,199,.25); padding: 12px 16px; text-align: center; }
   .team-title-card h2 { font-size: clamp(26px, 5vw, 40px); font-weight: 900; color: #1e293b; line-height: 1.2; }
@@ -510,31 +515,48 @@
   .team-panel-head h3 { font-size: clamp(23px, 4vw, 31px); font-weight: 900; color: #1e293b; line-height: 1.15; }
   .team-count-pill { margin-left: auto; background: rgba(255,255,255,.92); border: 3px solid #fff; border-radius: 999px; font-weight: 900; font-size: 18px; color: #334155; padding: 2px 14px; white-space: nowrap; }
   .team-attempts { font-weight: 900; color: #475569; font-size: 15px; margin-top: 2px; }
-  .team-lineup { display: flex; align-items: stretch; gap: 4px; margin-top: 10px; }
-  .lineup-slot { flex: 1; min-width: 0; min-height: 112px; border-radius: 1.25rem; border: 4px dashed rgba(100,116,139,.55); background: rgba(255,255,255,.55); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px 3px 6px; text-align: center; color: #64748b; font-weight: 900; }
+  /* 順位格就是挑選入口：點任意一格跳出小視窗選寶可夢，下方不列清單，
+     所以格子放大填滿面板剩餘高度，好點也看得清楚 */
+  .team-lineup { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: 4px; margin-top: 10px; }
+  .lineup-slot { flex: 1; min-width: 0; min-height: 150px; border-radius: 1.25rem; border: 4px dashed rgba(100,116,139,.55); background: rgba(255,255,255,.55); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 3px 8px; text-align: center; color: #64748b; font-weight: 900; cursor: pointer; }
   .lineup-slot.filled { border-style: solid; border-color: #f59e0b; background: #fffbeb; color: #1e293b; box-shadow: 0 5px 0 #d97706; }
-  .lineup-slot img, .lineup-slot svg { width: 58px; height: 58px; object-fit: contain; }
-  .lineup-order { font-size: 15px; line-height: 1.15; }
+  .lineup-slot img, .lineup-slot svg { width: 88px; height: 88px; object-fit: contain; }
+  .lineup-egg { font-size: 56px; line-height: 1.25; }
+  .lineup-order { font-size: 17px; line-height: 1.15; }
   .lineup-slot.filled .lineup-order { color: #d97706; }
-  .lineup-name { font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
-  .lineup-hp { font-size: 13px; color: #e11d48; line-height: 1.2; }
+  .lineup-name { font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
+  .lineup-hp { font-size: 15px; color: #e11d48; line-height: 1.2; }
+  .lineup-change { margin-top: 4px; background: #fef3c7; border: 2px solid #fcd34d; border-radius: 999px; color: #92400e; font-size: 13px; padding: 1px 10px; line-height: 1.35; white-space: nowrap; }
   .lineup-arrow { align-self: center; font-size: 22px; flex: none; }
-  .lineup-moves { display: flex; gap: 4px; margin-top: 4px; }
-  .lineup-move-btn { width: 46px; height: 40px; border-radius: 999px; border: 3px solid #fcd34d; border-bottom-width: 5px; background: #fff; color: #92400e; font-weight: 900; font-size: 17px; line-height: 1; }
-  .lineup-move-btn:disabled { opacity: .35; }
   .team-hint { min-height: 28px; text-align: center; font-weight: 900; font-size: 16px; color: #334155; margin-top: 8px; line-height: 1.35; }
-  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 4px; }
-  .team-pick-btn { position: relative; min-height: 118px; border-radius: 1.25rem; border: 4px solid rgba(255,255,255,.95); border-bottom-width: 7px; background: rgba(255,255,255,.92); color: #1e293b; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 6px 3px; line-height: 1.2; }
-  .team-pick-btn img, .team-pick-btn svg { width: 56px; height: 56px; object-fit: contain; }
-  .team-pick-btn .pick-name { font-size: 16px; overflow-wrap: anywhere; }
-  .team-pick-btn .pick-sub { font-size: 13px; color: #e11d48; }
-  .team-panel.left .team-pick-btn.selected { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 0 0 3px #7dd3fc; }
-  .team-panel.right .team-pick-btn.selected { border-color: #ea580c; background: #ffedd5; box-shadow: 0 0 0 3px #fdba74; }
-  .team-pick-btn.dim { opacity: .55; }
-  .pick-order-badge { position: absolute; top: -10px; left: -8px; width: 42px; height: 42px; border-radius: 50%; border: 4px solid #fff; color: #fff; font-weight: 900; font-size: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 12px rgba(0,0,0,.3); z-index: 2; }
-  .team-panel.left .pick-order-badge { background: #0284c7; }
-  .team-panel.right .pick-order-badge { background: #ea580c; }
-  .pick-check { position: absolute; top: -8px; right: -6px; font-size: 26px; z-index: 2; }
+  /* 挑選小視窗（popup）：只列還可以選的寶可夢，視窗內上下滑動挑選 */
+  .team-picker-modal { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(2,6,23,.74); padding: 12px; }
+  .team-picker-sheet { background: #f8fafc; color: #1e293b; width: min(860px, 100%); max-height: 100%; display: flex; flex-direction: column; border-radius: 1.75rem; border: 4px solid #bae6fd; box-shadow: 0 24px 60px rgba(0,0,0,.5); overflow: hidden; }
+  .team-picker-sheet.left { border-color: #38bdf8; }
+  .team-picker-sheet.right { border-color: #fb923c; }
+  .team-picker-head { flex: none; display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px 6px; }
+  .team-picker-head-text { flex: 1; min-width: 0; text-align: center; }
+  .team-picker-title { font-weight: 900; font-size: clamp(22px, 4.5vw, 30px); line-height: 1.25; }
+  .team-picker-subtitle { font-weight: 800; font-size: 15px; color: #64748b; line-height: 1.45; margin-top: 2px; }
+  .team-picker-close { flex: none; width: 56px; height: 56px; border-radius: 50%; border: 3px solid #cbd5e1; border-bottom-width: 6px; background: #fff; color: #475569; font-size: 24px; font-weight: 900; }
+  .team-picker-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; padding: 10px 16px 14px; }
+  .team-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 10px; max-width: 860px; margin: 0 auto; }
+  .team-picker-empty { text-align: center; font-weight: 900; font-size: 18px; color: #64748b; padding: 24px 8px; }
+  .team-picker-foot { flex: none; display: flex; gap: 10px; padding: 10px 16px 14px; border-top: 3px solid #e2e8f0; }
+  .team-picker-clear, .team-picker-cancel { flex: 1; min-height: 60px; border-radius: 999px; font-weight: 900; font-size: 19px; padding: 4px 12px; }
+  .team-picker-clear { border: 4px solid #fda4af; border-bottom-width: 7px; background: #fff1f2; color: #be123c; }
+  .team-picker-cancel { border: 4px solid #cbd5e1; border-bottom-width: 7px; background: #fff; color: #334155; }
+  .team-pick-btn { position: relative; min-height: 140px; height: auto; overflow: visible; border-radius: 1.25rem; border: 4px solid #bae6fd; border-bottom-width: 7px; background: #fff; color: #1e293b; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 8px 4px; line-height: 1.2; }
+  .team-pick-btn img, .team-pick-btn svg { width: 68px; height: 68px; object-fit: contain; flex: none; }
+  .team-pick-btn .pick-name { font-size: 19px; overflow-wrap: anywhere; }
+  .team-pick-btn .pick-sub { font-size: 14px; color: #e11d48; }
+  .team-pick-btn .pick-current-label { margin-top: 3px; background: #fef3c7; border: 2px solid #fcd34d; border-radius: 999px; color: #92400e; font-size: 13px; padding: 0 10px; line-height: 1.4; white-space: nowrap; }
+  .team-picker-sheet.left .team-pick-btn.current { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 0 0 3px #7dd3fc; }
+  .team-picker-sheet.right .team-pick-btn.current { border-color: #ea580c; background: #ffedd5; box-shadow: 0 0 0 3px #fdba74; }
+  .pick-order-badge { position: absolute; top: 4px; left: 4px; width: 42px; height: 42px; border-radius: 50%; border: 4px solid #fff; color: #fff; font-weight: 900; font-size: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 12px rgba(0,0,0,.3); z-index: 2; }
+  .team-picker-sheet.left .pick-order-badge { background: #0284c7; }
+  .team-picker-sheet.right .pick-order-badge { background: #ea580c; }
+  .pick-check { position: absolute; top: 2px; right: 5px; font-size: 26px; z-index: 2; }
   .team-actions { display: flex; gap: 8px; margin-top: 10px; }
   .team-action-btn { flex: 1; min-height: 58px; border-radius: 999px; border: 4px solid #fff; border-bottom-width: 7px; background: rgba(255,255,255,.94); color: #334155; font-weight: 900; font-size: 18px; padding: 4px 8px; }
   .team-start-bar { position: sticky; bottom: 0; z-index: 5; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border: 4px solid #fff; border-radius: 1.75rem; box-shadow: 0 -6px 24px rgba(15,23,42,.22); padding: 10px 14px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); text-align: center; }
@@ -576,11 +598,17 @@
     .team-title-card p { font-size: 15px; }
     .reward-banner { font-size: 16px; margin-top: 5px; padding: 3px 14px; }
     .team-panel { padding: 9px; }
-    .lineup-slot { min-height: 92px; }
-    .lineup-slot img, .lineup-slot svg { width: 44px; height: 44px; }
-    .lineup-move-btn { width: 42px; height: 34px; }
-    .team-pick-btn { min-height: 86px; }
-    .team-pick-btn img, .team-pick-btn svg { width: 44px; height: 44px; }
+    .lineup-slot { min-height: 0; }
+    .lineup-slot img, .lineup-slot svg { width: 52px; height: 52px; }
+    .lineup-egg { font-size: 40px; }
+    .team-picker-modal { padding: 8px; }
+    .team-picker-head { padding: 8px 12px 2px; }
+    .team-picker-body { padding: 8px 12px 10px; }
+    .team-picker-foot { padding: 8px 12px 10px; }
+    .team-picker-close { width: 46px; height: 46px; font-size: 20px; }
+    .team-picker-clear, .team-picker-cancel { min-height: 50px; font-size: 17px; }
+    .team-pick-btn { min-height: 112px; }
+    .team-pick-btn img, .team-pick-btn svg { width: 52px; height: 52px; }
     .team-action-btn { min-height: 50px; font-size: 16px; }
     .team-start-btn { min-height: 64px; }
     .strip-slot img, .strip-slot svg { width: 30px; height: 30px; }
@@ -614,8 +642,9 @@
   .cam-zone-name { left: 3%; bottom: 3%; width: 62%; height: 25%; }
   .cam-zone-cardno { right: 3%; bottom: 3%; width: 29%; height: 25%; border-color: rgba(56,189,248,.95); background: rgba(56,189,248,.13); }
   .cam-zone-cardno > span { background: rgba(2,132,199,.94); }
-  .cam-suggest-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 820px; margin: 0 auto 12px; }
+  .cam-suggest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; max-width: 980px; margin: 0 auto 6px; }
   .cam-suggest-btn { border-color: #facc15 !important; background: #fffbeb !important; }
+  .cam-pick-rank { position: absolute; top: 6px; left: 6px; background: #f59e0b; color: #fff; font-size: 12px; font-weight: 900; border-radius: 999px; padding: 1px 9px; line-height: 1.4; }
   .cam-hint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: 94%; background: rgba(15,23,42,.85); border: 3px solid rgba(255,255,255,.7); border-radius: 999px; padding: 7px 18px; font-weight: 900; font-size: 17px; text-align: center; pointer-events: none; }
   .cam-controls { background: #0f172a; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
   .cam-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
@@ -629,18 +658,31 @@
   .cam-shutter:disabled { opacity: .45; }
   .cam-privacy { text-align: center; font-size: 14px; font-weight: 700; color: #94a3b8; }
   .cam-file-hidden { display: none; }
-  .cam-picker { background: #f8fafc; color: #1e293b; padding: 10px 12px 12px; overflow-y: auto; max-height: 48dvh; }
-  .cam-picker-title { text-align: center; font-weight: 900; font-size: 19px; margin-bottom: 8px; }
-  .cam-picker-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 820px; margin: 0 auto; }
-  .cam-pick-btn { min-height: 88px; border-radius: 1.1rem; border: 3px solid #bae6fd; border-bottom-width: 6px; background: #fff; color: #1e293b; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 4px 2px; font-size: 15px; line-height: 1.15; }
-  .cam-pick-btn img, .cam-pick-btn svg { width: 48px; height: 48px; object-fit: contain; }
-  .cam-pick-sub { font-size: 12px; color: #94a3b8; }
-  .cam-ocr-debug { max-width: 820px; margin: 0 auto 10px; background: #fffbeb; border: 3px solid #fde68a; border-radius: 1rem; padding: 8px 12px; font-size: 14px; font-weight: 700; color: #92400e; line-height: 1.5; word-break: break-word; user-select: text; -webkit-user-select: text; }
+  /* 候選/搜尋挑選：跳出小視窗（popup），視窗內上下滑動挑選，
+     不再擠壓照片區、卡片維持正常高度不裁切 */
+  .cam-picker-modal { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(2,6,23,.74); padding: 12px; }
+  .cam-picker-sheet { background: #f8fafc; color: #1e293b; width: min(980px, 100%); max-height: 100%; display: flex; flex-direction: column; border-radius: 1.75rem; border: 4px solid #bae6fd; box-shadow: 0 24px 60px rgba(0,0,0,.5); overflow: hidden; }
+  .cam-picker-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 16px 8px; }
+  .cam-picker-head-text { flex: 1; min-width: 0; }
+  .cam-picker-actions { flex: none; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .cam-picker-actions .cam-chip { min-height: 48px; font-size: 16px; padding: 2px 16px; }
+  .cam-picker-tools { flex: none; padding: 2px 16px 10px; border-bottom: 3px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
+  .cam-picker-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; padding: 12px 16px 18px; }
+  .cam-picker-title { text-align: center; font-weight: 900; font-size: 21px; line-height: 1.3; }
+  .cam-picker-subtitle { text-align: center; font-weight: 800; font-size: 15px; color: #64748b; line-height: 1.45; }
+  .cam-picker-section { text-align: center; font-weight: 900; font-size: 18px; margin: 12px 0 8px; }
+  .cam-picker-section:first-child { margin-top: 0; }
+  .cam-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 10px; max-width: 980px; margin: 0 auto; }
+  .cam-pick-btn { position: relative; min-height: 112px; height: auto; overflow: visible; border-radius: 1.1rem; border: 3px solid #bae6fd; border-bottom-width: 6px; background: #fff; color: #1e293b; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 4px 8px; font-size: 16px; line-height: 1.25; }
+  .cam-pick-btn img, .cam-pick-btn svg { width: 56px; height: 56px; object-fit: contain; flex: none; }
+  .cam-pick-sub { font-size: 12px; color: #94a3b8; line-height: 1.35; text-align: center; }
+  .cam-ocr-debug { max-width: 980px; margin: 0 auto 6px; background: #fffbeb; border: 3px solid #fde68a; border-radius: 1rem; padding: 8px 12px; font-size: 14px; font-weight: 700; color: #92400e; line-height: 1.5; word-break: break-word; user-select: text; -webkit-user-select: text; max-height: 104px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
   .cam-ocr-debug b { color: #78350f; }
-  .cam-cardno-row { max-width: 820px; margin: 0 auto 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
-  .cam-cardno-input { min-height: 52px; width: 190px; border-radius: 999px; border: 3px solid #bae6fd; padding: 4px 18px; font-size: 19px; font-weight: 900; text-align: center; color: #1e293b; background: #fff; }
+  .cam-cardno-row { max-width: 980px; margin: 0 auto; width: 100%; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .cam-search-input { flex: 1; min-width: 220px; width: auto !important; }
+  .cam-cardno-input { min-height: 52px; width: 220px; border-radius: 999px; border: 3px solid #bae6fd; padding: 4px 18px; font-size: 19px; font-weight: 900; text-align: center; color: #1e293b; background: #fff; }
   .cam-cardno-btn { min-height: 52px; padding: 4px 20px; border-radius: 999px; border: 3px solid #15803d; border-bottom-width: 6px; background: #22c55e; color: #fff; font-weight: 900; font-size: 17px; }
-  .cam-found { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(2,6,23,.55); }
+  .cam-found { position: fixed; inset: 0; z-index: 71; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(2,6,23,.55); }
   .cam-found-card { background: #fff; color: #1e293b; border: 5px solid #facc15; border-radius: 2rem; box-shadow: 0 24px 50px rgba(0,0,0,.45); padding: 16px 20px 18px; text-align: center; width: 100%; max-width: 460px; max-height: 100%; overflow-y: auto; }
   .cam-found-card h3 { font-size: 32px; font-weight: 900; line-height: 1.2; }
   .cam-found-card p { font-size: 18px; font-weight: 800; color: #475569; margin-top: 4px; }
@@ -660,10 +702,13 @@
     .cam-side-label { font-size: 12px; }
     .cam-privacy { display: none; }
     .cam-hint { font-size: 14px; padding: 4px 14px; }
-    .cam-picker { max-height: 52dvh; }
+    .cam-picker-modal { padding: 8px; }
+    .cam-picker-head { padding: 8px 12px 4px; }
+    .cam-picker-tools { padding: 2px 12px 8px; }
+    .cam-picker-body { padding: 8px 12px 14px; }
     .cam-zone > span { font-size: 12px; padding: 0 9px; }
     .cam-frame-tip { font-size: 13px; }
-    .cam-pick-btn { min-height: 72px; }
+    .cam-pick-btn { min-height: 96px; }
   }
 
 
@@ -813,40 +858,39 @@
   .team-select-wrap { overflow: hidden; gap: clamp(6px, 1.4dvh, 12px); padding-bottom: 0; }
   .team-title-card { flex: none; display: flex; align-items: center; justify-content: center;
     gap: 6px 16px; flex-wrap: wrap; padding: clamp(6px, 1.4dvh, 12px) 16px; }
-  .team-title-card h2 { font-size: clamp(21px, 4.6dvh, 38px); }
-  .team-title-card p { font-size: clamp(13px, 2.6dvh, 18px); margin-top: 0; }
+  .team-title-card h2 { font-size: clamp(20px, 4dvh, 32px); }
+  .team-title-card p { font-size: clamp(12.5px, 2.3dvh, 16px); margin-top: 0; }
   .team-title-card p br { display: none; }
-  .reward-banner { margin-top: 0; font-size: clamp(13px, 2.6dvh, 19px); padding: 3px 14px; }
+  .reward-banner { margin-top: 0; font-size: clamp(12.5px, 2.3dvh, 17px); padding: 3px 14px; }
   .team-sides { flex: 1; min-height: 0; gap: clamp(6px, 1.4dvh, 12px); }
   .team-panel { min-height: 0; overflow: hidden; padding: clamp(7px, 1.6dvh, 12px); }
   .team-panel-head h3 { font-size: clamp(19px, 4dvh, 30px); }
   .team-panel-head .text-3xl { font-size: clamp(20px, 4dvh, 30px) !important; }
   .team-count-pill { font-size: clamp(14px, 2.8dvh, 18px); }
   .team-attempts { font-size: clamp(12px, 2.4dvh, 15px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .team-lineup { flex: none; margin-top: clamp(4px, 1dvh, 10px); }
-  .lineup-slot { min-height: 0; height: clamp(78px, 19dvh, 132px); padding: 3px; overflow: hidden; }
-  .lineup-slot img, .lineup-slot svg { width: auto; height: clamp(30px, 8dvh, 58px); }
-  .lineup-order { font-size: clamp(12px, 2.4dvh, 15px); }
-  .lineup-name { font-size: clamp(13px, 2.6dvh, 16px); }
-  .lineup-hp { font-size: clamp(11px, 2.2dvh, 13px); }
-  .lineup-moves { margin-top: 2px; }
-  .lineup-move-btn { width: clamp(36px, 7dvh, 46px); height: clamp(28px, 5.6dvh, 40px); }
+  .team-lineup { flex: 1; min-height: 0; margin-top: clamp(4px, 1dvh, 10px); }
+  .lineup-slot { min-height: 0; padding: 4px 3px; overflow: hidden; }
+  .lineup-slot img, .lineup-slot svg { width: auto; height: clamp(44px, 13dvh, 96px); }
+  .lineup-egg { font-size: clamp(36px, 9dvh, 60px); }
+  .lineup-order { font-size: clamp(13px, 2.8dvh, 17px); }
+  .lineup-name { font-size: clamp(15px, 3.4dvh, 21px); }
+  .lineup-hp { font-size: clamp(12px, 2.6dvh, 15px); }
+  .lineup-change { font-size: clamp(11px, 2.3dvh, 13.5px); margin-top: clamp(2px, .6dvh, 4px); }
   .team-hint { flex: none; min-height: 0; margin-top: clamp(3px, .8dvh, 8px); font-size: clamp(12px, 2.4dvh, 16px);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .team-grid { flex: 1; min-height: 0; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 1fr;
-    gap: clamp(4px, 1dvh, 8px); margin-top: clamp(3px, .8dvh, 6px); }
-  .team-pick-btn { min-height: 0; overflow: hidden; padding: 2px; }
-  .team-pick-btn img, .team-pick-btn svg { width: auto; height: clamp(32px, 11dvh, 80px); }
-  .team-pick-btn .pick-name { font-size: clamp(12px, 2.5dvh, 16px); }
-  .team-pick-btn .pick-sub { font-size: clamp(10px, 2.1dvh, 13px); }
-  .pick-order-badge { width: clamp(28px, 6dvh, 42px); height: clamp(28px, 6dvh, 42px); font-size: clamp(16px, 3.6dvh, 22px); }
+  .team-picker-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(112px, 24dvh, 150px), 1fr)); }
+  .team-pick-btn { min-height: clamp(104px, 21dvh, 142px); height: auto; overflow: visible; padding: 6px 3px; gap: 1px; }
+  .team-pick-btn img, .team-pick-btn svg { width: auto; height: clamp(42px, 10dvh, 68px); }
+  .team-pick-btn .pick-name { font-size: clamp(14px, 3dvh, 19px); line-height: 1.2; }
+  .team-pick-btn .pick-sub { font-size: clamp(11px, 2.3dvh, 14px); line-height: 1.25; }
+  .pick-order-badge { width: clamp(30px, 6.5dvh, 42px); height: clamp(30px, 6.5dvh, 42px); font-size: clamp(16px, 3.6dvh, 22px); }
   .team-actions { flex: none; margin-top: clamp(4px, 1dvh, 10px); }
-  .team-action-btn { min-height: clamp(40px, 7.5dvh, 58px); font-size: clamp(14px, 2.8dvh, 18px); }
+  .team-action-btn { min-height: clamp(40px, 6.8dvh, 54px); font-size: clamp(14px, 2.8dvh, 18px); }
   .team-start-bar { flex: none; position: static; display: flex; align-items: center; gap: 14px;
     padding: clamp(6px, 1.4dvh, 10px) 16px; text-align: left; }
   .team-start-msg { flex: 1; font-size: clamp(15px, 3dvh, 22px); }
   .team-start-btn { margin-top: 0; width: min(430px, 46%); flex: none;
-    min-height: clamp(50px, 10dvh, 78px); font-size: clamp(20px, 4.6dvh, 34px); }
+    min-height: clamp(48px, 8.5dvh, 68px); font-size: clamp(20px, 4.2dvh, 32px); }
   @media (max-width: 759px) {
     .team-sides { flex-direction: column; }
     .team-start-bar { flex-direction: column; gap: 4px; text-align: center; }
@@ -936,27 +980,26 @@
   .cam-subtitle { font-size: clamp(12px, 2.4dvh, 15px); }
   .cam-close { width: clamp(44px, 9dvh, 60px); height: clamp(44px, 9dvh, 60px); }
   .cam-stage { min-height: 0; }
-  .cam-picker { flex: none; max-height: none; overflow: hidden; padding: clamp(5px, 1.2dvh, 10px) 12px; }
-  .cam-picker-title { font-size: clamp(14px, 2.8dvh, 19px); margin-bottom: 4px; }
-  .cam-ocr-debug { max-height: 52px; overflow: hidden; margin-bottom: 5px; padding: 5px 10px; font-size: 12px; }
-  .cam-cardno-row { margin-bottom: 5px; gap: 6px; }
-  .cam-cardno-input { min-height: clamp(38px, 7dvh, 52px); }
-  .cam-cardno-btn { min-height: clamp(38px, 7dvh, 52px); }
-  .cam-picker-grid { grid-template-columns: repeat(7, 1fr); max-width: 980px; gap: clamp(4px, 1dvh, 8px); }
-  .cam-pick-btn { min-height: 0; height: clamp(54px, 14dvh, 92px); overflow: hidden; font-size: clamp(12px, 2.4dvh, 15px); }
-  .cam-pick-btn img, .cam-pick-btn svg { width: auto; height: clamp(26px, 7dvh, 48px); }
+  .cam-picker-title { font-size: clamp(17px, 3.4dvh, 22px); }
+  .cam-picker-section { font-size: clamp(15px, 3dvh, 19px); }
+  .cam-ocr-debug { max-height: 96px; overflow-y: auto; font-size: 13px; }
+  .cam-cardno-input { min-height: clamp(44px, 8dvh, 54px); }
+  .cam-cardno-btn { min-height: clamp(44px, 8dvh, 54px); }
+  .cam-pick-btn { min-height: 108px; height: auto; overflow: visible; font-size: 16px; }
+  .cam-pick-btn img, .cam-pick-btn svg { width: 54px; height: 54px; }
   .cam-controls { flex: none; padding: clamp(5px, 1.2dvh, 10px) 14px clamp(6px, 1.4dvh, 12px); gap: 4px; }
   .cam-chip { min-height: clamp(40px, 8dvh, 52px); }
   .cam-chip.primary { min-height: clamp(46px, 9dvh, 64px); }
   .cam-shutter { width: clamp(58px, 14dvh, 88px); height: clamp(58px, 14dvh, 88px); }
   .cam-side-btn { width: clamp(46px, 10dvh, 66px); height: clamp(46px, 10dvh, 66px); }
-  .cam-found-card, .cam-error-card { max-height: 96%; overflow: hidden; padding: clamp(10px, 2.4dvh, 18px) 18px; }
+  .cam-found-card, .cam-error-card { max-height: 96%; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: clamp(10px, 2.4dvh, 18px) 18px; }
   .cam-found-card img, .cam-found-card svg { height: min(130px, 24dvh); width: auto; margin: 0 auto; }
   .cam-found-card h3 { font-size: clamp(22px, 5dvh, 32px); }
   .cam-found-card p, .cam-error-card p { font-size: clamp(14px, 2.8dvh, 18px); }
   .cam-error-actions { gap: 6px; margin-top: clamp(8px, 2dvh, 16px); }
   @media (orientation: portrait) {
-    .cam-picker-grid { grid-template-columns: repeat(5, 1fr); }
+    .cam-picker-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+    .cam-suggest-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
     .cam-privacy { display: none; }
   }
 
@@ -1004,17 +1047,18 @@
     .team-panel { padding: 6px 8px; }
     .team-panel-head h3 { font-size: 18px; }
     .team-attempts { font-size: 11px; }
-    .lineup-slot { height: 50px; }
-    .lineup-slot img, .lineup-slot svg { height: 22px; }
-    .lineup-order { font-size: 11px; }
-    .lineup-name { font-size: 12px; }
-    .lineup-hp { display: none; }
-    .lineup-move-btn { width: 32px; height: 24px; }
     .team-hint { font-size: 11px; }
-    .team-pick-btn img, .team-pick-btn svg { height: 23px; }
-    .team-pick-btn .pick-name { font-size: 11.5px; }
-    .team-pick-btn .pick-sub { font-size: 10px; }
-    .team-pick-btn .pick-sub:last-child { display: none; }
+    .lineup-slot img, .lineup-slot svg { height: 52px; }
+    .lineup-egg { font-size: 38px; }
+    .lineup-order { font-size: 12.5px; }
+    .lineup-name { font-size: 15px; }
+    .lineup-hp { font-size: 12px; }
+    .lineup-change { font-size: 11px; padding: 0 7px; }
+    .team-picker-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+    .team-pick-btn { min-height: 118px; }
+    .team-pick-btn img, .team-pick-btn svg { height: 50px; }
+    .team-pick-btn .pick-name { font-size: 15px; }
+    .team-pick-btn .pick-sub { font-size: 11.5px; }
     .team-action-btn { min-height: 36px; font-size: 13px; }
     .team-start-bar { flex-direction: row; gap: 10px; text-align: left; padding: 6px 12px; }
     .team-start-msg { font-size: 13px; }
@@ -1034,18 +1078,15 @@
     .trainer-count { flex: none; }
     .team-title-card p { display: none; }
     .reward-banner { font-size: 11px; }
-    .lineup-slot { height: 46px; }
     .team-action-btn { min-height: 34px; }
-    .team-grid { gap: 4px; }
   }
   @media (orientation: portrait) and (max-width: 639px) {
     .dex-desc { display: none; }
     .dex-pager { flex-wrap: wrap; }
     .dex-chain-chips { order: -1; flex-basis: 100%; justify-content: center; }
     .dex-pager-btn { flex: 1; }
-    .team-title-card p { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .team-title-card p { display: block; font-size: 11px; max-width: 100%; }
     .team-attempts, .team-hint { display: none; }
-    .lineup-slot { height: 42px; }
     .team-action-btn { min-height: 32px; }
   }
   /* 手機橫放（矮螢幕）：再壓一級，全部一屏 */
@@ -1067,12 +1108,12 @@
     .scan-pick-card img, .scan-pick-card svg { height: 9dvh; }
     .team-title-card { padding: 4px 12px; }
     .team-title-card p { display: none; }
-    .lineup-slot { height: 62px; }
-    .lineup-slot img, .lineup-slot svg { height: 26px; }
-    .lineup-hp, .team-attempts { display: none; }
+    .lineup-hp, .team-attempts, .lineup-change { display: none; }
     .team-hint { font-size: 11px; }
-    .team-pick-btn img, .team-pick-btn svg { height: 24px; }
-    .team-pick-btn .pick-sub:last-child { display: none; }
+    .team-pick-btn { min-height: 96px; }
+    .team-pick-btn img, .team-pick-btn svg { height: 44px; }
+    .team-pick-btn .pick-name { font-size: 14px; }
+    .team-pick-btn .pick-sub { font-size: 11px; }
     .team-action-btn { min-height: 34px; font-size: 13px; }
     .team-start-btn { min-height: 44px; font-size: 19px; }
     .team-start-msg { font-size: 14px; }
@@ -1090,7 +1131,8 @@
     .dex-card img, .dex-card svg { height: 15dvh; }
     .dex-desc { -webkit-line-clamp: 2; }
     .cam-subtitle, .cam-privacy { display: none; }
-    .cam-pick-btn { height: 52px; }
+    .cam-pick-btn { min-height: 92px; height: auto; }
+    .cam-pick-btn img, .cam-pick-btn svg { width: 40px; height: 40px; }
     .save-head p { display: none; }
   }
 
@@ -1156,6 +1198,11 @@
   .cam-overlay { padding-top: max(env(safe-area-inset-top, 0px), var(--sa-top-floor, 0px));
     padding-right: env(safe-area-inset-right, 0px);
     padding-left: env(safe-area-inset-left, 0px); }
+  .cam-picker-modal, .team-picker-modal {
+    padding-top: calc(10px + max(env(safe-area-inset-top, 0px), var(--sa-top-floor, 0px)));
+    padding-right: calc(10px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding-left: calc(10px + env(safe-area-inset-left, 0px)); }
   .cam-found, .cam-error {
     padding-top: calc(14px + max(env(safe-area-inset-top, 0px), var(--sa-top-floor, 0px)));
     padding-right: calc(14px + env(safe-area-inset-right, 0px));
@@ -1165,6 +1212,469 @@
     left: calc(.75rem + env(safe-area-inset-left, 0px));
     right: calc(.75rem + env(safe-area-inset-right, 0px));
     bottom: calc(1.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+
+  /* ============================================================
+     營地場景下半部重排（iPad 與手機橫放都適用）：
+     底部保留一條專屬區給三顆燈＋進化鈕＋提示文字，寶可夢資訊卡、
+     目標卡、最終型態徽章一律坐在這條區的上方，互不重疊；
+     本體/目標圖依螢幕高度縮小，上方不壓到進化鏈列。
+     ============================================================ */
+  @media (orientation: landscape) {
+    .camp-scene { --camp-bar-h: clamp(142px, 21dvh, 158px); }
+    .camp-lamp-bar { z-index: 6; padding-bottom: 10px !important; }
+    .camp-lamp-bar > div { gap: 14px !important; }
+    .camp-lamp-bar button { gap: 3px !important; }
+    .lamp-circle { width: clamp(50px, 10dvh, 76px) !important; height: clamp(50px, 10dvh, 76px) !important;
+      font-size: clamp(26px, 5.2dvh, 40px) !important; }
+    .lamp-label { font-size: 15px !important; line-height: 1.25; white-space: nowrap; }
+    .lamp-pips { min-height: 15px; }
+    .lamp-pip { width: 13px; height: 13px; }
+    .evolve-btn { height: clamp(62px, 11.5dvh, 86px) !important; font-size: clamp(22px, 4.2dvh, 32px) !important; }
+    .camp-hint { font-size: 14px !important; line-height: 1.35; margin-top: 4px !important; }
+    .camp-hint .block { display: inline; }
+    .camp-active-mon { bottom: calc(var(--camp-bar-h) + 8px) !important; left: 7% !important; z-index: 4; }
+    .camp-target-mon { bottom: calc(var(--camp-bar-h) + 8px) !important; right: 5% !important; z-index: 4; }
+    .camp-final-badge { bottom: calc(var(--camp-bar-h) + 14px) !important; z-index: 4; }
+    .camp-active-mon img, .camp-active-mon svg { height: min(140px, 19dvh); }
+    .camp-target-mon img, .camp-target-mon svg { height: min(124px, 17dvh); }
+    .chain-bar { z-index: 5; }
+    .camp-empty-wrap { top: 4% !important; z-index: 5; }
+  }
+  /* iPad 等高度充足的橫放：空營地卡片也縮一級，不壓到燈號列 */
+  @media (orientation: landscape) and (min-height: 501px) {
+    .camp-empty-card { padding: 12px 18px 14px !important; }
+    .camp-empty-card > div:first-child { font-size: 36px !important; }
+    .camp-empty-card p:first-of-type { font-size: 22px !important; }
+    .camp-empty-card p:nth-of-type(2) { font-size: 14px !important; }
+    .camp-empty-card > div:last-child { margin-top: 9px !important; }
+    .camp-empty-card button { min-height: 48px !important; font-size: 17px !important; }
+  }
+
+  /* ============================================================
+     手機橫放矮螢幕（高度 390～430px，含瀏覽器工具列再矮一點）全面緊湊版
+     問題根源：各頁內容以 iPad 高度設計，矮螢幕時 flex 內容比容器高，
+     overflow:hidden 把下方裁掉、置中卡片上下一起被裁、絕對定位的
+     空營地卡片與燈號列重疊。此區塊只在 landscape 且高度 ≤500px 套用：
+     縮字級/間距/卡片、空營地卡片改橫式、窄機型也強制左右分欄，
+     每頁一屏、無重疊、無裁切；iPad（高度 ≥600px）完全不受影響。
+     ============================================================ */
+  @media (orientation: landscape) and (max-height: 500px) {
+    /* ---- 共用骨架：分頁列與營地切換先讓出高度 ---- */
+    .app-header { padding: 3px 8px 2px !important; }
+    .app-header nav { gap: 6px !important; }
+    .tab-btn { height: 40px !important; font-size: 14px !important; border-width: 3px; gap: 4px !important; }
+    .tab-btn > span:first-child { font-size: 19px !important; }
+    .app-main { padding-left: 8px; padding-right: 8px; padding-bottom: 5px; }
+    .trainer-toggle { gap: 6px; }
+    .trainer-btn { min-height: 36px; font-size: 15px; border-width: 3px; padding: 2px 8px; gap: 5px; }
+    .trainer-btn .trainer-count { font-size: 12px; padding: 0 7px; white-space: nowrap; }
+    .trainer-btn > span:first-child { white-space: nowrap; }
+
+    /* ---- 營地頁 ---- */
+    .camp-top { padding: 5px 8px; margin-bottom: 5px; border-width: 3px; border-radius: 1.2rem; }
+    .roster { margin-top: 4px; gap: 4px; }
+    .roster-slot { min-height: 40px; font-size: 10.5px; border-width: 2px; border-radius: .8rem; padding: 2px 1px; line-height: 1.1; }
+    .roster-slot img, .roster-slot svg { width: 22px; height: 22px; }
+    .roster-slot > span:first-child { font-size: 16px !important; line-height: 1.1; }
+    .scene { border-radius: 1.2rem; }
+    .sun, .moon { width: 50px !important; height: 50px !important; }
+    .cloud { transform: scale(.68); }
+    .trainer-ribbon { top: 7px; left: 8px; font-size: 14px; padding: 2px 11px; border-width: 2px; }
+    .chain-bar { top: 6px !important; padding: 2px 8px !important; border-width: 3px; gap: 3px !important; }
+    .chain-bar img, .chain-bar svg { width: 24px !important; height: 24px !important; }
+    .chain-bar .chain-arrow { font-size: 14px !important; }
+    .chain-bar span { font-size: 13px !important; }
+    .chain-bar .chain-hp { font-size: 11px !important; }
+    /* 空營地卡片改橫式：蛋在左、標題說明在右、兩顆按鈕一列，不再壓到燈號 */
+    .camp-empty-wrap { top: 6px !important; left: 10px; right: 10px; }
+    .camp-empty-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px;
+      align-items: center; text-align: left; width: min(560px, 94%); max-width: 560px;
+      padding: 8px 14px 9px !important; border-radius: 1.4rem; border-width: 3px; }
+    .camp-empty-card > div:first-child { font-size: 34px !important; grid-row: 1 / 3; line-height: 1.1; }
+    .camp-empty-card p:first-of-type { font-size: 19px !important; margin-top: 0; line-height: 1.25; }
+    .camp-empty-card p:nth-of-type(2) { font-size: 12.5px !important; margin-top: 1px; line-height: 1.35; }
+    .camp-empty-card > div:last-child { grid-column: 1 / -1; margin-top: 7px !important; gap: 8px !important; flex-wrap: nowrap !important; }
+    .camp-empty-card button { min-height: 39px !important; font-size: 15px !important; padding: 4px 8px !important; }
+    /* 有寶可夢時：本體與目標縮小、名牌貼齊燈號列上方 */
+    .camp-active-mon { bottom: 92px !important; left: 4% !important; }
+    .camp-target-mon { bottom: 96px !important; right: 4% !important; }
+    .camp-active-mon img, .camp-active-mon svg { height: min(74px, 20dvh); max-width: 34vw; }
+    .camp-target-mon img, .camp-target-mon svg { height: min(66px, 18dvh); max-width: 30vw; }
+    .camp-nameplate { padding: 2px 10px !important; border-width: 3px; margin-top: -6px; max-width: 52vw; }
+    .camp-nameplate > span:first-child { font-size: 16px !important; }
+    .camp-nameplate .hp-hearts { font-size: 11px !important; letter-spacing: 0; }
+    .camp-target-label { font-size: 13px !important; padding: 2px 10px !important; margin-top: -6px; max-width: 44vw; }
+    .camp-target-label span { font-size: 11.5px !important; }
+    .camp-final-badge { bottom: 92px !important; right: 4% !important; padding: 6px 10px !important; border-width: 3px; }
+    .camp-final-badge > div:first-child { font-size: 28px !important; line-height: 1.1; }
+    .camp-final-badge > div:last-child { font-size: 13px !important; }
+    /* 燈號列：燈、標籤、進化鈕、提示全部壓進底部約 76px */
+    .camp-lamp-bar { padding: 0 10px 5px !important; }
+    .camp-lamp-bar > div { gap: 10px !important; }
+    .camp-lamp-bar button { gap: 2px !important; }
+    .lamp-circle { width: 38px !important; height: 38px !important; font-size: 21px !important; border-width: 3px; }
+    .lamp-label { font-size: 12.5px !important; line-height: 1.25; padding: 0 8px; white-space: nowrap; }
+    .lamp-pips { min-height: 9px; gap: 3px; }
+    .lamp-pip { width: 8px; height: 8px; border-width: 1.5px; }
+    .evolve-btn { height: 46px !important; font-size: 19px !important; border-width: 3px;
+      padding-left: 18px !important; padding-right: 18px !important; border-radius: 1.2rem; }
+    .camp-hint { font-size: 12.5px !important; line-height: 1.3; margin-top: 4px !important; }
+
+    /* ---- 掃描頁：左說明右卡片（窄機型也維持左右分欄） ---- */
+    .scan-page { gap: 5px; }
+    .scan-layout { flex-direction: row; gap: 8px; }
+    .scan-intro { width: min(300px, 35dvw); flex: none; overflow: hidden; justify-content: center; padding: 9px 12px !important; border-width: 3px; }
+    .scan-intro h2 { font-size: 18px !important; }
+    .scan-intro h2 span { font-size: 22px !important; }
+    .scan-desc { font-size: 12px; line-height: 1.4; }
+    .cam-open-btn { min-height: 46px; font-size: 18px; margin-top: 6px; }
+    .cam-open-btn span { font-size: 24px !important; }
+    .scan-intro p { font-size: 12px !important; margin-top: 4px !important; line-height: 1.35; }
+    .scan-intro .official-link { min-height: 38px; font-size: 13.5px; margin-top: 5px; }
+    .scan-grid { gap: 6px; }
+    .scan-pick-card { padding: 5px 3px; border-width: 3px; border-radius: 1.1rem; }
+    .scan-pick-card img, .scan-pick-card svg { height: min(64px, 17dvh); }
+    .scan-pick-card > span:first-of-type { font-size: 16px; line-height: 1.2; white-space: nowrap; }
+    .scan-pick-sub { font-size: 10.5px; line-height: 1.3; text-align: center; max-width: 100%; text-wrap: balance; }
+
+    /* ---- 進化挑戰頁：內容不再比卡片高（原本置中裁切上下） ---- */
+    .challenge-card { justify-content: center; padding: 9px 16px !important; border-width: 3px; }
+    .challenge-hero-icon { font-size: 24px; line-height: 1.1; }
+    .challenge-card h2 { font-size: 23px !important; margin-top: 0 !important; }
+    .challenge-card h3 { font-size: 20px !important; }
+    .challenge-card .max-w-xl { margin-top: 6px !important; }
+    .challenge-card p { font-size: 14px !important; line-height: 1.35; margin-top: 4px !important; }
+    .challenge-card .rounded-2xl { padding: 7px 12px !important; font-size: 16px !important; line-height: 1.3; }
+    .challenge-card .rounded-2xl span { font-size: 12.5px !important; margin-top: 2px !important; }
+    .challenge-attempts { font-size: 16px !important; margin-top: 6px !important; gap: 6px !important; }
+    .challenge-attempts .text-4xl { font-size: 22px !important; }
+    .challenge-card .leading-relaxed { font-size: 16px !important; line-height: 1.4; padding: 9px 14px !important; }
+    .challenge-card .mt-5 { margin-top: 8px !important; }
+    .challenge-cta-btn { height: 42px !important; font-size: 19px !important; margin-top: 6px !important; }
+    .challenge-start-btn { height: 50px !important; font-size: 24px !important; margin-top: 6px !important; }
+    .challenge-next-btn { height: 44px !important; font-size: 20px !important; }
+    .challenge-visual { min-height: 48px; }
+    .challenge-visual span { font-size: 34px !important; }
+    .challenge-card .opt-btn { height: 54px !important; font-size: 30px !important; }
+    .challenge-feedback { min-height: 40px; }
+    .challenge-card .speak-btn { min-height: 40px; font-size: 16px; padding: 3px 18px; }
+    .challenge-step { width: 32px !important; height: 32px !important; font-size: 16px !important; }
+
+    /* ---- 圖鑑頁：窄機型也左右分欄，卡片只留必要資訊 ---- */
+    .dex-section { flex-direction: row; gap: 10px; padding: 8px 10px; border-width: 3px; }
+    .dex-controls { width: min(252px, 31dvw); min-width: 0; flex: none; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+    .dex-controls .trainer-toggle { flex-direction: column; gap: 5px; }
+    .dex-controls .trainer-btn { flex: none; width: 100%; min-height: 34px; font-size: 14px; }
+    .dex-controls .mt-2 { margin-top: 6px !important; }
+    .dex-title { font-size: 20px !important; }
+    .dex-intro { font-size: 11px; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .dex-empty-banner { font-size: 12.5px; line-height: 1.35; padding: 6px 10px !important; border-width: 3px; }
+    .dex-body { margin-top: 0; min-width: 0; }
+    .dex-search-row { flex-wrap: nowrap; width: 100%; }
+    .dex-search-input { flex: 1 1 auto; min-width: 0; width: auto; min-height: 38px; font-size: 15px; }
+    .dex-clear-btn { flex: none; min-height: 38px; padding: 3px 10px; font-size: 13px; white-space: nowrap; }
+    .dex-grid { gap: 7px; }
+    .dex-card { padding: 6px; border-width: 3px; border-radius: 1.2rem; }
+    .dex-card img, .dex-card svg { height: min(48px, 13dvh); }
+    .dex-card-search img, .dex-card-search svg { height: min(40px, 11dvh); }
+    .dex-card .text-sm { font-size: 11px !important; line-height: 1.3; }
+    .dex-card-name { font-size: 17px !important; line-height: 1.2; }
+    .dex-card-name span { font-size: 13px !important; }
+    .dex-badge { font-size: 11px; padding: 0 7px; margin: 1px; }
+    .dex-card-sub { font-size: 11px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .dex-card-sub + .dex-card-sub { display: none; }
+    .dex-card .hp-hearts { font-size: 11px !important; letter-spacing: 0; }
+    .dex-desc { display: none; }
+    .dex-scan-btn, .dex-official-btn { min-height: 34px; font-size: 13.5px; margin-top: 4px; border-bottom-width: 4px; }
+    .dex-pager { gap: 6px; margin-top: 5px; }
+    .dex-pager-btn { min-height: 36px; padding: 3px 11px; font-size: 14px; border-width: 3px; border-bottom-width: 5px; }
+    .dex-chain-chip { min-height: 32px; padding: 2px 8px; font-size: 12px; }
+    .dex-pager-info { font-size: 13px; }
+    .dex-no-result { font-size: 16px; }
+
+    /* ---- 家長區 ---- */
+    .parent-page { gap: 5px; }
+    .parent-card { padding: 10px 16px; border-width: 3px; }
+    .parent-card h2 { font-size: 21px !important; }
+    .parent-card h2 span:first-child { font-size: 24px !important; }
+    .parent-card h2 span:last-child { font-size: 13px !important; }
+    .parent-current { font-size: 14px; margin-top: 2px !important; }
+    .parent-actions { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .parent-action-btn { min-height: 44px !important; font-size: 15px !important; }
+    .parent-note { font-size: 12px !important; margin-top: 7px; line-height: 1.35; }
+
+    /* ---- 雙人對戰：空營地卡、選隊、選難度、對戰中 ---- */
+    .battle-empty-card { padding: 12px 18px !important; border-width: 3px; }
+    .battle-empty-card > div:first-child { font-size: 38px !important; line-height: 1.1; }
+    .battle-empty-card h2 { font-size: 24px !important; margin-top: 2px !important; line-height: 1.25; }
+    .battle-empty-card p { font-size: 15px !important; margin-top: 4px !important; line-height: 1.4; }
+    .battle-empty-card button { height: 46px !important; font-size: 19px !important; margin-top: 8px !important; }
+    .team-select-wrap { gap: 5px; }
+    .team-title-card { padding: 5px 12px; border-width: 3px; gap: 2px 12px; }
+    .team-title-card h2 { font-size: 20px; }
+    .team-title-card p { display: none; }
+    .reward-banner { font-size: 12px; padding: 2px 10px; border-width: 2px; }
+    .team-sides { flex-direction: row; gap: 8px; }
+    .team-panel { padding: 7px 8px; border-width: 3px; border-radius: 1.2rem; }
+    .team-panel-head h3 { font-size: 17px; }
+    .team-panel-head .text-3xl { font-size: 19px !important; }
+    .team-count-pill { font-size: 13px; padding: 1px 9px; border-width: 2px; }
+    .team-attempts { display: none; }
+    .team-lineup { margin-top: 4px; }
+    .lineup-slot { border-width: 3px; border-radius: .9rem; padding: 2px; }
+    .lineup-slot img, .lineup-slot svg { height: 40px; }
+    .lineup-egg { font-size: 34px; }
+    .lineup-order { font-size: 11.5px; }
+    .lineup-name { font-size: 13.5px; line-height: 1.15; }
+    .lineup-hp, .lineup-change { display: none; }
+    .lineup-arrow { font-size: 16px; }
+    .team-hint { font-size: 11px; margin-top: 3px; }
+    .team-picker-modal { padding: 6px; }
+    .team-picker-head { padding: 7px 10px 2px; }
+    .team-picker-title { font-size: 19px; }
+    .team-picker-subtitle { font-size: 12.5px; }
+    .team-picker-close { width: 42px; height: 42px; font-size: 18px; }
+    .team-picker-body { padding: 7px 10px 9px; }
+    .team-picker-foot { padding: 7px 10px 9px; }
+    .team-picker-clear, .team-picker-cancel { min-height: 44px; font-size: 15px; }
+    .team-pick-btn { min-height: 92px; border-width: 3px; border-bottom-width: 5px; border-radius: .9rem; padding: 5px 2px; }
+    .team-pick-btn img, .team-pick-btn svg { height: 42px; }
+    .team-pick-btn .pick-name { font-size: 14px; line-height: 1.15; }
+    .team-pick-btn .pick-sub { font-size: 11px; line-height: 1.2; }
+    .pick-order-badge { width: 26px; height: 26px; font-size: 15px; border-width: 3px; top: 3px; left: 3px; }
+    .pick-check { font-size: 18px; top: 1px; right: 4px; }
+    .team-actions { margin-top: 4px; gap: 6px; }
+    .team-action-btn { min-height: 33px; font-size: 13px; border-width: 3px; border-bottom-width: 5px; }
+    .team-start-bar { flex-direction: row; gap: 10px; text-align: left; padding: 5px 12px; border-width: 3px; }
+    .team-start-msg { font-size: 13.5px; }
+    .team-start-btn { width: min(380px, 44%); min-height: 42px; font-size: 19px; border-width: 3px; border-bottom-width: 6px; }
+    .diff-options { flex-direction: column; gap: 5px; margin-top: 4px; }
+    .diff-opt-btn { min-height: 0; padding: 3px 6px; border-width: 3px; border-bottom-width: 5px; border-radius: 1rem; }
+    .diff-opt-icon { font-size: 26px; line-height: 1.05; }
+    .diff-opt-label { font-size: 18px; line-height: 1.15; }
+    .diff-opt-desc { font-size: 11.5px; line-height: 1.2; }
+    .diff-back-btn { min-height: 42px; font-size: 15px; padding: 4px 14px; }
+    .battle-layout { flex-direction: row; gap: 8px; }
+    .battle-sides { display: contents; }
+    .battle-side-left { order: 1; }
+    .battle-center { order: 2; width: min(320px, 34dvw); flex: none; overflow: hidden; padding: 8px 10px !important; border-width: 3px; display: flex; flex-direction: column; justify-content: center; }
+    .battle-side-right { order: 3; }
+    .battle-side { padding: 6px 8px !important; border-width: 3px; border-radius: 1.2rem; }
+    .battle-side h3 { font-size: 16px !important; }
+    .battle-creature img, .battle-creature svg { height: min(62px, 16dvh); }
+    .battle-rps-btn { height: 48px !important; }
+    .battle-rps-btn .rps-icon { font-size: 26px !important; }
+    .battle-tier-display { min-height: 28px !important; font-size: 13px !important; border-width: 2px; }
+    .battle-tier-icon { font-size: 15px !important; }
+    .battle-team-strip { margin-top: 4px; gap: 4px; }
+    .strip-slot { padding: 2px 2px 3px; border-width: 2px; border-radius: .7rem; }
+    .strip-slot img, .strip-slot svg { height: 20px; }
+    .strip-order { font-size: 10px; }
+    .strip-name { font-size: 10.5px; }
+    .strip-state { display: none; }
+    .battle-center .w-14 { width: 38px !important; height: 38px !important; font-size: 17px !important; }
+    .battle-message { font-size: 16px !important; line-height: 1.3; margin-top: 4px !important; }
+    .battle-center .opt-btn { height: 52px !important; font-size: 29px !important; }
+    .battle-center .speak-btn { min-height: 38px; font-size: 15px; padding: 2px 16px; }
+    .battle-center .memory-wrap { max-width: min(300px, 50dvh); }
+    .memory-status { font-size: 14px; min-height: 24px; }
+    .memory-grid { gap: 5px; margin-top: 5px; }
+    .memory-card { border-width: 3px; border-radius: .9rem; }
+    .ko-reward { font-size: 15px; padding: 6px 10px; margin-top: 5px; }
+    .ko-btn-main { min-height: 50px; font-size: 20px; }
+    .ko-btn-sub { min-height: 42px; font-size: 16px; }
+    .battle-footer { font-size: 0 !important; line-height: 1; }
+    .battle-footer button { font-size: 13.5px !important; min-height: 29px !important; }
+
+    /* ---- 彈窗與相機：矮螢幕一屏 ---- */
+    .battle-q-card { padding: 9px 14px; border-width: 4px; }
+    .battle-q-head img, .battle-q-head svg { width: 42px; height: 42px; }
+    .battle-q-card .opt-btn { height: 52px !important; }
+    .battle-q-card .memory-wrap { max-width: min(440px, 50dvh); }
+    .evo-card { padding: 8px 16px 10px; border-width: 4px; }
+    .evo-top { font-size: 24px; }
+    .evo-title { font-size: 30px; }
+    .evo-subtitle { font-size: 18px; }
+    .evo-stage { width: min(52vw, 220px, 32dvh); }
+    .evo-hp { font-size: 17px; margin-top: 3px; }
+    .evo-done-btn { height: 50px; font-size: 23px; margin-top: 7px; }
+    .evo-skip-btn { min-height: 42px; font-size: 16px; margin-top: 5px; }
+    .attack-card { height: min(72dvh, 340px); border-width: 4px; }
+    .attack-title { font-size: 21px; top: 6px; }
+    .attack-mon { bottom: 26px; }
+    .attack-mon img, .attack-mon svg { height: min(130px, 34dvh); }
+    .attack-mon .attack-name { font-size: 15px; }
+    .dual-type-btn { min-height: 84px; font-size: 21px; }
+    .rps-cover-card { padding: 12px 18px; }
+    .save-card { padding: 9px 14px; border-width: 4px; }
+    .save-head-icon { font-size: 32px; }
+    .save-head p { display: none; }
+    .save-btn { min-height: 42px; font-size: 16px; }
+    .save-btn-secondary { min-height: 38px; font-size: 15px; }
+    .cam-head { padding: 4px 12px; }
+    .cam-title { font-size: 18px; }
+    .cam-subtitle, .cam-privacy { display: none; }
+    .cam-close { width: 42px; height: 42px; font-size: 20px; }
+    .cam-controls { padding: 5px 12px 6px; gap: 3px; }
+    .cam-chip { min-height: 38px; font-size: 14px; padding: 2px 13px; }
+    .cam-chip.primary { min-height: 44px; font-size: 17px; }
+    .cam-shutter { width: 56px; height: 56px; font-size: 27px; border-width: 5px; }
+    .cam-side { width: 76px; }
+    .cam-side-btn { width: 44px; height: 44px; font-size: 21px; }
+    .cam-side-label { font-size: 11px; }
+    .cam-hint { font-size: 13px; padding: 3px 12px; top: 7px; }
+    .cam-picker-modal { padding: 6px; }
+    .cam-picker-head { padding: 7px 10px 3px; }
+    .cam-picker-tools { padding: 2px 10px 7px; gap: 6px; }
+    .cam-picker-body { padding: 8px 10px 12px; }
+    .cam-picker-title { font-size: 17px; }
+    .cam-picker-subtitle { font-size: 13px; }
+    .cam-picker-actions .cam-chip { min-height: 40px; font-size: 14px; padding: 2px 12px; }
+    .cam-pick-btn { min-height: 92px; height: auto; font-size: 14px; padding: 8px 3px 6px; }
+    .cam-pick-btn img, .cam-pick-btn svg { width: 38px; height: 38px; }
+    .cam-ocr-debug { max-height: 64px; font-size: 11.5px; }
+    .cam-cardno-input, .cam-cardno-btn { min-height: 42px; font-size: 15px; }
+    .cam-found-card, .cam-error-card { padding: 9px 16px; }
+    .cam-found-card img, .cam-found-card svg { height: min(96px, 26dvh); }
+    .cam-found-card h3 { font-size: 22px; }
+    .cam-found-card p, .cam-error-card p { font-size: 14px; }
+
+    /* 補充：搜尋結果卡、挑戰作答/結果、對戰側欄標頭 */
+    .dex-card-search img, .dex-card-search svg { height: min(34px, 9dvh); }
+    .dex-card-search .text-xl { font-size: 16px !important; line-height: 1.2; }
+    .challenge-card h3 { margin-top: 6px !important; }
+    .challenge-card .mt-3 { margin-top: 5px !important; }
+    .challenge-visual { padding-top: 2px !important; padding-bottom: 2px !important; }
+    .challenge-feedback { margin-top: 5px !important; }
+    .challenge-feedback p { font-size: 19px !important; line-height: 1.3; }
+    .challenge-card .text-8xl { font-size: 44px !important; line-height: 1.1; }
+    .battle-side .text-3xl { font-size: 19px !important; }
+    .battle-side .text-base, .battle-side .text-lg { font-size: 12.5px !important; }
+    .battle-side .text-sm { font-size: 11.5px !important; }
+    .battle-side .type-badge.small { font-size: 11px; padding: 0 7px; }
+    .battle-side .hp-hearts { font-size: 13px !important; letter-spacing: 0; }
+    .battle-side > div:first-child { gap: 4px !important; }
+  }
+
+  /* ============================================================
+     攻擊題目圖示不裁切（全題型高度預算）：
+     問題根源：題目區（橫放中欄／直放彈窗）是固定高度＋overflow:hidden，
+     但題目文字、VS 徽章、語音鈕、圖示、選項、記憶牌都用固定大尺寸，
+     總高超過容器時置中排版把上下一起裁掉（記憶翻牌下排牌被切一半）。
+     修正：所有題型（數一數／比一比／加減圖示／算式／顏色／注音／
+     記憶翻牌初2×2・中3×2・高4×3）的圖示、文字、按鈕、選項一律
+     依螢幕高度 dvh 夾限，記憶牌寬度再依列數夾限（列越多牌越小），
+     答題時隱藏 VS 徽章讓出高度；總高預算抓在容器內，
+     iPad 橫放、手機橫放、直放彈窗都不裁切。overflow 改 auto＋
+     safe center 只作保底：萬一字型放大超出預算也能捲動看完，
+     不會像以前一樣被切掉還摸不到。
+     ============================================================ */
+  .battle-center.is-question { overflow-y: auto !important;
+    justify-content: center; justify-content: safe center; }
+  .battle-center.is-question .battle-vs { display: none; }
+  .battle-q-body { width: 100%; min-height: 0; gap: clamp(4px, 1.2dvh, 8px) !important; }
+  :is(.battle-center.is-question, .battle-q-card) .battle-message {
+    font-size: clamp(15px, 2.6dvh, 21px) !important; line-height: 1.3; }
+  .battle-q-card .battle-message { font-size: clamp(16px, 2.8dvh, 22px) !important; }
+  :is(.battle-center.is-question, .battle-q-card) .battle-result-msg {
+    font-size: clamp(15px, 2.6dvh, 22px) !important; line-height: 1.3; }
+  :is(.battle-center.is-question, .battle-q-card) .speak-btn {
+    min-height: clamp(40px, 6.5dvh, 52px); font-size: clamp(15px, 2.4dvh, 19px);
+    padding: 4px clamp(14px, 3dvw, 24px); white-space: nowrap; }
+  :is(.battle-center.is-question, .battle-q-card) .speak-btn .speak-icon {
+    font-size: clamp(19px, 3.2dvh, 26px); }
+  /* 題目圖示：全部依高度縮放，不用固定 text-4xl/5xl/6xl */
+  :is(.battle-center.is-question, .battle-q-card) .q-visual { max-width: 100%; }
+  :is(.battle-center.is-question, .battle-q-card) .q-count .q-icon {
+    font-size: clamp(30px, 6dvh, 46px); line-height: 1.1; }
+  :is(.battle-center.is-question, .battle-q-card) .q-compare {
+    gap: clamp(4px, 1.2dvw, 14px) !important; align-items: stretch; }
+  :is(.battle-center.is-question, .battle-q-card) .q-compare-box {
+    min-width: 0; padding: clamp(4px, 1dvh, 10px) !important; }
+  :is(.battle-center.is-question, .battle-q-card) .q-compare-arrow {
+    font-size: clamp(18px, 3.4dvh, 28px) !important; line-height: 1.1; margin-bottom: 2px !important; }
+  :is(.battle-center.is-question, .battle-q-card) .q-compare .q-icon {
+    font-size: clamp(24px, 4.6dvh, 36px); line-height: 1.12; }
+  :is(.battle-center.is-question, .battle-q-card) .q-vs {
+    font-size: clamp(18px, 3.4dvh, 28px) !important; }
+  :is(.battle-center.is-question, .battle-q-card) .q-arith {
+    flex-wrap: nowrap; gap: clamp(3px, .9dvw, 10px) !important; width: 100%; }
+  :is(.battle-center.is-question, .battle-q-card) .q-arith-box {
+    flex: 1 1 0; min-width: 0; padding: clamp(3px, .8dvh, 8px) clamp(4px, 1dvh, 10px) !important; }
+  :is(.battle-center.is-question, .battle-q-card) .q-arith .q-icon-row { gap: 2px; }
+  :is(.battle-center.is-question, .battle-q-card) .q-arith .q-icon {
+    font-size: clamp(19px, 3.6dvh, 30px); line-height: 1.12; }
+  :is(.battle-center.is-question, .battle-q-card) .q-arith-op,
+  :is(.battle-center.is-question, .battle-q-card) .q-arith-eq {
+    flex: none; font-size: clamp(28px, 5.2dvh, 44px) !important; white-space: nowrap; }
+  :is(.battle-center.is-question, .battle-q-card) .q-text {
+    font-size: clamp(34px, 6.5dvh, 54px) !important; line-height: 1.15; white-space: nowrap; }
+  :is(.battle-center.is-question, .battle-q-card) .listen-visual {
+    font-size: clamp(38px, 7dvh, 58px); line-height: 1.12; }
+  /* 選項：高度與字級一起夾限（數字／顏色色塊／注音都適用） */
+  :is(.battle-center.is-question, .battle-q-card) .q-options {
+    gap: clamp(6px, 1.6dvw, 16px) !important; }
+  :is(.battle-center.is-question, .battle-q-card) .opt-btn {
+    height: clamp(52px, 11dvh, 84px) !important;
+    font-size: clamp(28px, 6.5dvh, 46px) !important; min-width: 0; }
+  :is(.battle-center.is-question, .battle-q-card) .opt-btn.zhuyin-opt-btn {
+    font-size: clamp(36px, 7dvh, 54px) !important; }
+  :is(.battle-center.is-question, .battle-q-card) .color-opt-mark {
+    font-size: clamp(26px, 5dvh, 42px); }
+  :is(.battle-center.is-question, .battle-q-card) .color-opt-label {
+    font-size: clamp(14px, 2.2dvh, 19px); bottom: 5px; padding: 0 10px; }
+  /* 記憶翻牌：牌寬依列數夾限，狀態列與聽題按鈕一列排完不堆疊 */
+  :is(.battle-center.is-question, .battle-q-card) .memory-status {
+    font-size: clamp(14px, 2.3dvh, 18px); min-height: 0; line-height: 1.3; }
+  :is(.battle-center.is-question, .battle-q-card) .memory-status .memory-pill {
+    padding: 0 10px; white-space: nowrap; }
+  :is(.battle-center.is-question, .battle-q-card) .memory-listen-actions {
+    flex-wrap: nowrap; width: 100%; margin-top: clamp(4px, 1dvh, 8px) !important; }
+  :is(.battle-center.is-question, .battle-q-card) .memory-listen-actions .speak-btn {
+    flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; }
+  :is(.battle-center.is-question, .battle-q-card) .memory-grid {
+    gap: clamp(5px, 1dvh, 10px); margin-top: clamp(5px, 1dvh, 8px); }
+  .battle-center.is-question .memory-wrap.rows-2 { max-width: min(330px, 42dvh); }
+  .battle-center.is-question .memory-wrap.rows-3 { max-width: min(330px, 58dvh); }
+  .battle-q-card .memory-wrap.rows-2 { max-width: min(440px, 43dvh); }
+  .battle-q-card .memory-wrap.rows-3 { max-width: min(460px, 60dvh); }
+  :is(.battle-center.is-question, .battle-q-card) .memory-icon {
+    font-size: clamp(26px, 5.5dvh, 48px); line-height: 1.1; }
+  :is(.battle-center.is-question, .battle-q-card) .memory-card.face-down .memory-back {
+    font-size: clamp(26px, 5.5dvh, 48px); }
+  :is(.battle-center.is-question, .battle-q-card) .memory-name {
+    font-size: clamp(11px, 1.8dvh, 16px); line-height: 1.15; white-space: nowrap; }
+  :is(.battle-center.is-question, .battle-q-card) .memory-wrap.cols-4 .memory-icon,
+  :is(.battle-center.is-question, .battle-q-card) .memory-wrap.cols-4 .memory-card.face-down .memory-back {
+    font-size: clamp(22px, 4.5dvh, 40px); }
+  :is(.battle-center.is-question, .battle-q-card) .memory-wrap.cols-4 .memory-name {
+    font-size: clamp(10px, 1.6dvh, 14px); }
+  :is(.battle-center.is-question, .battle-q-card) .memory-swatch { height: 48%; }
+  :is(.battle-center.is-question, .battle-q-card) .memory-star { font-size: 18px; }
+  /* 直放彈窗：標題/提示/間距一起夾限，小螢幕直放也不裁 */
+  .battle-q-card { overflow-y: auto; justify-content: center; justify-content: safe center; }
+  .battle-q-card .battle-q-head img, .battle-q-card .battle-q-head svg {
+    width: clamp(40px, 9dvh, 72px); height: clamp(40px, 9dvh, 72px); }
+  .battle-q-card .battle-q-title {
+    font-size: clamp(19px, 3.4dvh, 28px) !important; line-height: 1.25;
+    margin-top: clamp(2px, .8dvh, 6px) !important; }
+  .battle-q-card .battle-message { margin-top: clamp(3px, 1dvh, 8px) !important; }
+  .battle-q-card .battle-q-speak, .battle-q-card .battle-q-visual,
+  .battle-q-card .battle-q-memory { margin-top: clamp(4px, 1.2dvh, 10px) !important; }
+  .battle-q-card .battle-q-options { margin-top: clamp(5px, 1.4dvh, 12px) !important; }
+  .battle-q-card .battle-q-hint, .battle-q-card .battle-result-msg {
+    font-size: clamp(13px, 2.2dvh, 17px); line-height: 1.35;
+    margin-top: clamp(4px, 1.2dvh, 10px) !important; }
+  .battle-q-card .battle-result-msg { font-size: clamp(16px, 2.8dvh, 24px) !important; }
+  /* 答題前選攻擊屬性：寶可夢與屬性圖示依高度縮放，矮螢幕不裁 */
+  .rps-cover-card { overflow-y: auto; }
+  .rps-cover-card > img, .rps-cover-card > svg {
+    width: clamp(64px, 16dvh, 110px); height: auto; margin: 0 auto; }
+  .rps-cover-card h3 { font-size: clamp(22px, 5dvh, 36px) !important; line-height: 1.25; }
+  .rps-cover-card p { font-size: clamp(15px, 3dvh, 20px) !important; line-height: 1.35; }
+  .dual-type-btn { min-height: clamp(76px, 18dvh, 132px);
+    font-size: clamp(18px, 3.6dvh, 26px); gap: clamp(3px, 1dvh, 8px); }
+  .dual-type-btn svg { width: clamp(40px, 10dvh, 64px); height: clamp(40px, 10dvh, 64px); }
 
   @media (prefers-reduced-motion: reduce) {
     .creature-bob,.creature-sleep,.cloud,.star,.zzz,.btn-evolve-ready,.evolve-glow,.cam-scanline,.evo-halo,.evo-rays,.evo-ring,.evo-before,.evo-old-out,.evo-ghost,.evo-after,.evo-star { animation: none !important; }
@@ -2678,7 +3188,27 @@ function searchDexIndex(query, limit) {
       score = ix.nameEn.toLowerCase() === q.toLowerCase() ? 0 : 2;
     if (score !== null) out.push({ dexId: Number(id), score: score });
   });
-  return out.sort(function (a, b) { return a.score - b.score || a.dexId - b.dexId; })
+  if (out.length)
+    return out.sort(function (a, b) { return a.score - b.score || a.dexId - b.dexId; })
+      .slice(0, limit || 24).map(function (r) { return r.dexId; });
+  /* 查無完全符合：模糊搜尋（打錯一字、只記得一部分也找得到接近的） */
+  var fuzzy = [];
+  Object.keys(DEX_INDEX).forEach(function (id) {
+    var ix = DEX_INDEX[id], best = 0;
+    [ix.name, ix.nameHans, ix.nameJa].forEach(function (name) {
+      if (!name) return;
+      var hit = 0;
+      for (var i = 0; i < q.length; i++) if (name.indexOf(q[i]) !== -1) hit++;
+      best = Math.max(best, hit / Math.max(q.length, name.length),
+        1 - editDistance(q, name) / Math.max(q.length, name.length));
+    });
+    if (qEn.length >= 3) {
+      var en = ix.nameEn.toLowerCase().replace(/[^a-z0-9]/g, "");
+      best = Math.max(best, 1 - editDistance(qEn, en) / Math.max(qEn.length, en.length));
+    }
+    if (best >= 0.5) fuzzy.push({ dexId: Number(id), sim: best });
+  });
+  return fuzzy.sort(function (a, b) { return b.sim - a.sim || a.dexId - b.dexId; })
     .slice(0, limit || 24).map(function (r) { return r.dexId; });
 }
 /* 第一次掃到（或快取缺資料）時即時抓取詳細資料與官方圖，存裝置快取：
@@ -4134,11 +4664,11 @@ function Confetti({ burstKey }) {
 }
 function IconRow({ icon, n, size = "text-5xl", dim = false }) {
   return /* @__PURE__ */ React.createElement("div", {
-    className: "flex flex-wrap justify-center gap-1 leading-none",
+    className: "q-icon-row flex flex-wrap justify-center gap-1 leading-none",
     "aria-label": `${n} 個`
   }, Array.from({ length: n }, (_, i) => /* @__PURE__ */ React.createElement("span", {
     key: i,
-    className: size,
+    className: "q-icon " + size,
     style: dim ? { opacity: 0.28, filter: "grayscale(1)" } : undefined
   }, icon)));
 }
@@ -4146,28 +4676,25 @@ function QuestionVisual({ q, big = true }) {
   const v = q.visual;
   const iconSize = big ? "text-6xl" : "text-4xl";
   if (v.type === "count")
-    return /* @__PURE__ */ React.createElement(IconRow, {
-      icon: v.icon,
-      n: v.n,
-      size: iconSize
-    });
+    return el("div", { className: "q-visual q-count" },
+      el(IconRow, { icon: v.icon, n: v.n, size: iconSize }));
   if (v.type === "compare")
     return /* @__PURE__ */ React.createElement("div", {
-      className: "flex items-stretch justify-center gap-3 sm:gap-6 w-full"
+      className: "q-visual q-compare flex items-stretch justify-center gap-3 sm:gap-6 w-full"
     }, /* @__PURE__ */ React.createElement("div", {
-      className: "flex-1 max-w-[240px] bg-white/80 rounded-3xl border-4 border-sky-300 p-3"
+      className: "q-compare-box flex-1 max-w-[240px] bg-white/80 rounded-3xl border-4 border-sky-300 p-3"
     }, /* @__PURE__ */ React.createElement("div", {
-      className: "text-center text-3xl mb-1"
+      className: "q-compare-arrow text-center text-3xl mb-1"
     }, "⬅️"), /* @__PURE__ */ React.createElement(IconRow, {
       icon: v.icon,
       n: v.left,
       size: big ? "text-5xl" : "text-3xl"
     })), /* @__PURE__ */ React.createElement("div", {
-      className: "self-center text-4xl font-black text-slate-500"
+      className: "q-vs self-center text-4xl font-black text-slate-500"
     }, "VS"), /* @__PURE__ */ React.createElement("div", {
-      className: "flex-1 max-w-[240px] bg-white/80 rounded-3xl border-4 border-pink-300 p-3"
+      className: "q-compare-box flex-1 max-w-[240px] bg-white/80 rounded-3xl border-4 border-pink-300 p-3"
     }, /* @__PURE__ */ React.createElement("div", {
-      className: "text-center text-3xl mb-1"
+      className: "q-compare-arrow text-center text-3xl mb-1"
     }, "➡️"), /* @__PURE__ */ React.createElement(IconRow, {
       icon: v.icon,
       n: v.right,
@@ -4175,32 +4702,32 @@ function QuestionVisual({ q, big = true }) {
     })));
   if (v.type === "arith")
     return /* @__PURE__ */ React.createElement("div", {
-      className: "flex items-center justify-center gap-2 sm:gap-4 flex-wrap"
+      className: "q-visual q-arith flex items-center justify-center gap-2 sm:gap-4 flex-wrap"
     }, /* @__PURE__ */ React.createElement("div", {
-      className: "bg-white/80 rounded-3xl border-4 border-sky-300 px-3 py-2"
+      className: "q-arith-box bg-white/80 rounded-3xl border-4 border-sky-300 px-3 py-2"
     }, /* @__PURE__ */ React.createElement(IconRow, {
       icon: v.icon,
       n: v.a,
       size: big ? "text-5xl" : "text-3xl"
     })), /* @__PURE__ */ React.createElement("div", {
-      className: "text-6xl font-black text-slate-700"
+      className: "q-arith-op text-6xl font-black text-slate-700"
     }, v.op), /* @__PURE__ */ React.createElement("div", {
-      className: "bg-white/80 rounded-3xl border-4 border-pink-300 px-3 py-2"
+      className: "q-arith-box bg-white/80 rounded-3xl border-4 border-pink-300 px-3 py-2"
     }, /* @__PURE__ */ React.createElement(IconRow, {
       icon: v.icon,
       n: v.b,
       size: big ? "text-5xl" : "text-3xl",
       dim: v.op === "−"
     })), /* @__PURE__ */ React.createElement("div", {
-      className: "text-6xl font-black text-slate-700"
+      className: "q-arith-eq text-6xl font-black text-slate-700"
     }, "= ?"));
   if (v.type === "listen")
     /* 語音題（顏色/注音辨識）：題目用聽的，畫面只給耳朵提示，答案在選項裡 */
-    return el("div", { className: "listen-visual", "aria-hidden": "true" },
+    return el("div", { className: "q-visual listen-visual", "aria-hidden": "true" },
       el("span", { className: "listen-ear" }, "👂"),
       el("span", null, v.icon || "🎨"));
   return /* @__PURE__ */ React.createElement("div", {
-    className: `${big ? "text-7xl sm:text-8xl" : "text-5xl"} font-black text-slate-800 tracking-wide`
+    className: `q-visual q-text ${big ? "text-7xl sm:text-8xl" : "text-5xl"} font-black text-slate-800 tracking-wide`
   }, v.text);
 }
 /* 選項按鈕（通用）：一般題顯示數字/文字；題目帶 optionMeta 時，
@@ -4208,7 +4735,7 @@ function QuestionVisual({ q, big = true }) {
    （色塊答完才顯示名稱；注音選項用 label 顯示大注音符號，
    之後英文選項同樣用 label 顯示字母）。 */
 function OptionButtons({ q, picked, onPick, compact = false }) {
-  return el("div", { className: "flex justify-center gap-3 sm:gap-6 w-full" },
+  return el("div", { className: "q-options flex justify-center gap-3 sm:gap-6 w-full" },
     q.options.map((opt) => {
       const meta = q.optionMeta && q.optionMeta[opt];
       if (meta && meta.bg) {
@@ -4410,10 +4937,10 @@ function MemoryBoard({ q, onDone }) {
               `已配對 ${matchedCount} / ${mem.pairCount} 組`),
             el("span", { className: "memory-pill steps-low" },
               "配錯一次就攻擊失敗"));
-  return el("div", { className: "memory-wrap" },
+  return el("div", { className: `memory-wrap cols-${mem.cols} rows-${Math.ceil(mem.cards.length / mem.cols)}` },
     el("div", { className: "memory-status", role: "status" }, status),
     phase === "listening" && el("div",
-      { className: "flex justify-center gap-2 flex-wrap mt-2" },
+      { className: "memory-listen-actions flex justify-center gap-2 flex-wrap mt-2" },
       el("button", { type: "button", className: "speak-btn compact",
           onClick: speakPrompt, "aria-label": "再聽一次題目" },
         el("span", { className: "speak-icon", "aria-hidden": "true" }, "🔊"),
@@ -4421,7 +4948,7 @@ function MemoryBoard({ q, onDone }) {
       el("button", { type: "button", className: "speak-btn compact",
           onClick: skipListening },
         el("span", { className: "speak-icon", "aria-hidden": "true" }, "▶️"),
-        "聽好了，開始看牌")),
+        "開始看牌")),
     phase === "preview" && el("div", { className: "memory-preview-bar", "aria-hidden": "true" },
       el("div", { className: "memory-preview-fill",
         style: { animationDuration: mem.previewMs + "ms" } })),
@@ -4936,9 +5463,13 @@ function DexView({ state, onScanPokemon, switchTrainer }) {
    會從 CDN 下載到裝置，照片本身不會送出去）。
    ============================================================ */
 function clampNum(v, a, b) { return Math.max(a, Math.min(b, v)); }
-/* 卡號正規化：4-4-019 / 4—4—19 / 4.4.019 都變成 "4-4-019"（第三段補零到 3 位） */
+/* 卡號正規化：4-4-019 / 4—4—19 / 4.4.019 / 2-3-054 TC（繁中卡後綴）
+   / 全形數字與空格都變成 "4-4-019"（第三段補零到 3 位，TC 等後綴忽略） */
 function normalizeCardNo(raw) {
-  var m = String(raw || "").match(/(\d{1,2})\s*[-–—−.]\s*(\d{1,2})\s*[-–—−.]\s*(\d{1,4})/);
+  var s = String(raw || "").replace(/[０-９]/g, function (c) {
+    return String(c.charCodeAt(0) - 0xFF10);
+  }).replace(/[－−–—]/g, "-");
+  var m = s.match(/(\d{1,2})\s*[-.]\s*(\d{1,2})\s*[-.]\s*(\d{1,4})/);
   if (!m) return null;
   return Number(m[1]) + "-" + Number(m[2]) + "-" + String(Number(m[3])).padStart(3, "0");
 }
@@ -4952,6 +5483,13 @@ Object.keys(POKEMON_DB).forEach(function (id) {
     var key = normalizeCardNo(no);
     if (key) CARD_NO_MAP[key] = Number(id);
   });
+});
+/* 已實測確認的卡號對照（家長手上的真卡）：圓蝌蚪繁中卡 2-3-054 TC。
+   之後實測到的新卡號也加在這裡；裝置上學到的對照可覆蓋這裡。 */
+var KNOWN_CARD_NOS = { "2-3-054": 535 };
+Object.keys(KNOWN_CARD_NOS).forEach(function (no) {
+  var key = normalizeCardNo(no);
+  if (key && DEX_INDEX[KNOWN_CARD_NOS[no]]) CARD_NO_MAP[key] = KNOWN_CARD_NOS[no];
 });
 /* 裝置上學到的卡號對照（掃到未知卡號、家長點選確認後自動記住，下次直接辨識） */
 Object.keys(loadDexCache().cardNos).forEach(function (no) {
@@ -4970,9 +5508,18 @@ function learnCardNo(cardNo, dexId) {
   if (entry && entry.cardNos.indexOf(key) === -1) entry.cardNos.push(key);
 }
 function extractCardNos(text) {
-  /* OCR 常把 0 看成 O/o，先在數字與分隔符附近還原 */
-  var s = String(text || "").replace(/(\d)[Oo](?=[\d\-–—−.])/g, "$10")
-    .replace(/(^|[\d\-–—−.])[Oo](?=\d)/g, "$10");
+  /* OCR 常把 0 看成 O/o、1 看成 l/I/|、5 看成 S，先在數字與分隔符附近還原；
+     卡號後面的 TC/JP 後綴不影響比對（只取數字段） */
+  var s = String(text || "")
+    .replace(/[０-９]/g, function (c) { return String(c.charCodeAt(0) - 0xFF10); });
+  /* 連續誤讀（如 054 讀成 OS4）要還原兩次才完整 */
+  for (var pass = 0; pass < 2; pass++)
+    s = s.replace(/([\d\-–—−.])[Oo](?=[\dOoSs\-–—−.])/g, "$10")
+      .replace(/(^|[\d\-–—−.])[Oo](?=\d)/g, "$10")
+      .replace(/([\d\-–—−.])[lI|](?=[\d\-–—−.])/g, "$11")
+      .replace(/(^|[\d\-–—−.])[lI|](?=\d)/g, "$11")
+      .replace(/([\d\-–—−.])S(?=[\dOoSs\-–—−.])/g, "$15")
+      .replace(/(^|[\d\-–—−.])S(?=\d)/g, "$15");
   var out = [], re = /\d{1,2}\s*[-–—−.]\s*\d{1,2}\s*[-–—−.]\s*\d{1,4}/g, m;
   while ((m = re.exec(s)) !== null) {
     var no = normalizeCardNo(m[0]);
@@ -5029,14 +5576,23 @@ function windowSim(text, name) {
     }
   return best;
 }
-/* 辨識失敗時的「最接近候選」：依 OCR 文字對全圖鑑評分，回傳前幾隻 dexId
-   讓家長點選，不用從整排圖鑑慢慢找。精選圖鑑（孩子常拿的卡）同分優先。 */
+/* 辨識失敗時的「最接近候選」：依 OCR 文字對全圖鑑評分、由最接近排到較遠，
+   回傳前幾隻 dexId 讓家長在彈出視窗點選。逐行/逐段評分（整段亂碼拼在一起
+   很容易湊出假接近）；日文/英文亂碼長串不給模糊分，避免認錯隻。
+   精選圖鑑（孩子常拿的卡）同分優先。 */
 function suggestDexFromText(text, limit) {
   var raw = toHant(String(text || ""));
-  var cjkText = raw.replace(/[^一-鿿]/g, "");
-  var jaText = normJa(raw);
-  var enTokens = raw.split(/[^A-Za-z]+/).map(normEn).filter(function (t) { return t.length >= 3; });
-  if (!cjkText && !jaText && !enTokens.length) return [];
+  var segments = raw.split(/[\n\r]+/).map(function (x) { return x.trim(); })
+    .filter(function (x) { return x.length >= 2; });
+  if (!segments.length && raw.trim()) segments = [raw.trim()];
+  var segCjk = segments.map(function (x) { return x.replace(/[^一-鿿]/g, ""); })
+    .filter(function (x) { return x.length >= 2; });
+  var segJa = segments.map(function (x) { return normJa(x); })
+    .filter(function (x) { return x.length >= 2 && x.length <= 16; });
+  var enTokens = raw.split(/[^A-Za-z]+/).map(normEn)
+    .filter(function (t) { return t.length >= 4 && t.length <= 14; });
+  var allCjk = segCjk.join("");
+  if (!segCjk.length && !segJa.length && !enTokens.length) return [];
   var scored = [];
   Object.keys(DEX_INDEX).forEach(function (id) {
     var best = 0;
@@ -5047,24 +5603,37 @@ function suggestDexFromText(text, limit) {
         enTokens.forEach(function (t) {
           sim = Math.max(sim, 1 - editDistance(t, en) / Math.max(t.length, en.length));
         });
+        if (sim < 1) sim *= 0.85; /* 英文模糊只當參考，不壓過中文名字 */
       } else if (/[ァ-ヶ]/.test(name)) {
-        sim = windowSim(jaText, normJa(name));
+        var ja = normJa(name);
+        segJa.forEach(function (seg) { sim = Math.max(sim, windowSim(seg, ja)); });
+        if (sim < 1) sim *= 0.85; /* 日文亂碼常見，模糊分打折 */
       } else {
-        sim = windowSim(cjkText, name);
-        /* 字有讀到但順序/位置亂掉也算接近 */
+        segCjk.forEach(function (seg) { sim = Math.max(sim, windowSim(seg, name)); });
+        /* 字有讀到但順序/位置亂掉也算接近（上限壓低，避免亂碼湊分） */
         var hit = 0;
-        for (var i = 0; i < name.length; i++) if (cjkText.indexOf(name[i]) !== -1) hit++;
-        sim = Math.max(sim, hit / name.length * 0.75);
+        for (var i = 0; i < name.length; i++) if (allCjk.indexOf(name[i]) !== -1) hit++;
+        sim = Math.max(sim, hit / name.length * 0.60);
+        /* 名字各字依序出現在同一段文字裡，加分 */
+        segCjk.forEach(function (seg) {
+          var pos = 0, ok = true;
+          for (var j = 0; j < name.length; j++) {
+            var at = seg.indexOf(name[j], pos);
+            if (at === -1) { ok = false; break; }
+            pos = at + 1;
+          }
+          if (ok) sim = Math.max(sim, 0.72);
+        });
       }
       if (sim > best) best = sim;
     });
-    if (best >= 0.5)
+    if (best >= 0.63)
       scored.push({ dexId: Number(id),
         sim: best + (CURATED_DEX_IDS.indexOf(Number(id)) !== -1 ? 0.03 : 0),
         nameLen: (DEX_INDEX[id].name || "").length });
   });
   scored.sort(function (a, b) { return b.sim - a.sim || b.nameLen - a.nameLen || a.dexId - b.dexId; });
-  return scored.slice(0, limit || 8).map(function (x) { return x.dexId; });
+  return scored.slice(0, limit || 12).map(function (x) { return x.dexId; });
 }
 function scanNameCandidates(dexId) {
   var ix = DEX_INDEX[dexId] || {};
@@ -5154,17 +5723,29 @@ function matchNameInText(text, exact) {
 }
 /* 辨識一段文字（OCR 結果/條碼內容）：名稱為主、卡號為輔。
    回傳 { dexId, via, matched, cardNo, raw, confidence, score }；
-   confidence: exact（精確名稱/圖鑑編號）| cardno（已知卡號）| fuzzy（模糊名稱，
-   多輪 OCR 時先記著、全部跑完才採用）；dexId 為 null 時 cardNo 帶辨識到
-   但不在對照表裡的卡號（方便顯示除錯/日後補對照）。 */
+   confidence: exact（可信：3 字以上精確名稱/短文字裡的精確名稱/圖鑑編號）
+   | cardno（已知卡號）| exact-short（2 字名在長串亂碼裡出現，可能是湊巧）
+   | fuzzy（模糊名稱）| conflict（名稱與已知卡號指向不同隻）。
+   exact-short / fuzzy / conflict 都不自動認，交給候選清單讓家長點選，
+   避免掃兩次跳出兩隻不同的錯誤寶可夢。dexId 為 null 時 cardNo 帶辨識到
+   但不在對照表裡的卡號（點選確認後會學起來）。 */
 function matchScanText(text, opts) {
   var raw = String(text || "");
   var cardNos = extractCardNos(raw);
   var knownCardNo = cardNos.filter(function (no) { return CARD_NO_MAP[no]; })[0] || null;
   var exactName = matchNameInText(raw, true);
-  if (exactName)
+  if (exactName && knownCardNo && CARD_NO_MAP[knownCardNo] !== exactName.dexId)
+    return { dexId: null, via: "名稱與卡號不一致", matched: exactName.matched,
+      cardNo: knownCardNo, raw: raw, confidence: "conflict", score: null,
+      suggestions: [CARD_NO_MAP[knownCardNo], exactName.dexId] };
+  if (exactName) {
+    var compact = raw.replace(/\s+/g, "");
+    var trusted = exactName.matched.length >= 3 ||
+      compact.length <= exactName.matched.length + 4;
     return { dexId: exactName.dexId, via: exactName.via, matched: exactName.matched,
-      cardNo: knownCardNo || cardNos[0] || null, raw: raw, confidence: "exact", score: 0 };
+      cardNo: knownCardNo || cardNos[0] || null, raw: raw,
+      confidence: trusted ? "exact" : "exact-short", score: 0 };
+  }
   if (knownCardNo)
     return { dexId: CARD_NO_MAP[knownCardNo], via: "卡號", matched: knownCardNo,
       cardNo: knownCardNo, raw: raw, confidence: "cardno", score: 0 };
@@ -5247,11 +5828,13 @@ function getOcrWorker(onStatus) {
 }
 /* ---------- OCR 前處理與多輪辨識 ----------
    實測常見失敗：卡匣在畫面中偏小、名字是卡面下方小字、塑膠反光/陰影。
-   對策：先自動裁出卡匣本體，再依序嘗試多個「區域×前處理×PSM」組合：
-   名字區放大（灰階銳化）→ 卡面下方 → 名字區自適應二值化 → 右下卡號區
-   （只認數字與 -）→ 名字區反白 → 整張 → 上下顛倒的名字區。
-   精確名稱/已知卡號一出現就停；模糊比對先記著、跑完所有輪次才採用，
-   避免第一輪誤讀就認錯隻。全部失敗時給最接近的候選清單點選。 */
+   對策：先自動裁出卡匣本體，再依序嘗試多個「區域×前處理×PSM」組合，
+   以左下「白底黑字名字牌」為主：名字牌緊裁（抹掉彩色圖案/紅底，只留黑字
+   白底）→ 名字牌寬裁 → 名字區灰階 → 卡面下方 → 右下卡號區（只認數字與 -，
+   TC 後綴忽略）→ 名字區自適應二值化 → 整張 → 上下顛倒的名字牌。
+   可信的精確名稱/已知卡號一出現就停；2 字名在長串亂碼裡出現要兩輪都
+   讀到同一隻才採信；模糊比對永遠不自動認，只排進最接近候選清單，
+   避免掃兩次跳出兩隻不同的錯誤寶可夢。 */
 /* 自動裁切卡匣本體：用邊緣＋飽和度找卡面範圍（背景通常較單調），
    卡匣在照片裡偏小時把名字放大到可辨識；判斷不可靠就用原圖。 */
 function autoCropCard(canvas) {
@@ -5350,7 +5933,15 @@ function prepOcrCanvas(src, region, targetW, mode, rotate180) {
     for (var i = 0; i < n; i++)
       gray[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
     var out = new Float32Array(n);
-    if (mode === "adaptive") {
+    if (mode === "plate") {
+      /* 名字牌模式：彩色像素（紅底、圖案、星星、屬性圖示、Energy 紅字）
+         一律抹成白色，只留無彩度的黑字與白底，OCR 不會把圖案讀成亂碼 */
+      for (var pi = 0; pi < n; pi++) {
+        var pr = d[pi * 4], pg = d[pi * 4 + 1], pb = d[pi * 4 + 2];
+        var sat = Math.max(pr, pg, pb) - Math.min(pr, pg, pb);
+        out[pi] = sat > 62 ? 255 : (gray[pi] < 135 ? 0 : 255);
+      }
+    } else if (mode === "adaptive") {
       var integral = new Float64Array((w + 1) * (h + 1));
       for (var y = 0; y < h; y++) {
         var rowSum = 0;
@@ -5391,11 +5982,14 @@ function prepOcrCanvas(src, region, targetW, mode, rotate180) {
   return c;
 }
 function ocrRounds(canvas, prefix) {
+  /* 名字牌：卡面左下白底黑字區（中文/日文名都在這裡） */
+  var plateTight = { x: 0.02, y: 0.66, w: 0.60, h: 0.27 };
+  var plateWide = { x: 0, y: 0.58, w: 0.72, h: 0.42 };
   var nameBand = { x: 0, y: 0.63, w: 0.82, h: 0.37 };
   var bottom = { x: 0, y: 0.47, w: 1, h: 0.53 };
   var full = { x: 0, y: 0, w: 1, h: 1 };
-  var corner = { x: 0.40, y: 0.64, w: 0.60, h: 0.36 };
-  var topBand = { x: 0.18, y: 0, w: 0.82, h: 0.37 };
+  var cardNoTight = { x: 0.48, y: 0.74, w: 0.52, h: 0.26 };
+  var plateTop = { x: 0.38, y: 0.07, w: 0.60, h: 0.27 };
   function round(label, region, targetW, mode, psm, extra) {
     var r = { label: (prefix || "") + label, psm: psm,
       make: function () {
@@ -5405,22 +5999,24 @@ function ocrRounds(canvas, prefix) {
     return r;
   }
   return [
+    round("🔍 辨識名字牌…", plateTight, 2000, "plate", "7"),
+    round("🔍 再辨識名字牌…", plateWide, 2000, "plate", "6"),
     round("🔍 辨識卡面名字…", nameBand, 2000, "gray", "6"),
     round("🔍 辨識卡面下方…", bottom, 1800, "gray", "11"),
+    round("🔍 辨識右下卡號…", cardNoTight, 1600, "plate", "6", { whitelist: "0123456789-" }),
     round("🔍 換個方式辨識名字…", nameBand, 2000, "adaptive", "6"),
-    round("🔍 辨識右下卡號…", corner, 1500, "adaptive", "6", { whitelist: "0123456789-" }),
-    round("🔍 反白辨識名字…", nameBand, 2000, "invert", "6"),
     round("🔍 辨識整張卡匣…", full, 1600, "gray", "11"),
-    round("🔍 卡匣可能上下顛倒，再辨識一次…", topBand, 2000, "gray", "6", { rotate: true })
+    round("🔍 卡匣可能上下顛倒，再辨識一次…", plateTop, 2000, "plate", "6", { rotate: true })
   ];
 }
 async function ocrDetectInCanvas(canvas, onStatus) {
   var worker = await getOcrWorker(onStatus);
   var cropped = autoCropCard(canvas);
   var rounds = ocrRounds(cropped, "");
-  /* 自動裁切若裁錯，原圖再補兩輪（名字區＋卡面下方） */
+  /* 自動裁切若裁錯，原圖再補兩輪（名字牌＋名字區） */
   if (cropped !== canvas) rounds = rounds.concat(ocrRounds(canvas, "原圖").slice(0, 2));
-  var rawAll = "", bestFuzzy = null, fallback = null;
+  var rawAll = "", fallback = null;
+  var shortVotes = {}, shortBest = null, fuzzyBest = null, conflictSug = [];
   for (var i = 0; i < rounds.length; i++) {
     ocrRoundLabel = rounds[i].label + "（第 " + (i + 1) + "/" + rounds.length + " 輪）";
     if (onStatus) onStatus(ocrRoundLabel);
@@ -5430,19 +6026,45 @@ async function ocrDetectInCanvas(canvas, onStatus) {
     var text = (ret && ret.data && ret.data.text) || "";
     rawAll = rawAll ? rawAll + "\n" + text : text;
     var r = matchScanText(text);
-    if (r.dexId && r.confidence !== "fuzzy") { r.raw = rawAll; ocrRoundLabel = ""; return r; }
-    if (r.dexId && (!bestFuzzy || (r.score || 9) < (bestFuzzy.score || 9))) bestFuzzy = r;
+    /* 可信結果（精確名稱/已知卡號）立刻採用 */
+    if (r.dexId && (r.confidence === "exact" || r.confidence === "cardno")) {
+      r.raw = rawAll; ocrRoundLabel = ""; return r;
+    }
+    if (r.confidence === "conflict" && r.suggestions)
+      r.suggestions.forEach(function (id) {
+        if (conflictSug.indexOf(id) === -1) conflictSug.push(id);
+      });
+    if (r.dexId && r.confidence === "exact-short") {
+      /* 2 字名在長串亂碼裡出現：兩輪都讀到同一隻才採信，否則只當候選 */
+      shortVotes[r.dexId] = (shortVotes[r.dexId] || 0) + 1;
+      if (shortVotes[r.dexId] >= 2) {
+        r.confidence = "exact"; r.raw = rawAll; ocrRoundLabel = ""; return r;
+      }
+      if (!shortBest) shortBest = r;
+    }
+    if (r.dexId && r.confidence === "fuzzy" &&
+        (!fuzzyBest || (r.score || 9) < (fuzzyBest.score || 9) ||
+         ((r.score || 9) === (fuzzyBest.score || 9) &&
+          (r.matched || "").length > (fuzzyBest.matched || "").length)))
+      fuzzyBest = r;
     if (!fallback || (r.cardNo && !fallback.cardNo)) fallback = r;
   }
   ocrRoundLabel = "";
-  if (!bestFuzzy) {
-    var combined = matchScanText(rawAll);
-    if (combined.dexId) bestFuzzy = combined;
-  }
-  var out = bestFuzzy || fallback || { dexId: null, via: null, matched: null, cardNo: null };
-  out.raw = rawAll;
-  if (!out.dexId) out.suggestions = suggestDexFromText(rawAll, 8);
-  return out;
+  /* 低信心不自動認錯：依接近程度列候選（衝突兩隻→短名→模糊→全文評分），
+     家長在彈出視窗點一下就好 */
+  var ranked = suggestDexFromText(rawAll, 12);
+  /* 模糊最佳若連全文評分都排不進候選（多半是圖案亂碼湊出來的，如未知圖騰），
+     就不要把它列成「最接近」誤導家長 */
+  var fuzzySug = (fuzzyBest && ranked.indexOf(fuzzyBest.dexId) !== -1)
+    ? [fuzzyBest.dexId] : [];
+  var suggestions = [];
+  conflictSug.concat(shortBest ? [shortBest.dexId] : [], fuzzySug, ranked)
+    .forEach(function (id) {
+      if (id && DEX_INDEX[id] && suggestions.indexOf(id) === -1) suggestions.push(id);
+    });
+  return { dexId: null, via: null, matched: null,
+    cardNo: fallback ? fallback.cardNo : null, raw: rawAll,
+    confidence: null, score: null, suggestions: suggestions.slice(0, 12) };
 }
 /* 清晰度分數（Laplacian 變異數，取卡面下半）：連拍幾張挑最不糊的辨識 */
 function canvasSharpness(canvas) {
@@ -5479,7 +6101,7 @@ async function detectInCanvas(canvas, onStatus, live) {
       var codes = await camBarcodeDetector.detect(canvas);
       for (var i = 0; i < codes.length; i++) {
         var r = matchScanText(codes[i].rawValue, { allowBareNumber: true });
-        if (r.dexId) return r;
+        if (r.dexId && (r.confidence === "exact" || r.confidence === "cardno")) return r;
       }
     } catch (e) {}
   }
@@ -5487,8 +6109,8 @@ async function detectInCanvas(canvas, onStatus, live) {
     try {
       var texts = await camTextDetector.detect(canvas);
       var r2 = matchScanText(texts.map(function (t) { return t.rawValue; }).join(" "));
-      if (r2.dexId) return r2;
-      if (live) return r2;
+      if (r2.dexId && (r2.confidence === "exact" || r2.confidence === "cardno")) return r2;
+      if (live) return { dexId: null, via: null, matched: null, cardNo: null, raw: "" };
     } catch (e) {}
   }
   if (live) return { dexId: null, via: null, matched: null, cardNo: null, raw: "" };
@@ -5671,9 +6293,14 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
         setOcrStatus("🔍 換連拍的另一張照片再辨識…");
         const r2 = await detectInCanvas(altCanvas, setOcrStatus, false);
         if (r2.dexId) r = r2;
-        else r = { ...r, raw: [r.raw, r2.raw].filter(Boolean).join("\n"),
-          cardNo: r.cardNo || r2.cardNo,
-          suggestions: (r2.suggestions && r2.suggestions.length) ? r2.suggestions : r.suggestions };
+        else {
+          const mergedSug = [];
+          [...(r.suggestions || []), ...(r2.suggestions || [])].forEach((id) => {
+            if (mergedSug.indexOf(id) === -1) mergedSug.push(id);
+          });
+          r = { ...r, raw: [r.raw, r2.raw].filter(Boolean).join("\n"),
+            cardNo: r.cardNo || r2.cardNo, suggestions: mergedSug.slice(0, 12) };
+        }
       }
       setOcrText((r.raw || "").trim());
       if (r.ocrError) setOcrError(r.ocrError);
@@ -5771,6 +6398,8 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
   const dismissFound = () => {
     sfx.tap();
     if (phase === "live" && found) ignoreRef.current = { id: found, until: Date.now() + 4000 };
+    if (phase === "captured")
+      setSuggestions((prev) => prev.length ? prev : suggestDexFromText(ocrText, 12));
     setFound(null);
     setFoundInfo(null);
     setPendingChain(null);
@@ -5780,7 +6409,7 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
     sfx.tap();
     const no = normalizeCardNo(cardNoInput) ||
       normalizeCardNo(cardNoInput.replace(/[^0-9]/g, "").replace(/^(\d)(\d)(\d{3})$/, "$1-$2-$3"));
-    if (!no) { setCardNoMsg("卡號格式像這樣：4-4-019，在卡面右下角喔。"); return; }
+    if (!no) { setCardNoMsg("卡號格式像這樣：2-3-054（後面的 TC 可打可不打），在卡面右下角喔。"); return; }
     const id = CARD_NO_MAP[no];
     if (id) {
       sfx.correct();
@@ -5823,7 +6452,8 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
   const baseEntry = displayChain ? ensureDexEntry(displayChain[0]) : null;
   const branchOpts = foundEntry ? branchOptionsForChain(chainForDex(found)) : [];
   const scannedStage = displayChain ? displayChain.indexOf(found) + 1 : 1;
-  const renderPickBtn = (dexId, extraClass) => {
+  const pickResults = pickQuery.trim() ? searchDexIndex(pickQuery, 36) : CURATED_DEX_IDS;
+  const renderPickBtn = (dexId, extraClass, rank) => {
     const e = ensureDexEntry(dexId);
     const chain = defaultChainForDex(dexId);
     const stage = chain.indexOf(dexId) + 1;
@@ -5831,7 +6461,8 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
         className: "cam-pick-btn" + (extraClass ? " " + extraClass : ""),
         onClick: () => pickDex(dexId),
         "aria-label": `這張卡匣是${e.name}，加入${trainer.name}營地` },
-      el(CreatureSVG, { dexId, stage, size: 52 }),
+      rank ? el("span", { className: "cam-pick-rank" }, rank === 1 ? "最接近" : "接近 " + rank) : null,
+      el(CreatureSVG, { dexId, stage, size: 56 }),
       el("span", null, e.name),
       el("span", { className: "cam-pick-sub" }, `#${dexId} ${"⭐".repeat(stage)}${chain.length === 1 ? " 無法進化" : ""} ❤️${hpForChain(chain, 1)}${e.cardNos && e.cardNos.length ? "・" + e.cardNos.join("、") : ""}`));
   };
@@ -5918,37 +6549,58 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
               `✅ 就是它，加入${trainer.name}營地`),
             el("button", { className: "cam-chip", onClick: dismissFound },
               phase === "captured" ? "不是它，我自己選" : "不是它，再掃一次"))))),
-    phase === "captured" && el("div", { className: "cam-picker" },
-      el("div", { className: "cam-picker-title" },
-        detecting ? (ocrStatus || "🔍 正在辨識卡匣…")
-          : `👇 這張卡匣是誰？點一下加入${trainer.name}營地（高星自動還原 1 階）`),
-      !detecting && (ocrText || ocrError || unknownCardNo) && el("div", { className: "cam-ocr-debug" },
-        ocrError && el("div", null, "⚠️ " + ocrError),
-        unknownCardNo && el("div", null,
-          el("b", null, `辨識到卡號 ${unknownCardNo}`),
-          "，但還不在圖鑑對照表裡，先點選下面的寶可夢加入。"),
-        ocrText && el("div", null, el("b", null, "辨識到的文字："), ocrText.replace(/\s+/g, " ").slice(0, 300))),
-      !detecting && !found && suggestions.length > 0 && !pickQuery.trim() && el("div", null,
-        el("div", { className: "cam-picker-title" }, "🤔 辨識不太確定，最接近的可能是（點一下加入）："),
-        el("div", { className: "cam-suggest-grid" },
-          suggestions.map((dexId) => renderPickBtn(dexId, "cam-suggest-btn")))),
-      !detecting && el("div", { className: "cam-cardno-row" },
-        el("span", { style: { fontWeight: 900, color: "#475569" } }, "或輸入卡面右下卡號："),
-        el("input", { className: "cam-cardno-input", value: cardNoInput,
-          placeholder: "例如 4-4-019", inputMode: "text", "aria-label": "輸入卡匣卡號",
-          onChange: (e) => setCardNoInput(e.target.value),
-          onKeyDown: (e) => { if (e.key === "Enter") submitCardNo(); } }),
-        el("button", { className: "cam-cardno-btn", onClick: submitCardNo }, "查卡號"),
-        cardNoMsg && el("div", { style: { width: "100%", textAlign: "center", fontWeight: 800, color: "#e11d48" } }, cardNoMsg)),
-      !detecting && el("div", { className: "cam-cardno-row" },
-        el("input", { className: "cam-cardno-input", style: { width: 260 }, value: pickQuery,
-          placeholder: "🔍 搜尋全圖鑑：中文/日文/英文名", "aria-label": "搜尋寶可夢名稱",
-          onChange: (e) => setPickQuery(e.target.value) })),
-      el("div", { className: "cam-picker-grid" },
-        (pickQuery.trim() ? searchDexIndex(pickQuery, 20) : CURATED_DEX_IDS)
-          .map((dexId) => renderPickBtn(dexId))),
-      pickQuery.trim() && searchDexIndex(pickQuery, 1).length === 0 &&
-        el("div", { className: "cam-picker-title", style: { marginTop: 8 } }, "找不到這隻，換個名字試試（中文/日文/英文都可以）")),
+    phase === "captured" && !detecting && !found && el("div", { className: "cam-picker-modal" },
+      el("div", { className: "cam-picker-sheet pop-in", role: "dialog", "aria-modal": "true",
+          "aria-label": "挑選這張卡匣的寶可夢" },
+        el("div", { className: "cam-picker-head" },
+          el("div", { className: "cam-picker-head-text" },
+            el("div", { className: "cam-picker-title" }, "👇 這張卡匣是誰？"),
+            el("div", { className: "cam-picker-subtitle" },
+              `點一下加入${trainer.name}營地（高星自動還原 1 階）・視窗內可上下滑動挑選`)),
+          el("div", { className: "cam-picker-actions" },
+            el("button", { className: "cam-chip primary", onClick: retake }, "🔄 重拍"),
+            el("button", { className: "cam-chip",
+              onClick: () => fileRef.current && fileRef.current.click() }, "🖼️ 相簿照片"),
+            el("button", { className: "cam-chip",
+              onClick: () => { sfx.tap(); stopStream(); onClose(); } }, "✕ 關閉"))),
+        el("div", { className: "cam-picker-tools" },
+          el("div", { className: "cam-cardno-row" },
+            el("input", { className: "cam-cardno-input cam-search-input", value: pickQuery,
+              placeholder: "🔍 搜尋全圖鑑：中文/日文/英文（打錯一字也可以）",
+              "aria-label": "搜尋寶可夢名稱",
+              onChange: (e) => setPickQuery(e.target.value) })),
+          el("div", { className: "cam-cardno-row" },
+            el("span", { style: { fontWeight: 900, color: "#475569" } }, "或輸入卡面右下卡號："),
+            el("input", { className: "cam-cardno-input", value: cardNoInput,
+              placeholder: "例如 2-3-054（TC 可不打）", inputMode: "text",
+              "aria-label": "輸入卡匣卡號",
+              onChange: (e) => setCardNoInput(e.target.value),
+              onKeyDown: (e) => { if (e.key === "Enter") submitCardNo(); } }),
+            el("button", { className: "cam-cardno-btn", onClick: submitCardNo }, "查卡號"),
+            cardNoMsg && el("div", { style: { width: "100%", textAlign: "center", fontWeight: 800, color: "#e11d48" } }, cardNoMsg))),
+        el("div", { className: "cam-picker-body" },
+          (ocrText || ocrError || unknownCardNo) && el("div", { className: "cam-ocr-debug" },
+            ocrError && el("div", null, "⚠️ " + ocrError),
+            unknownCardNo && el("div", null,
+              el("b", null, `辨識到卡號 ${unknownCardNo}`),
+              "，但還不在圖鑑對照表裡，點選下面的寶可夢加入後，下次掃這張就會自動辨識。"),
+            ocrText && el("div", null, el("b", null, "辨識到的文字："),
+              ocrText.replace(/\s+/g, " ").slice(0, 300))),
+          !pickQuery.trim() && suggestions.length > 0 && el(React.Fragment, null,
+            el("div", { className: "cam-picker-section" },
+              "🤔 辨識不太確定，最接近的可能是（依接近程度排）："),
+            el("div", { className: "cam-suggest-grid" },
+              suggestions.map((dexId, i) => renderPickBtn(dexId, "cam-suggest-btn", i + 1)))),
+          !pickQuery.trim() && suggestions.length === 0 &&
+            el("div", { className: "cam-picker-section" },
+              "🤔 這次辨識不出接近的寶可夢，用上面搜尋名字、輸入卡號，或從常用寶可夢挑選："),
+          el("div", { className: "cam-picker-section" },
+            pickQuery.trim() ? `🔍 搜尋結果（${pickResults.length} 隻，可滑動挑選）` : "常用寶可夢"),
+          pickResults.length > 0 && el("div", { className: "cam-picker-grid" },
+            pickResults.map((dexId) => renderPickBtn(dexId))),
+          pickQuery.trim() && pickResults.length === 0 &&
+            el("div", { className: "cam-picker-subtitle" },
+              "找不到這隻，換個名字試試（中文/日文/英文都可以）")))),
     phase !== "error" && el("div", { className: "cam-controls" },
       phase === "captured"
         ? el("div", { className: "cam-row" },
@@ -6338,7 +6990,7 @@ function ScanView({ state, current, onScanPokemon, switchTrainer, openCamera }) 
             "aria-label": `掃描 ${e.name} 加入${trainer.name}營地` },
             el(CreatureSVG, { dexId, stage: e.chain.indexOf(dexId) + 1, size: 64 }),
             el("span", { className: "font-black text-slate-800 leading-tight" }, e.name),
-            el("span", { className: "text-xs font-black text-slate-400" },
+            el("span", { className: "scan-pick-sub text-xs font-black text-slate-400" },
               `#${dexId} ${e.chain.length === 1 ? "💪 無法進化" : isBase ? "⭐ 1階" : "⭐".repeat(e.chain.indexOf(dexId) + 1) + " 還原1階"} ❤️${hpForChain(e.chain, 1)}`));
         }))));
 }
@@ -6507,13 +7159,13 @@ function CampView({ state, night, allLampsOn, isFinalStage, finalForm, current, 
             `🎯 目標：${finalForm.name}`,
             el("span", { className: "block text-rose-300 text-sm sm:text-base" },
               `最終型態 ❤️ ${hpForChain(active.chain, active.chain.length)} HP（${heartsForChain(active.chain, active.chain.length)}顆心）`))),
-        active && isFinalStage && el("div", { className: "absolute right-[6%] bottom-[30%] bg-amber-300 border-4 border-amber-500 rounded-3xl px-4 py-3 text-center shadow-xl rotate-3" },
+        active && isFinalStage && el("div", { className: "camp-final-badge absolute right-[6%] bottom-[30%] bg-amber-300 border-4 border-amber-500 rounded-3xl px-4 py-3 text-center shadow-xl rotate-3" },
           el("div", { className: "text-5xl" }, active.chain.length === 1 ? "💪" : "🏆"),
           el("div", { className: "font-black text-amber-900 text-lg leading-tight" },
             active.chain.length === 1 ? "無法進化" : "最終進化", el("br", null),
             active.chain.length === 1 ? "天生強壯！" : "達成！",
             el("span", { className: "block text-rose-600" }, `❤️ ${hpForMon(active)} HP`))),
-        el("div", { className: "absolute left-0 right-0 bottom-0 px-3 sm:px-5 pb-3 sm:pb-4" },
+        el("div", { className: "camp-lamp-bar absolute left-0 right-0 bottom-0 px-3 sm:px-5 pb-3 sm:pb-4" },
           el("div", { className: "flex items-end justify-center gap-1.5 sm:gap-5" },
             lampDefs.map((l) => el("button", { key: l.key,
               onClick: () => { sfx.tap(); l.onClick(); },
@@ -6525,7 +7177,7 @@ function CampView({ state, night, allLampsOn, isFinalStage, finalForm, current, 
               l.need > 1 && el("span", { className: "lamp-pips", "aria-hidden": "true" },
                 Array.from({ length: l.need }, (_, i) =>
                   el("span", { key: i, className: `lamp-pip${i < l.count ? " filled" : ""}` }))),
-              el("span", { className: `font-black text-sm sm:text-lg px-2 rounded-full ${night ? "text-white bg-slate-900/50" : "text-slate-800 bg-white/80"}` },
+              el("span", { className: `lamp-label font-black text-sm sm:text-lg px-2 rounded-full ${night ? "text-white bg-slate-900/50" : "text-slate-800 bg-white/80"}` },
                 l.label + (l.need > 1 ? ` ${l.count}/${l.need}` : "") + " " + (l.on ? "💡" : "")))),
             el("button", { onClick: onEvolve, disabled: !allLampsOn || isFinalStage,
               className: `evolve-btn ml-1 sm:ml-3 h-[76px] sm:h-28 px-4 sm:px-10 rounded-[2rem] border-4 font-black text-2xl sm:text-4xl whitespace-nowrap ${allLampsOn && !isFinalStage ? "bg-gradient-to-b from-yellow-300 to-orange-400 border-yellow-500 text-white btn-evolve-ready" : "bg-slate-500/60 border-slate-400/60 text-white/70"}` },
@@ -6636,7 +7288,7 @@ function ChallengeView({ state, setState, setTier, burst, goCamp, goBattle, goDe
     : el("div", { className: "max-w-xl mx-auto mt-4" },
         el("div", { className: "rounded-2xl border-4 border-slate-300 bg-slate-100 text-slate-500 px-4 py-3 font-black text-xl" },
           activeMon.chain.length === 1 ? "💪 無法進化・沒有進化挑戰" : "🏆 最終型態・沒有進化挑戰")), /* @__PURE__ */ React.createElement("div", {
-    className: "flex items-center justify-center gap-2 mt-4 text-2xl font-black text-slate-700"
+    className: "challenge-attempts flex items-center justify-center gap-2 mt-4 text-2xl font-black text-slate-700"
   }, /* @__PURE__ */ React.createElement("span", null, "今天還可以挑戰"), /* @__PURE__ */ React.createElement("span", {
     className: "text-4xl"
   }, ec.dailyAttemptsLeft > 0 ? "❤️".repeat(ec.dailyAttemptsLeft) : "\uD83E\uDD0D\uD83E\uDD0D"), /* @__PURE__ */ React.createElement("span", null, ec.dailyAttemptsLeft, " 次")), (ec.bonusAttemptsToday || 0) > 0 && el("p", { className: "text-lg font-black text-amber-600 mt-1" },
@@ -6766,8 +7418,9 @@ function typeInfoForMon(mon) {
 }
 /* ============================================================
    雙人對戰（選隊版）：哥哥（右）與弟弟（左）各自從自己營地
-   （最多 10 隻）選 3 隻出戰，點選的先後就是出戰順序（1→2→3），
-   也可以用隊伍列上的 ◀ ▶ 調整順序；營地不足 3 隻時先選全部。
+   （最多 10 隻）選 3 隻出戰：點任意順位格（第 1/2/3 隻）跳出小視窗
+   挑寶可夢，視窗只列還可以選的（其他順位選走的不出現），
+   可以任意順序選、點已選的格子可換/拿掉；營地不足 3 隻時先選全部。
    目前出戰的寶可夢 HP 歸零就換下一隻上場，3 隻都倒下才分勝負。
    攻擊題目由 generateBattleQuestion 依難度抽題型：數學、顏色辨識
    （初級，唸「請選出某色」點色塊）、注音辨識（中級，唸注音符號
@@ -6813,14 +7466,23 @@ function BattleView({ trainers, burst, goCamp, goDex, goScan, onBattleWin }) {
           className: "challenge-cta-btn mt-2 w-full max-w-md h-20 rounded-full bg-sky-400 border-b-8 border-sky-600 text-white text-3xl font-black" },
           "📖 從圖鑑加入")));
   }
-  /* 只保留還在營地裡的選擇（例如寶可夢被移除時自動清掉） */
-  const validSelections = {
-    left: selections.left.filter((uid) => camps.left.some((p) => p.uid === uid)).slice(0, teamTargetFor(camps.left)),
-    right: selections.right.filter((uid) => camps.right.some((p) => p.uid === uid)).slice(0, teamTargetFor(camps.right))
+  /* 選擇是「順位格」陣列：第 i 格放出戰順序第 i+1 隻的 uid，沒選是 null，
+     可以先選第 2 格再選第 1 格。只保留還在營地裡、且沒重複的選擇
+     （例如寶可夢被移除時該格自動變回空位，其他格位置不變） */
+  const normalizeSlots = (side) => {
+    const camp = camps[side];
+    const seen = new Set();
+    return Array.from({ length: teamTargetFor(camp) }, (_, i) => {
+      const uid = selections[side][i];
+      if (!uid || seen.has(uid) || !camp.some((p) => p.uid === uid)) return null;
+      seen.add(uid);
+      return uid;
+    });
   };
+  const validSelections = { left: normalizeSlots("left"), right: normalizeSlots("right") };
   const teams = {
-    left: validSelections.left.map((uid) => camps.left.find((p) => p.uid === uid)),
-    right: validSelections.right.map((uid) => camps.right.find((p) => p.uid === uid))
+    left: validSelections.left.filter(Boolean).map((uid) => camps.left.find((p) => p.uid === uid)),
+    right: validSelections.right.filter(Boolean).map((uid) => camps.right.find((p) => p.uid === uid))
   };
   const bothReady = teams.left.length === teamTargetFor(camps.left) &&
     teams.right.length === teamTargetFor(camps.right);
@@ -6842,30 +7504,37 @@ function BattleView({ trainers, burst, goCamp, goDex, goScan, onBattleWin }) {
     onChange: setSelections,
     onStart: () => { sfx.tap(); setScreen("difficulty"); } });
 }
+/* 選隊：點任意順位格（第 1/2/3 隻）跳出小視窗挑寶可夢，
+   視窗裡只列「還可以選的」——其他順位已經選走的不會出現，
+   所以先選第 2 格、再點第 1 格時，第 2 格那隻不會再被選到。
+   點已選好的格子可以換一隻或拿掉；下方不再顯示寶可夢清單。 */
 function TeamSelect({ trainers, camps, selections, onChange, onStart }) {
   const [hints, setHints] = useState({ left: "", right: "" });
+  const [picker, setPicker] = useState(null); // { side, index } 正在挑哪一格
   const setHint = (side, msg) => setHints((h) => ({ ...h, [side]: msg }));
-  const togglePick = (side, uid) => {
-    const camp = camps[side];
-    const target = teamTargetFor(camp);
-    const cur = selections[side];
-    if (cur.indexOf(uid) !== -1) {
-      sfx.tap();
-      onChange({ ...selections, [side]: cur.filter((u) => u !== uid) });
-      setHint(side, "拿掉囉，可以再選別隻！");
-      return;
-    }
-    if (cur.length >= target) {
-      sfx.wrong();
-      setHint(side, `已經選滿 ${target} 隻囉！先點一下已選的寶可夢拿掉，才能換別隻。`);
-      return;
-    }
+  const pickedCount = (side) => selections[side].filter(Boolean).length;
+  const openPicker = (side, index) => { sfx.tap(); setPicker({ side, index }); };
+  const chooseForSlot = (uid) => {
+    if (!picker) return;
+    const { side, index } = picker;
+    const next = [...selections[side]];
+    next[index] = uid;
     sfx.tap();
-    const next = [...cur, uid];
     onChange({ ...selections, [side]: next });
-    setHint(side, next.length >= target
-      ? `🎉 ${BATTLE_SIDES[side].name}選好了！出戰順序就是 1→2→3。`
-      : `第 ${next.length} 隻選好了，再選第 ${next.length + 1} 隻！`);
+    setPicker(null);
+    setHint(side, next.every(Boolean)
+      ? `🎉 ${BATTLE_SIDES[side].name}選好了！出戰順序就是 1→2→3，想換就點那一格重選。`
+      : `第 ${index + 1} 隻選好了！再點其他順位格選下一隻。`);
+  };
+  const clearSlot = () => {
+    if (!picker) return;
+    const { side, index } = picker;
+    const next = [...selections[side]];
+    next[index] = null;
+    sfx.tap();
+    onChange({ ...selections, [side]: next });
+    setPicker(null);
+    setHint(side, `第 ${index + 1} 隻拿掉囉，點那一格可以再選別隻！`);
   };
   const autoPick = (side) => {
     const camp = camps[side];
@@ -6875,25 +7544,16 @@ function TeamSelect({ trainers, camps, selections, onChange, onStart }) {
       (b.uid === activeUid ? 1 : 0) - (a.uid === activeUid ? 1 : 0));
     sfx.lamp();
     onChange({ ...selections, [side]: ordered.slice(0, target).map((p) => p.uid) });
-    setHint(side, `✨ 幫${BATTLE_SIDES[side].name}選好了！想換順序就用隊伍列的 ◀ ▶。`);
+    setHint(side, `✨ 幫${BATTLE_SIDES[side].name}選好了！想換哪一隻，點那一格重選就好。`);
   };
   const clearPicks = (side) => {
     sfx.tap();
-    onChange({ ...selections, [side]: [] });
-    setHint(side, "清除囉，重新選吧！");
-  };
-  const movePick = (side, index, dir) => {
-    const cur = [...selections[side]];
-    const j = index + dir;
-    if (j < 0 || j >= cur.length) return;
-    const tmp = cur[index]; cur[index] = cur[j]; cur[j] = tmp;
-    sfx.tap();
-    onChange({ ...selections, [side]: cur });
-    setHint(side, "順序換好囉！第 1 隻會先上場。");
+    onChange({ ...selections, [side]: selections[side].map(() => null) });
+    setHint(side, "清除囉，點順位格重新選吧！");
   };
   const ready = {
-    left: selections.left.length === teamTargetFor(camps.left),
-    right: selections.right.length === teamTargetFor(camps.right)
+    left: pickedCount("left") === teamTargetFor(camps.left),
+    right: pickedCount("right") === teamTargetFor(camps.right)
   };
   const bothReady = ready.left && ready.right;
   const renderPanel = (side) => {
@@ -6910,71 +7570,101 @@ function TeamSelect({ trainers, camps, selections, onChange, onStart }) {
       el("div", { className: "team-panel-head" },
         el("span", { className: "text-3xl" }, info.dot),
         el("h3", null, `${trainer.icon} ${info.name}的隊伍`),
-        el("span", { className: "team-count-pill" }, `已選 ${picked.length}/${target}`)),
+        el("span", { className: "team-count-pill" }, `已選 ${pickedCount(side)}/${target}`)),
       el("p", { className: "team-attempts" },
         `🎒 營地 ${camp.length}/${MAX_CAMP} 隻・${rewardType.icon} ${rewardType.label}剩 ${ec.dailyAttemptsLeft} 次・🎁 今日對戰獎勵 ${bonusToday}/${rewardType.maxBonusAttempts}`),
-      /* 出戰順序列：1 → 2 → 3，可用 ◀ ▶ 調整 */
+      /* 出戰順位格：1 → 2 → 3，每一格都可點，跳出小視窗挑寶可夢；
+         可以任意順序選（先選第 2 格也行），已選的格子點了可以換/拿掉 */
       el("div", { className: "team-lineup", "aria-label": `${info.name}出戰順序` },
         Array.from({ length: target }, (_, i) => {
           const mon = camp.find((p) => p.uid === picked[i]);
           return el(React.Fragment, { key: i },
             i > 0 && el("span", { className: "lineup-arrow", "aria-hidden": "true" }, "➡️"),
             mon
-              ? el("div", { className: "lineup-slot filled pop-in" },
+              ? el("button", { className: "lineup-slot filled pop-in",
+                    onClick: () => openPicker(side, i),
+                    "aria-label": `${info.name}第 ${i + 1} 隻是${POKEMON_DB[mon.currentDexId].name}，點一下換一隻或拿掉` },
                   el("span", { className: "lineup-order" }, `第 ${i + 1} 隻${i === 0 ? "・先上場" : ""}`),
-                  el(CreatureSVG, { dexId: mon.currentDexId, stage: mon.stage, size: 58 }),
+                  el(CreatureSVG, { dexId: mon.currentDexId, stage: mon.stage, size: 88 }),
                   el("span", { className: "lineup-name" }, POKEMON_DB[mon.currentDexId].name),
                   el("span", { className: "lineup-hp" },
                     `${"⭐".repeat(mon.stage)} ❤️ ${hpForMon(mon)} HP`),
-                  el("span", { className: "lineup-moves" },
-                    el("button", { className: "lineup-move-btn", disabled: i === 0,
-                      onClick: () => movePick(side, i, -1),
-                      "aria-label": `把${POKEMON_DB[mon.currentDexId].name}往前排` }, "◀"),
-                    el("button", { className: "lineup-move-btn", disabled: i >= picked.length - 1,
-                      onClick: () => movePick(side, i, 1),
-                      "aria-label": `把${POKEMON_DB[mon.currentDexId].name}往後排` }, "▶")))
-              : el("div", { className: "lineup-slot" },
-                  el("span", { className: "lineup-order" }, `第 ${i + 1} 隻`),
-                  el("span", { style: { fontSize: 40, lineHeight: 1.2 } }, "🥚"),
-                  el("span", { className: "lineup-name" }, "點下面選我")));
+                  el("span", { className: "lineup-change" }, "🔁 點我換一隻"))
+              : el("button", { className: "lineup-slot",
+                    onClick: () => openPicker(side, i),
+                    "aria-label": `選${info.name}第 ${i + 1} 隻寶可夢` },
+                  el("span", { className: "lineup-order" }, `第 ${i + 1} 隻${i === 0 ? "・先上場" : ""}`),
+                  el("span", { className: "lineup-egg", "aria-hidden": "true" }, "🥚"),
+                  el("span", { className: "lineup-name" }, "點我選寶可夢")));
         })),
       el("p", { className: "team-hint", role: "status" },
         hints[side] || (camp.length < TEAM_SIZE
-          ? `營地只有 ${camp.length} 隻，先選 ${target} 隻出戰；去營地掃描收集滿 ${TEAM_SIZE} 隻以上，就能挑選囉！`
-          : `點寶可夢加入隊伍，先點的先上場；再點一次可以拿掉。`)),
-      el("div", { className: "team-grid" },
-        camp.map((mon) => {
-          const order = picked.indexOf(mon.uid);
-          const selected = order !== -1;
-          const full = !selected && picked.length >= target;
-          const entry = POKEMON_DB[mon.currentDexId];
-          return el("button", { key: mon.uid, onClick: () => togglePick(side, mon.uid),
-              className: `team-pick-btn${selected ? " selected" : ""}${full ? " dim" : ""}`,
-              "aria-pressed": selected,
-              "aria-label": selected
-                ? `${entry.name}已選為第 ${order + 1} 隻，點一下拿掉`
-                : `選${entry.name}出戰（${monStageLabel(mon)}，${hpForMon(mon)} HP）` },
-            selected && el("span", { className: "pick-order-badge", "aria-hidden": "true" }, order + 1),
-            selected && el("span", { className: "pick-check", "aria-hidden": "true" }, "✔️"),
-            el(CreatureSVG, { dexId: mon.currentDexId, stage: mon.stage, size: 56 }),
-            el("span", { className: "pick-name" }, entry.name),
-            el("span", { className: "pick-sub" },
-              `${"⭐".repeat(mon.stage)} ❤️ ${hpForMon(mon)} HP`),
-            el("span", { className: "pick-sub" },
-              `${typeInfoForMon(mon).icon} ${typeInfoForMon(mon).name}屬性`));
-        })),
+          ? `營地只有 ${camp.length} 隻，先選 ${target} 隻出戰；點順位格跳出視窗挑寶可夢！`
+          : `點任意順位格跳出視窗挑寶可夢，選過的不會再出現；想換就點那一格重選。`)),
       el("div", { className: "team-actions" },
         el("button", { className: "team-action-btn", onClick: () => autoPick(side) },
           `✨ 幫${info.name}選好`),
         el("button", { className: "team-action-btn", onClick: () => clearPicks(side),
-          disabled: picked.length === 0 }, "🧹 清除重選")));
+          disabled: pickedCount(side) === 0 }, "🧹 清除重選")));
+  };
+  /* 跳出小視窗：只列目前還可以選的寶可夢——其他順位已經選走的
+     不會出現（先選第 2 格，再點第 1 格，第 2 格那隻不在清單裡）；
+     這一格現在的寶可夢會標示出來，點別隻就直接換掉 */
+  const renderPicker = () => {
+    const { side, index } = picker;
+    const info = BATTLE_SIDES[side];
+    const trainer = TRAINERS[info.trainerId];
+    const camp = camps[side];
+    const slots = selections[side];
+    const takenElsewhere = slots.filter((uid, i) => uid && i !== index);
+    const available = camp.filter((mon) => takenElsewhere.indexOf(mon.uid) === -1);
+    const current = camp.find((p) => p.uid === slots[index]);
+    return el("div", { className: "team-picker-modal", onClick: () => setPicker(null) },
+      el("div", { className: `team-picker-sheet ${side} pop-in`, role: "dialog", "aria-modal": "true",
+          "aria-label": `選${info.name}第 ${index + 1} 隻寶可夢`,
+          onClick: (e) => e.stopPropagation() },
+        el("div", { className: "team-picker-head" },
+          el("div", { className: "team-picker-head-text" },
+            el("div", { className: "team-picker-title" },
+              `${info.dot} ${trainer.icon} ${info.name}的第 ${index + 1} 隻${index === 0 ? "（先上場）" : ""}`),
+            el("div", { className: "team-picker-subtitle" },
+              current
+                ? `現在是「${POKEMON_DB[current.currentDexId].name}」，點別隻就換掉；其他順位選過的不會出現。`
+                : `點一隻放進第 ${index + 1} 順位；其他順位選過的不會出現。`)),
+          el("button", { className: "team-picker-close", onClick: () => setPicker(null),
+            "aria-label": "關閉挑選視窗" }, "✖️")),
+        el("div", { className: "team-picker-body" },
+          available.length
+            ? el("div", { className: "team-picker-grid" },
+                available.map((mon) => {
+                  const isCurrent = current && mon.uid === current.uid;
+                  const entry = POKEMON_DB[mon.currentDexId];
+                  return el("button", { key: mon.uid, onClick: () => chooseForSlot(mon.uid),
+                      className: `team-pick-btn${isCurrent ? " current" : ""}`,
+                      "aria-label": isCurrent
+                        ? `${entry.name}是現在第 ${index + 1} 隻，點一下保持不變`
+                        : `選${entry.name}當第 ${index + 1} 隻（${monStageLabel(mon)}，${hpForMon(mon)} HP）` },
+                    isCurrent && el("span", { className: "pick-order-badge", "aria-hidden": "true" }, index + 1),
+                    isCurrent && el("span", { className: "pick-check", "aria-hidden": "true" }, "✔️"),
+                    el(CreatureSVG, { dexId: mon.currentDexId, stage: mon.stage, size: 68 }),
+                    el("span", { className: "pick-name" }, entry.name),
+                    el("span", { className: "pick-sub" },
+                      `${"⭐".repeat(mon.stage)} ❤️ ${hpForMon(mon)} HP・${typeInfoForMon(mon).icon}${typeInfoForMon(mon).name}`),
+                    isCurrent && el("span", { className: "pick-current-label" }, "現在這一隻"));
+                }))
+            : el("p", { className: "team-picker-empty" }, "沒有可以選的寶可夢了，先拿掉其他順位的一隻吧！")),
+        el("div", { className: "team-picker-foot" },
+          current && el("button", { className: "team-picker-clear", onClick: clearSlot },
+            `🗑️ 拿掉第 ${index + 1} 隻`),
+          el("button", { className: "team-picker-cancel", onClick: () => setPicker(null) },
+            current ? "保持不變" : "先不選了"))));
   };
   return el("div", { className: "team-select-wrap" },
     el("div", { className: "team-title-card" },
       el("h2", null, "⚔️ 選 3 隻寶可夢出戰！"),
-      el("p", null, "哥哥和弟弟各自從自己的營地（最多 10 隻）選 3 隻，",
+      el("p", null, "哥哥和弟弟各自點順位格，從自己的營地（最多 10 隻）挑 3 隻，",
         el("br", null),
-        "點選的先後就是出戰順序 1→2→3，倒下就換下一隻上場！"),
+        "第 1 格先上場，倒下就換下一隻！"),
       el("span", { className: "reward-banner" },
         el("span", { className: "nb" }, `🏆 贏的人多拿 ${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).battleRewardAttempts} 次${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).label}機會！`),
         el("span", { className: "nb" }, `（每天對戰獎勵最多 +${challengeType(BATTLE_REWARD_CHALLENGE_TYPE).maxBonusAttempts} 次）`))),
@@ -6983,10 +7673,11 @@ function TeamSelect({ trainers, camps, selections, onChange, onStart }) {
       el("p", { className: "team-start-msg", role: "status" },
         bothReady ? "🎉 兩邊隊伍都選好了，下一步選出題難度！"
           : !ready.left && !ready.right ? "🔵 弟弟和 🟠 哥哥都要選好隊伍喔！"
-          : !ready.left ? `🔵 等弟弟選好（還差 ${teamTargetFor(camps.left) - selections.left.length} 隻）…`
-          : `🟠 等哥哥選好（還差 ${teamTargetFor(camps.right) - selections.right.length} 隻）…`),
+          : !ready.left ? `🔵 等弟弟選好（還差 ${teamTargetFor(camps.left) - pickedCount("left")} 隻）…`
+          : `🟠 等哥哥選好（還差 ${teamTargetFor(camps.right) - pickedCount("right")} 隻）…`),
       el("button", { className: "team-start-btn", disabled: !bothReady, onClick: onStart },
-        bothReady ? "下一步：選出題難度 ➡️" : "選好隊伍才能下一步")));
+        bothReady ? "下一步：選出題難度 ➡️" : "選好隊伍才能下一步")),
+    picker && renderPicker());
 }
 
 /* 選出題難度（選隊後、開戰前的環節）：哥哥/弟弟各自點選自己的
@@ -8363,13 +9054,18 @@ function BattleMatch({ leftTeam, rightTeam, tiers, burst, onWin, onRematch, onRe
           `${BATTLE_TIER_LABEL[tiers[side]]}題目`)));
   };
   const winnerSide = phase === "ko" ? (hp.left <= 0 && idx.left >= teams.left.length - 1 ? "right" : "left") : null;
-  const center = el("div", { className: "battle-center bg-white/90 backdrop-blur rounded-[1.75rem] border-4 border-white shadow-xl px-4 py-3" },
-    el("div", { className: "flex justify-center mb-1" },
+  const center = el("div", { className: "battle-center bg-white/90 backdrop-blur rounded-[1.75rem] border-4 border-white shadow-xl px-4 py-3" +
+      ((phase === "question" || phase === "result") && question && !isPortrait ? " is-question" : "") },
+    el("div", { className: "battle-vs flex justify-center mb-1" },
       el("div", { className: "w-14 h-14 rounded-full bg-rose-500 border-4 border-white shadow-xl flex items-center justify-center text-white font-black text-xl rotate-[-6deg]" }, "VS")),
     (phase === "question" || phase === "result") && question && !isPortrait
-      ? el("div", { className: "flex flex-col items-center gap-2" },
+      ? el("div", { className: "battle-q-body flex flex-col items-center gap-2" },
           el("p", { className: "battle-message text-xl sm:text-2xl font-black text-center text-slate-800" },
-            `${attacker === "left" ? "🔵" : "🟠"} ${sideName[attacker]}的攻擊題目：${question.prompt}`),
+            /* 橫放中欄窄：記憶題只顯示短標題（完整說明在語音與牌面狀態列），
+               長題目文字會把牌擠出容器被裁掉；直放彈窗仍顯示完整題目 */
+            question.kind === "memory"
+              ? `${attacker === "left" ? "🔵" : "🟠"} ${sideName[attacker]}攻擊：🃏 ${question.memory.mode === "odd" ? "找出不同" : "記憶翻牌"}！`
+              : `${attacker === "left" ? "🔵" : "🟠"} ${sideName[attacker]}的攻擊題目：${question.prompt}`),
           phase === "question" && question.kind !== "memory" &&
             el(SpeakButton, { q: question, compact: true }),
           question.kind === "memory"
@@ -8377,7 +9073,7 @@ function BattleMatch({ leftTeam, rightTeam, tiers, burst, onWin, onRematch, onRe
             : el(React.Fragment, null,
                 el(QuestionVisual, { q: question, big: false }),
                 el(OptionButtons, { q: question, picked: pickedOpt, onPick: answerQuestion, compact: true })),
-          phase === "result" && el("p", { className: "text-lg sm:text-2xl font-black text-center text-slate-700" }, message))
+          phase === "result" && el("p", { className: "battle-result-msg text-lg sm:text-2xl font-black text-center text-slate-700" }, message))
       : el("div", { className: "flex flex-col items-center justify-center gap-2 py-1" },
           el("p", { className: "battle-message text-2xl sm:text-3xl font-black text-center text-slate-800" }, message),
           phase === "ko" && reward && el("div", { className: "ko-reward pop-in", role: "status" },
@@ -8410,24 +9106,24 @@ function BattleMatch({ leftTeam, rightTeam, tiers, burst, onWin, onRematch, onRe
               `${(attackType || typesForMon(mons[attacker])[0])}屬性攻擊`),
             el("span", { className: "vs-arrow" }, "➡️"),
             el(CreatureSVG, { dexId: mons[other(attacker)].currentDexId, stage: mons[other(attacker)].stage, size: 84 })),
-          el("h3", { className: "text-2xl sm:text-3xl font-black text-slate-800 mt-1" },
+          el("h3", { className: "battle-q-title text-2xl sm:text-3xl font-black text-slate-800 mt-1" },
             `${attacker === "left" ? "🔵" : "🟠"} ${sideName[attacker]}攻擊！答對打中對方，答錯會被閃過！`),
           el("p", { className: "battle-message text-xl sm:text-2xl font-black text-center text-slate-700 mt-2" },
             question.prompt),
           phase === "question" && question.kind !== "memory" &&
-            el("div", { className: "flex justify-center mt-2" },
+            el("div", { className: "battle-q-speak flex justify-center mt-2" },
               el(SpeakButton, { q: question })),
           question.kind === "memory"
-            ? el("div", { className: "mt-2" },
+            ? el("div", { className: "battle-q-memory mt-2" },
                 el(MemoryBoard, { key: question.memory.cards[0].uid, q: question, onDone: answerMemory }))
             : el(React.Fragment, null,
-                el("div", { className: "flex justify-center mt-2" },
+                el("div", { className: "battle-q-visual flex justify-center mt-2" },
                   el(QuestionVisual, { q: question, big: false })),
-                el("div", { className: "mt-3" },
+                el("div", { className: "battle-q-options mt-3" },
                   el(OptionButtons, { q: question, picked: pickedOpt, onPick: answerQuestion, compact: true }))),
           phase === "result"
-            ? el("p", { className: "text-lg sm:text-2xl font-black text-center text-slate-700 mt-3" }, message)
-            : el("p", { className: "font-black text-slate-400 mt-3" },
+            ? el("p", { className: "battle-result-msg text-lg sm:text-2xl font-black text-center text-slate-700 mt-3" }, message)
+            : el("p", { className: "battle-q-hint font-black text-slate-400 mt-3" },
                 question.kind === "color" ? "👂 聽語音，點正確的顏色！只有一次機會喔"
                 : question.kind === "zhuyin" ? "👂 聽語音，點正確的注音！只有一次機會喔"
                 : question.kind === "memory" ? "🃏 先聽題目，聽完翻牌記位置！全部成功就能攻擊，配錯一次就攻擊失敗、會被閃過喔"

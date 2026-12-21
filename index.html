@@ -3,6 +3,58 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<script>
+/* 實測可視高度寫入 CSS 變數，取代不可靠的 100dvh（切分頁回來會停在舊值）。
+   切回分頁（visibilitychange/pageshow/focus）、轉向、工具列伸縮
+   （visualViewport resize）都重測，並在 60/250/600ms 後再補測，
+   等 Safari 工具列動畫結束拿到正確高度；不用再靠轉向恢復。 */
+(function () {
+  var root = document.documentElement, lastH = 0, lastW = 0;
+  function measure() {
+    var vv = window.visualViewport;
+    var zoomed = vv && vv.scale && Math.abs(vv.scale - 1) > 0.01;
+    var h = (!zoomed && vv) ? vv.height : window.innerHeight;
+    var w = (!zoomed && vv) ? vv.width : window.innerWidth;
+    if (!h || !w) return false;
+    var ae = document.activeElement;
+    var typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName || "");
+    if (typing && lastH && h < lastH - 80) return false; /* 鍵盤彈出不縮版面 */
+    if (Math.abs(h - lastH) < 0.6 && Math.abs(w - lastW) < 0.6) return false;
+    lastH = h; lastW = w;
+    root.style.setProperty("--app-h", h + "px");
+    root.style.setProperty("--app-w", w + "px");
+    root.style.setProperty("--uh", (h / 100) + "px");
+    root.style.setProperty("--uw", (w / 100) + "px");
+    return true;
+  }
+  function relayout(fromResize) {
+    var run = function () {
+      if (measure() && !fromResize) window.dispatchEvent(new Event("resize"));
+    };
+    run();
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    [60, 250, 600].forEach(function (ms) { setTimeout(run, ms); });
+  }
+  measure();
+  window.addEventListener("resize", function () { relayout(true); });
+  window.addEventListener("orientationchange", function () { relayout(false); });
+  window.addEventListener("pageshow", function () { relayout(false); });
+  window.addEventListener("focus", function () { relayout(false); });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) relayout(false);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () { relayout(false); });
+  }
+  document.addEventListener("focusout", function () { setTimeout(measure, 80); });
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".tab-btn")) {
+      requestAnimationFrame(function () { relayout(false); });
+    }
+  }, true);
+})();
+</script>
+
 <meta name="theme-color" content="#38bdf8" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -133,7 +185,7 @@
   @keyframes flipIn { from{transform:rotateY(90deg) scale(.7);opacity:0} to{transform:rotateY(0) scale(1);opacity:1} }
   .shake-x { animation: shake .45s ease; }
   .confetti-piece { position:absolute; top:-4%; border-radius:3px; pointer-events:none; animation: confettiFall linear forwards; }
-  @keyframes confettiFall { to { transform: translateY(112vh) rotate(720deg); opacity:.9; } }
+  @keyframes confettiFall { to { transform: translateY(calc(var(--uh) * 112)) rotate(720deg); opacity:.9; } }
   .scan-card { transition: transform .15s ease, box-shadow .15s ease; }
   .scan-card:hover { transform: translateY(-3px); }
 
@@ -172,7 +224,7 @@
     .battle-layout { flex-direction: row; align-items: stretch; }
     .battle-sides { display: contents; }
     .battle-side-left { order: 1; }
-    .battle-center { order: 2; width: min(350px, 36vw); flex: none; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; }
+    .battle-center { order: 2; width: min(350px, calc(var(--uw) * 36)); flex: none; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; }
     .battle-side-right { order: 3; }
     .camp-layout { flex-direction: row; }
     .camp-aside { width: 300px; flex: none; overflow-y: auto; max-height: 100%; }
@@ -204,11 +256,11 @@
     .trainer-ribbon { display: none; }
     .camp-active-mon { left: 0 !important; }
     .camp-target-mon { right: 0 !important; }
-    .camp-nameplate { padding-left: 8px !important; padding-right: 8px !important; max-width: 57vw; }
+    .camp-nameplate { padding-left: 8px !important; padding-right: 8px !important; max-width: calc(var(--uw) * 57); }
     .camp-nameplate > span { font-size: 15px !important; }
     .camp-nameplate .hp-hearts { font-size: 11px !important; letter-spacing: 0; }
     .camp-target-mon { bottom: 37% !important; }
-    .camp-target-label { font-size: 12px !important; padding: 2px 8px !important; max-width: 42vw; }
+    .camp-target-label { font-size: 12px !important; padding: 2px 8px !important; max-width: calc(var(--uw) * 42); }
     .camp-target-label span { font-size: 11px !important; }
 
     .chain-bar { gap: 1px !important; padding-left: 6px !important; padding-right: 6px !important; max-width: 98% !important; }
@@ -218,12 +270,12 @@
   }
   /* ---------- 對戰：直放答題彈窗（像家長解鎖一樣另外跳出） ---------- */
   .battle-q-overlay { position: fixed; inset: 0; z-index: 40; background: rgba(15,23,42,.72); display: flex; align-items: center; justify-content: center; padding: 12px; }
-  .battle-q-card { width: 100%; max-width: 560px; max-height: 94dvh; overflow-y: auto; background: #fff; border-radius: 2rem; border: 5px solid #38bdf8; box-shadow: 0 24px 50px rgba(0,0,0,.35); padding: 16px 16px 18px; text-align: center; }
+  .battle-q-card { width: 100%; max-width: 560px; max-height: calc(var(--uh) * 94); overflow-y: auto; background: #fff; border-radius: 2rem; border: 5px solid #38bdf8; box-shadow: 0 24px 50px rgba(0,0,0,.35); padding: 16px 16px 18px; text-align: center; }
   .battle-q-card.from-right { border-color: #fb923c; }
   .battle-q-head { display: flex; align-items: center; justify-content: center; gap: 5px; }
-  .battle-q-head img, .battle-q-head svg { width: clamp(50px, 15vw, 84px); height: clamp(50px, 15vw, 84px); object-fit: contain; flex: none; }
-  .battle-q-head .vs-arrow { font-size: clamp(20px, 6vw, 34px); font-weight: 900; color: #94a3b8; flex: none; }
-  .battle-q-head .type-badge { font-size: clamp(13px, 4vw, 16px); padding: 2px 9px; }
+  .battle-q-head img, .battle-q-head svg { width: clamp(50px, calc(var(--uw) * 15), 84px); height: clamp(50px, calc(var(--uw) * 15), 84px); object-fit: contain; flex: none; }
+  .battle-q-head .vs-arrow { font-size: clamp(20px, calc(var(--uw) * 6), 34px); font-weight: 900; color: #94a3b8; flex: none; }
+  .battle-q-head .type-badge { font-size: clamp(13px, calc(var(--uw) * 4), 16px); padding: 2px 9px; }
   .type-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; color: #fff; font-weight: 900; padding: 2px 12px; font-size: 16px; border: 3px solid rgba(255,255,255,.85); box-shadow: 0 4px 10px rgba(0,0,0,.2); white-space: nowrap; }
   .type-badge.small { font-size: 13px; padding: 0 9px; border-width: 2px; }
 
@@ -243,7 +295,7 @@
   .color-opt-label { position: absolute; z-index: 1; left: 50%; bottom: 7px; transform: translateX(-50%); background: rgba(255,255,255,.94); color: #1e293b; border-radius: 999px; padding: 1px 14px; font-size: 19px; font-weight: 900; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
   /* 注音選項：單一符號放大顯示，字型確保注音符號正確呈現 */
   .zhuyin-opt-btn { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; line-height: 1; }
-  .battle-center .opt-btn.zhuyin-opt-btn, .battle-q-card .opt-btn.zhuyin-opt-btn { font-size: clamp(44px, 11dvh, 68px) !important; }
+  .battle-center .opt-btn.zhuyin-opt-btn, .battle-q-card .opt-btn.zhuyin-opt-btn { font-size: clamp(44px, calc(var(--uh) * 11), 68px) !important; }
   @media (prefers-reduced-motion: reduce) {
     .speak-btn .speak-icon, .listen-visual .listen-ear { animation: none; }
   }
@@ -258,7 +310,7 @@
 
   /* ---------- 存檔匯出／匯入（家長區，需解鎖） ---------- */
   .save-overlay { position: fixed; inset: 0; z-index: 45; background: rgba(15,23,42,.72); display: flex; align-items: center; justify-content: center; padding: 12px; }
-  .save-card { width: 100%; max-width: 560px; max-height: 94dvh; overflow-y: auto; background: #fff; border-radius: 2rem; border: 5px solid #a78bfa; box-shadow: 0 24px 50px rgba(0,0,0,.4); padding: 18px 18px 20px; }
+  .save-card { width: 100%; max-width: 560px; max-height: calc(var(--uh) * 94); overflow-y: auto; background: #fff; border-radius: 2rem; border: 5px solid #a78bfa; box-shadow: 0 24px 50px rgba(0,0,0,.4); padding: 18px 18px 20px; }
   .save-summary { background: #f8fafc; border: 3px solid #e2e8f0; border-radius: 1.4rem; padding: 10px 14px; text-align: left; }
   .save-summary.imported { background: #f0fdf4; border-color: #86efac; }
   .save-summary h4 { font-weight: 900; font-size: 18px; color: #334155; margin-bottom: 4px; }
@@ -281,7 +333,7 @@
   /* ---------- 記憶翻牌（對戰題目）＋答案停留進度條 ---------- */
   @keyframes answerHold { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   .memory-wrap { width: 100%; max-width: 520px; margin: 0 auto; }
-  .memory-status { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-weight: 900; font-size: clamp(16px, 4vw, 21px); color: #334155; min-height: 34px; }
+  .memory-status { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-weight: 900; font-size: clamp(16px, calc(var(--uw) * 4), 21px); color: #334155; min-height: 34px; }
   .memory-status .memory-pill { background: #fef3c7; border: 3px solid #fbbf24; color: #92400e; border-radius: 999px; padding: 1px 14px; }
   .memory-status .memory-pill.steps-low { background: #ffe4e6; border-color: #fb7185; color: #9f1239; }
   .memory-preview-bar { width: min(320px, 86%); height: 12px; margin: 2px auto 0; border-radius: 999px; background: #e2e8f0; overflow: hidden; border: 3px solid #fff; }
@@ -289,20 +341,20 @@
   .memory-grid { display: grid; gap: 10px; margin-top: 8px; }
   .memory-card { position: relative; aspect-ratio: 1 / 0.92; border-radius: 1.4rem; border: 5px solid #fff; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 2px; overflow: hidden; }
   .memory-card.face-down { background: linear-gradient(160deg,#38bdf8,#2563eb); color: #fff; box-shadow: 0 7px 0 #1d4ed8; }
-  .memory-card.face-down .memory-back { font-size: clamp(34px, 9vw, 54px); line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  .memory-card.face-down .memory-back { font-size: clamp(34px, calc(var(--uw) * 9), 54px); line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
   .memory-card.face-up { background: #fff; border-color: #bae6fd; color: #1e293b; box-shadow: 0 7px 0 #bae6fd; animation: flipIn .4s ease; }
   .memory-card.is-matched { border-color: #22c55e; background: #f0fdf4; box-shadow: 0 7px 0 #16a34a; }
   .memory-card.is-wrong { border-color: #f43f5e; background: #fff1f2; box-shadow: 0 0 0 4px #fecdd3, 0 7px 0 #e11d48; animation: shake .45s ease; }
   .memory-card.is-odd-found { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 0 0 4px #fde68a, 0 7px 0 #d97706; }
   .memory-card.is-revealed { opacity: .92; }
-  .memory-icon { font-size: clamp(36px, 10vw, 60px); line-height: 1.08; }
+  .memory-icon { font-size: clamp(36px, calc(var(--uw) * 10), 60px); line-height: 1.08; }
   .memory-swatch { width: 62%; height: 52%; border-radius: 1rem; border: 4px solid rgba(255,255,255,.9); box-shadow: inset 0 -8px 0 rgba(0,0,0,.12), 0 4px 10px rgba(0,0,0,.18); }
-  .memory-name { font-size: clamp(13px, 3.6vw, 18px); line-height: 1.15; color: #475569; }
+  .memory-name { font-size: clamp(13px, calc(var(--uw) * 3.6), 18px); line-height: 1.15; color: #475569; }
   .memory-star { position: absolute; top: 2px; right: 6px; font-size: 22px; line-height: 1; }
   @media (orientation: landscape) and (max-height: 580px) {
     .memory-grid { gap: 7px; }
-    .memory-icon { font-size: clamp(28px, 7vh, 44px); }
-    .memory-card.face-down .memory-back { font-size: clamp(26px, 7vh, 42px); }
+    .memory-icon { font-size: clamp(28px, calc(var(--uh) * 7), 44px); }
+    .memory-card.face-down .memory-back { font-size: clamp(26px, calc(var(--uh) * 7), 42px); }
     .memory-name { font-size: 13px; }
     .memory-status { font-size: 16px; min-height: 28px; }
   }
@@ -312,12 +364,12 @@
 
   /* ---------- 對戰：屬性攻擊動畫（屬性圖示飛過去擊中對方） ---------- */
   .attack-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,.5); display: flex; align-items: center; justify-content: center; padding: 12px; }
-  .attack-card { position: relative; width: min(94vw, 740px); height: min(58dvh, 380px); min-height: 300px; border-radius: 2rem; border: 5px solid #fff; overflow: hidden; background: linear-gradient(180deg,#7dd3fc 0%,#bae6fd 58%,#86efac 58.2%,#4ade80 100%); box-shadow: 0 24px 50px rgba(0,0,0,.4); }
-  .attack-title { position: absolute; top: 10px; left: 0; right: 0; text-align: center; font-weight: 900; font-size: clamp(22px, 5vw, 34px); color: #1e293b; text-shadow: 0 2px 0 #fff; z-index: 3; padding: 0 10px; }
+  .attack-card { position: relative; width: min(calc(var(--uw) * 94), 740px); height: min(calc(var(--uh) * 58), 380px); min-height: 300px; border-radius: 2rem; border: 5px solid #fff; overflow: hidden; background: linear-gradient(180deg,#7dd3fc 0%,#bae6fd 58%,#86efac 58.2%,#4ade80 100%); box-shadow: 0 24px 50px rgba(0,0,0,.4); }
+  .attack-title { position: absolute; top: 10px; left: 0; right: 0; text-align: center; font-weight: 900; font-size: clamp(22px, calc(var(--uw) * 5), 34px); color: #1e293b; text-shadow: 0 2px 0 #fff; z-index: 3; padding: 0 10px; }
   .attack-mon { position: absolute; bottom: 34px; width: 42%; display: flex; flex-direction: column; align-items: center; z-index: 2; }
   .attack-mon.pos-left { left: 2%; }
   .attack-mon.pos-right { right: 2%; }
-  .attack-mon img, .attack-mon svg { width: clamp(120px, 30vw, 190px); height: clamp(120px, 30vw, 190px); object-fit: contain; }
+  .attack-mon img, .attack-mon svg { width: clamp(120px, calc(var(--uw) * 30), 190px); height: clamp(120px, calc(var(--uw) * 30), 190px); object-fit: contain; }
   .attack-mon .attack-name { background: rgba(255,255,255,.92); border: 3px solid #fff; border-radius: 999px; padding: 1px 14px; font-weight: 900; font-size: 18px; color: #1e293b; margin-top: -8px; white-space: nowrap; }
   .attack-attacker-inner { animation: attackLunge 2.8s ease both; }
   @keyframes attackLunge { 0%,100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-16px) scale(1.07); } 55% { transform: translateY(0) scale(1.02); } }
@@ -381,7 +433,7 @@
     74% { left: 22%; top: 57%; transform: scale(1.2) rotate(-22deg); opacity: 1; }
     100% { left: 1%; top: 74%; transform: scale(.7) rotate(-48deg); opacity: 0; }
   }
-  .attack-miss { position: absolute; top: 15%; z-index: 5; font-size: clamp(34px, 7vw, 54px); font-weight: 900; color: #0284c7; text-shadow: 0 3px 0 #fff; pointer-events: none; white-space: nowrap; animation: hitPop 1.5s ease 2.45s both; }
+  .attack-miss { position: absolute; top: 15%; z-index: 5; font-size: clamp(34px, calc(var(--uw) * 7), 54px); font-weight: 900; color: #0284c7; text-shadow: 0 3px 0 #fff; pointer-events: none; white-space: nowrap; animation: hitPop 1.5s ease 2.45s both; }
   .attack-miss.pos-left { left: 4%; }
   .attack-miss.pos-right { right: 4%; }
   .attack-puff { position: absolute; bottom: 20%; z-index: 5; font-size: 64px; line-height: 1; pointer-events: none; animation: hitPop 1.2s ease 2.8s both; }
@@ -396,14 +448,14 @@
   .rps-cover-card { background: #fff; border-radius: 2rem; border: 5px solid #fff; box-shadow: 0 24px 50px rgba(0,0,0,.45); padding: 28px 26px; text-align: center; max-width: 520px; width: 100%; }
   .dual-type-btn { flex: 1; min-height: 132px; border-radius: 1.6rem; border: 5px solid #fff; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 900; font-size: 26px; text-shadow: 0 2px 3px rgba(15,23,42,.4); box-shadow: 0 10px 24px rgba(15,23,42,.28); }
   .dual-type-btn:active { transform: scale(.97); }
-  .attack-subtitle { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 6; width: max-content; max-width: 94%; white-space: nowrap; background: rgba(255,255,255,.95); border: 3px solid #fff; border-radius: 999px; padding: 3px 18px; font-weight: 900; font-size: clamp(15px, 3.4vw, 21px); color: #334155; text-align: center; box-shadow: 0 6px 16px rgba(0,0,0,.22); }
+  .attack-subtitle { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 6; width: max-content; max-width: 94%; white-space: nowrap; background: rgba(255,255,255,.95); border: 3px solid #fff; border-radius: 999px; padding: 3px 18px; font-weight: 900; font-size: clamp(15px, calc(var(--uw) * 3.4), 21px); color: #334155; text-align: center; box-shadow: 0 6px 16px rgba(0,0,0,.22); }
 
   /* ---------- 進化動畫（怪獸對打機式：上一階發光 → 下一階若影若現 → 清晰登場＋星星） ---------- */
-  .evo-card { text-align: center; background: linear-gradient(180deg,#fef3c7,#fff 62%); border-radius: 2.5rem; border: 5px solid #fbbf24; box-shadow: 0 24px 50px rgba(0,0,0,.45); padding: 18px 22px 20px; width: 100%; max-width: 560px; max-height: 94dvh; overflow-y: auto; }
+  .evo-card { text-align: center; background: linear-gradient(180deg,#fef3c7,#fff 62%); border-radius: 2.5rem; border: 5px solid #fbbf24; box-shadow: 0 24px 50px rgba(0,0,0,.45); padding: 18px 22px 20px; width: 100%; max-width: 560px; max-height: calc(var(--uh) * 94); overflow-y: auto; }
   .evo-top { font-size: 44px; line-height: 1.1; min-height: 50px; }
-  .evo-title { font-size: clamp(36px, 8vw, 54px); font-weight: 900; color: #d97706; line-height: 1.15; text-shadow: 0 3px 0 #fff; }
-  .evo-subtitle { font-size: clamp(20px, 5vw, 28px); font-weight: 900; color: #334155; line-height: 1.3; margin-top: 2px; }
-  .evo-stage { position: relative; width: min(80vw, 330px, 46dvh); aspect-ratio: 1; margin: 4px auto 0; }
+  .evo-title { font-size: clamp(36px, calc(var(--uw) * 8), 54px); font-weight: 900; color: #d97706; line-height: 1.15; text-shadow: 0 3px 0 #fff; }
+  .evo-subtitle { font-size: clamp(20px, calc(var(--uw) * 5), 28px); font-weight: 900; color: #334155; line-height: 1.3; margin-top: 2px; }
+  .evo-stage { position: relative; width: min(calc(var(--uw) * 80), 330px, calc(var(--uh) * 46)); aspect-ratio: 1; margin: 4px auto 0; }
   .evo-halo { position: absolute; inset: 7%; border-radius: 50%; background: radial-gradient(circle, rgba(254,249,195,.95) 0%, rgba(253,224,71,.55) 45%, rgba(253,224,71,0) 72%); animation: evoHalo 1.15s ease-in-out infinite alternate; pointer-events: none; }
   @keyframes evoHalo { from { transform: scale(.9); opacity: .65; } to { transform: scale(1.08); opacity: 1; } }
   .evo-rays { position: absolute; inset: -5%; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(250,204,21,.28) 0deg 10deg, rgba(250,204,21,0) 10deg 24deg); -webkit-mask-image: radial-gradient(circle, #000 0 55%, transparent 74%); mask-image: radial-gradient(circle, #000 0 55%, transparent 74%); animation: evoSpin 16s linear infinite; pointer-events: none; }
@@ -458,7 +510,7 @@
     45% { opacity: 1; }
     100% { transform: translate(-50%,-50%) scale(1.3) rotate(20deg); opacity: 1; }
   }
-  .evo-hp { font-size: clamp(19px, 5vw, 26px); font-weight: 900; color: #f43f5e; margin-top: 6px; line-height: 1.35; }
+  .evo-hp { font-size: clamp(19px, calc(var(--uw) * 5), 26px); font-weight: 900; color: #f43f5e; margin-top: 6px; line-height: 1.35; }
   /* 血量提示固定兩行：第一行 HP 變化、第二行顆心數變化，各行不被斷字 */
   .evo-hp-line { display: block; white-space: nowrap; }
 
@@ -487,7 +539,7 @@
     .evo-top { font-size: 30px; min-height: 34px; }
     .evo-title { font-size: 34px; }
     .evo-subtitle { font-size: 20px; }
-    .evo-stage { width: min(52vw, 250px, 34dvh); }
+    .evo-stage { width: min(calc(var(--uw) * 52), 250px, calc(var(--uh) * 34)); }
     .evo-hp { font-size: 19px; }
     .evo-done-btn { height: 62px; font-size: 26px; margin-top: 8px; }
     .evo-skip-btn { min-height: 50px; font-size: 18px; margin-top: 6px; }
@@ -503,16 +555,16 @@
   /* ---------- 對戰選隊：點任意順位格跳出小視窗，各自從營地（最多 10 隻）選 3 隻＋決定出戰順序 ---------- */
   .team-select-wrap { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 4px; }
   .team-title-card { background: rgba(255,255,255,.92); border: 4px solid #fff; border-radius: 1.75rem; box-shadow: 0 10px 24px rgba(2,132,199,.25); padding: 12px 16px; text-align: center; }
-  .team-title-card h2 { font-size: clamp(26px, 5vw, 40px); font-weight: 900; color: #1e293b; line-height: 1.2; }
-  .team-title-card p { font-weight: 800; color: #475569; font-size: clamp(15px, 2.6vw, 19px); margin-top: 2px; line-height: 1.45; }
-  .reward-banner { margin-top: 8px; display: inline-block; background: linear-gradient(180deg,#fef3c7,#fde68a); border: 3px solid #f59e0b; border-bottom-width: 6px; color: #92400e; font-weight: 900; font-size: clamp(16px, 3vw, 21px); border-radius: 999px; padding: 6px 18px; line-height: 1.35; }
+  .team-title-card h2 { font-size: clamp(26px, calc(var(--uw) * 5), 40px); font-weight: 900; color: #1e293b; line-height: 1.2; }
+  .team-title-card p { font-weight: 800; color: #475569; font-size: clamp(15px, calc(var(--uw) * 2.6), 19px); margin-top: 2px; line-height: 1.45; }
+  .reward-banner { margin-top: 8px; display: inline-block; background: linear-gradient(180deg,#fef3c7,#fde68a); border: 3px solid #f59e0b; border-bottom-width: 6px; color: #92400e; font-weight: 900; font-size: clamp(16px, calc(var(--uw) * 3), 21px); border-radius: 999px; padding: 6px 18px; line-height: 1.35; }
   .team-sides { display: flex; flex-direction: column; gap: 12px; }
   @media (min-width: 760px) { .team-sides { flex-direction: row; align-items: stretch; } }
   .team-panel { flex: 1; min-width: 0; border-radius: 1.75rem; border: 4px solid #fff; box-shadow: 0 12px 26px rgba(15,23,42,.22); padding: 12px; display: flex; flex-direction: column; }
   .team-panel.left { background: linear-gradient(180deg,#7dd3fc,#e0f2fe); }
   .team-panel.right { background: linear-gradient(180deg,#fdba74,#ffedd5); }
   .team-panel-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .team-panel-head h3 { font-size: clamp(23px, 4vw, 31px); font-weight: 900; color: #1e293b; line-height: 1.15; }
+  .team-panel-head h3 { font-size: clamp(23px, calc(var(--uw) * 4), 31px); font-weight: 900; color: #1e293b; line-height: 1.15; }
   .team-count-pill { margin-left: auto; background: rgba(255,255,255,.92); border: 3px solid #fff; border-radius: 999px; font-weight: 900; font-size: 18px; color: #334155; padding: 2px 14px; white-space: nowrap; }
   .team-attempts { font-weight: 900; color: #475569; font-size: 15px; margin-top: 2px; }
   /* 順位格就是挑選入口：點任意一格跳出小視窗選寶可夢，下方不列清單，
@@ -536,7 +588,7 @@
   .team-picker-sheet.right { border-color: #fb923c; }
   .team-picker-head { flex: none; display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px 6px; }
   .team-picker-head-text { flex: 1; min-width: 0; text-align: center; }
-  .team-picker-title { font-weight: 900; font-size: clamp(22px, 4.5vw, 30px); line-height: 1.25; }
+  .team-picker-title { font-weight: 900; font-size: clamp(22px, calc(var(--uw) * 4.5), 30px); line-height: 1.25; }
   .team-picker-subtitle { font-weight: 800; font-size: 15px; color: #64748b; line-height: 1.45; margin-top: 2px; }
   .team-picker-close { flex: none; width: 56px; height: 56px; border-radius: 50%; border: 3px solid #cbd5e1; border-bottom-width: 6px; background: #fff; color: #475569; font-size: 24px; font-weight: 900; }
   .team-picker-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; padding: 10px 16px 14px; }
@@ -560,8 +612,8 @@
   .team-actions { display: flex; gap: 8px; margin-top: 10px; }
   .team-action-btn { flex: 1; min-height: 58px; border-radius: 999px; border: 4px solid #fff; border-bottom-width: 7px; background: rgba(255,255,255,.94); color: #334155; font-weight: 900; font-size: 18px; padding: 4px 8px; }
   .team-start-bar { position: sticky; bottom: 0; z-index: 5; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border: 4px solid #fff; border-radius: 1.75rem; box-shadow: 0 -6px 24px rgba(15,23,42,.22); padding: 10px 14px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); text-align: center; }
-  .team-start-msg { font-weight: 900; font-size: clamp(17px, 3vw, 22px); color: #334155; line-height: 1.35; }
-  .team-start-btn { margin-top: 6px; width: 100%; max-width: 560px; min-height: 78px; border-radius: 999px; border: 4px solid #f59e0b; border-bottom-width: 9px; background: linear-gradient(180deg,#fde047,#fb923c); color: #fff; font-weight: 900; font-size: clamp(26px, 5vw, 36px); text-shadow: 0 2px 0 rgba(146,64,14,.45); padding: 6px 16px; }
+  .team-start-msg { font-weight: 900; font-size: clamp(17px, calc(var(--uw) * 3), 22px); color: #334155; line-height: 1.35; }
+  .team-start-btn { margin-top: 6px; width: 100%; max-width: 560px; min-height: 78px; border-radius: 999px; border: 4px solid #f59e0b; border-bottom-width: 9px; background: linear-gradient(180deg,#fde047,#fb923c); color: #fff; font-weight: 900; font-size: clamp(26px, calc(var(--uw) * 5), 36px); text-shadow: 0 2px 0 rgba(146,64,14,.45); padding: 6px 16px; }
   .team-start-btn:disabled { background: #cbd5e1; border-color: #94a3b8; text-shadow: none; opacity: .75; }
   /* ---------- 對戰選出題難度：選隊後、開戰前，雙方各自選好定下來 ---------- */
   .diff-options { display: flex; gap: 10px; margin-top: 10px; flex: 1; min-height: 0; }
@@ -588,10 +640,13 @@
   .strip-slot.current .strip-order { color: #d97706; }
   .strip-name { font-size: 13px; overflow-wrap: anywhere; }
   .strip-state { font-size: 12px; margin-top: 2px; }
-  .ko-reward { margin-top: 8px; background: linear-gradient(180deg,#fef3c7,#fde68a); border: 3px solid #f59e0b; border-bottom-width: 6px; color: #92400e; font-weight: 900; font-size: clamp(17px, 3.4vw, 22px); border-radius: 1.25rem; padding: 8px 14px; line-height: 1.4; text-align: center; }
-  .ko-buttons { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-  .ko-btn-main { min-height: 72px; border-radius: 999px; border: 0; border-bottom: 8px solid #16a34a; background: #4ade80; color: #fff; font-weight: 900; font-size: clamp(22px, 4vw, 29px); padding: 6px 14px; }
-  .ko-btn-sub { min-height: 60px; border-radius: 999px; border: 4px solid #fcd34d; border-bottom-width: 7px; background: #fffbeb; color: #92400e; font-weight: 900; font-size: clamp(19px, 3.6vw, 24px); padding: 5px 14px; }
+  /* 獲勝獎勵框：鎖在中欄寬度內（align-self stretch + max-width），
+     每段一行、段內可換行，不再因 nowrap 撐寬被 overflow:hidden 裁掉左右 */
+  .ko-reward { margin-top: 8px; align-self: stretch; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; background: linear-gradient(180deg,#fef3c7,#fde68a); border: 3px solid #f59e0b; border-bottom-width: 6px; color: #92400e; font-weight: 900; font-size: clamp(16px, calc(var(--uw) * 3), 20px); border-radius: 1.25rem; padding: 8px 12px; line-height: 1.45; text-align: center; }
+  .ko-reward .nb { display: block; white-space: normal; overflow-wrap: anywhere; }
+  .ko-buttons { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+  .ko-btn-main { min-height: 72px; width: 100%; max-width: 100%; box-sizing: border-box; text-wrap: balance; overflow-wrap: anywhere; border-radius: 999px; border: 0; border-bottom: 8px solid #16a34a; background: #4ade80; color: #fff; font-weight: 900; font-size: clamp(21px, calc(var(--uw) * 3.6), 26px); padding: 6px 14px; }
+  .ko-btn-sub { min-height: 60px; width: 100%; max-width: 100%; box-sizing: border-box; text-wrap: balance; overflow-wrap: anywhere; border-radius: 999px; border: 4px solid #fcd34d; border-bottom-width: 7px; background: #fffbeb; color: #92400e; font-weight: 900; font-size: clamp(19px, calc(var(--uw) * 3.6), 24px); padding: 5px 14px; }
   @media (orientation: landscape) and (max-height: 580px) {
     .team-title-card { padding: 8px 14px; }
     .team-title-card h2 { font-size: 27px; }
@@ -719,66 +774,66 @@
      ============================================================ */
   html, body { height: 100%; overflow: hidden; }
   body { padding-bottom: 0; }
-  #root { height: 100dvh; }
-  .app-shell { height: 100dvh; max-height: 100dvh; overflow: hidden;
+  #root { height: calc(var(--uh) * 100); }
+  .app-shell { height: calc(var(--uh) * 100); max-height: calc(var(--uh) * 100); overflow: hidden;
     padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
   .app-main { overflow: hidden; }
   .app-main > * { min-height: 0; }
-  .app-header { flex: none; padding-top: clamp(6px, 1.4dvh, 12px); padding-bottom: clamp(4px, 1dvh, 8px); }
+  .app-header { flex: none; padding-top: clamp(6px, calc(var(--uh) * 1.4), 12px); padding-bottom: clamp(4px, calc(var(--uh) * 1), 8px); }
   .app-header nav { min-width: 0; }
-  .tab-btn { flex: 1 1 0 !important; min-width: 0; height: clamp(50px, 9dvh, 72px) !important;
-    padding: 2px 6px !important; font-size: clamp(15px, 2.1vw, 24px) !important; gap: 6px !important; white-space: nowrap; }
-  .tab-btn > span:first-child { font-size: clamp(22px, 4.6dvh, 36px) !important; line-height: 1; }
+  .tab-btn { flex: 1 1 0 !important; min-width: 0; height: clamp(50px, calc(var(--uh) * 9), 72px) !important;
+    padding: 2px 6px !important; font-size: clamp(15px, calc(var(--uw) * 2.1), 24px) !important; gap: 6px !important; white-space: nowrap; }
+  .tab-btn > span:first-child { font-size: clamp(22px, calc(var(--uh) * 4.6), 36px) !important; line-height: 1; }
   @media (max-width: 1150px) { .app-header > div { display: none !important; } }
   @media (max-width: 639px) { .tab-btn > span:last-child { display: none; } }
 
   /* 共用：哥哥/弟弟切換依高度縮放 */
-  .trainer-btn { min-height: clamp(44px, 7.5dvh, 64px); font-size: clamp(17px, 3.4dvh, 22px); }
-  .trainer-btn .trainer-count { font-size: clamp(13px, 2.4dvh, 16px); }
+  .trainer-btn { min-height: clamp(44px, calc(var(--uh) * 7.5), 64px); font-size: clamp(17px, calc(var(--uh) * 3.4), 22px); }
+  .trainer-btn .trainer-count { font-size: clamp(13px, calc(var(--uh) * 2.4), 16px); }
 
   /* ---------- 營地頁：切換＋10 格＋場景一屏 ---------- */
-  .camp-top { flex: none; padding: clamp(6px, 1.4dvh, 10px) 12px; margin-bottom: clamp(6px, 1.4dvh, 12px); }
-  .roster { margin-top: clamp(5px, 1.2dvh, 10px); gap: clamp(4px, 1vw, 8px); }
-  .roster-slot { min-height: clamp(46px, 10dvh, 76px); font-size: clamp(11px, 2dvh, 13px); }
-  .roster-slot img, .roster-slot svg { width: clamp(26px, 6dvh, 44px); height: clamp(26px, 6dvh, 44px); }
+  .camp-top { flex: none; padding: clamp(6px, calc(var(--uh) * 1.4), 10px) 12px; margin-bottom: clamp(6px, calc(var(--uh) * 1.4), 12px); }
+  .roster { margin-top: clamp(5px, calc(var(--uh) * 1.2), 10px); gap: clamp(4px, calc(var(--uw) * 1), 8px); }
+  .roster-slot { min-height: clamp(46px, calc(var(--uh) * 10), 76px); font-size: clamp(11px, calc(var(--uh) * 2), 13px); }
+  .roster-slot img, .roster-slot svg { width: clamp(26px, calc(var(--uh) * 6), 44px); height: clamp(26px, calc(var(--uh) * 6), 44px); }
   .camp-layout { min-height: 0; }
   .camp-scene { min-height: 0 !important; height: 100%; }
-  .camp-active-mon img, .camp-active-mon svg { height: min(190px, 34dvh); width: auto; max-width: 40vw; }
-  .camp-target-mon img, .camp-target-mon svg { height: min(165px, 30dvh); width: auto; max-width: 36vw; }
-  .lamp-circle { width: clamp(46px, min(13dvh, 16vw), 96px) !important; height: clamp(46px, min(13dvh, 16vw), 96px) !important;
-    font-size: clamp(24px, min(7dvh, 9vw), 48px) !important; }
-  .evolve-btn { height: clamp(54px, 15dvh, 112px) !important; font-size: clamp(19px, min(5.5dvh, 6vw), 36px) !important;
-    padding-left: clamp(10px, 3vw, 40px) !important; padding-right: clamp(10px, 3vw, 40px) !important; min-width: 0; }
+  .camp-active-mon img, .camp-active-mon svg { height: min(190px, calc(var(--uh) * 34)); width: auto; max-width: calc(var(--uw) * 40); }
+  .camp-target-mon img, .camp-target-mon svg { height: min(165px, calc(var(--uh) * 30)); width: auto; max-width: calc(var(--uw) * 36); }
+  .lamp-circle { width: clamp(46px, min(calc(var(--uh) * 13), calc(var(--uw) * 16)), 96px) !important; height: clamp(46px, min(calc(var(--uh) * 13), calc(var(--uw) * 16)), 96px) !important;
+    font-size: clamp(24px, min(calc(var(--uh) * 7), calc(var(--uw) * 9)), 48px) !important; }
+  .evolve-btn { height: clamp(54px, calc(var(--uh) * 15), 112px) !important; font-size: clamp(19px, min(calc(var(--uh) * 5.5), calc(var(--uw) * 6)), 36px) !important;
+    padding-left: clamp(10px, calc(var(--uw) * 3), 40px) !important; padding-right: clamp(10px, calc(var(--uw) * 3), 40px) !important; min-width: 0; }
 
   /* ---------- 掃描頁 ---------- */
-  .scan-page { gap: clamp(6px, 1.4dvh, 12px); }
-  .scan-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: clamp(6px, 1.4dvh, 12px); }
+  .scan-page { gap: clamp(6px, calc(var(--uh) * 1.4), 12px); }
+  .scan-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: clamp(6px, calc(var(--uh) * 1.4), 12px); }
   .scan-intro { flex: none; display: flex; flex-direction: column; }
   .scan-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 1fr; gap: clamp(5px, 1.2dvh, 10px); }
+    grid-auto-rows: 1fr; gap: clamp(5px, calc(var(--uh) * 1.2), 10px); }
   .scan-pick-card { min-height: 0; overflow: hidden; }
-  .scan-pick-card img, .scan-pick-card svg { height: clamp(44px, 20dvh, 132px); width: auto; max-width: 92%; }
-  .scan-pick-card > span:first-of-type { font-size: clamp(16px, 3.4dvh, 22px); }
-  .cam-open-btn { min-height: clamp(54px, 10dvh, 76px); font-size: clamp(19px, 3.6dvh, 24px); margin-top: clamp(6px, 1.6dvh, 10px); }
-  .official-link { min-height: clamp(42px, 7dvh, 52px); margin-top: clamp(6px, 1.4dvh, 10px); }
+  .scan-pick-card img, .scan-pick-card svg { height: clamp(44px, calc(var(--uh) * 20), 132px); width: auto; max-width: 92%; }
+  .scan-pick-card > span:first-of-type { font-size: clamp(16px, calc(var(--uh) * 3.4), 22px); }
+  .cam-open-btn { min-height: clamp(54px, calc(var(--uh) * 10), 76px); font-size: clamp(19px, calc(var(--uh) * 3.6), 24px); margin-top: clamp(6px, calc(var(--uh) * 1.6), 10px); }
+  .official-link { min-height: clamp(42px, calc(var(--uh) * 7), 52px); margin-top: clamp(6px, calc(var(--uh) * 1.4), 10px); }
   @media (orientation: landscape) and (min-width: 640px) {
     .scan-layout { flex-direction: row; }
-    .scan-intro { width: min(340px, 34vw); flex: none; overflow: hidden; }
+    .scan-intro { width: min(340px, calc(var(--uw) * 34)); flex: none; overflow: hidden; }
     .scan-intro .official-link { margin-top: auto; }
     .scan-grid { grid-template-columns: repeat(4, 1fr); }
   }
 
   /* ---------- 家長區頁 ---------- */
-  .parent-page { gap: clamp(6px, 1.4dvh, 12px); }
+  .parent-page { gap: clamp(6px, calc(var(--uh) * 1.4), 12px); }
   .parent-card { flex: 1; min-height: 0; width: 100%; max-width: 880px; margin: 0 auto;
     display: flex; flex-direction: column; justify-content: center; overflow: hidden;
-    padding: clamp(10px, 2.4dvh, 22px) clamp(14px, 3vw, 32px); }
-  .parent-current { font-size: clamp(15px, 2.8dvh, 19px); }
-  .parent-actions { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, 1.6dvh, 12px);
-    margin-top: clamp(8px, 2dvh, 16px); }
-  .parent-action-btn { min-height: clamp(48px, 10dvh, 72px) !important; font-size: clamp(16px, 3.2dvh, 20px) !important; padding: 4px 8px; }
+    padding: clamp(10px, calc(var(--uh) * 2.4), 22px) clamp(14px, calc(var(--uw) * 3), 32px); }
+  .parent-current { font-size: clamp(15px, calc(var(--uh) * 2.8), 19px); }
+  .parent-actions { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, calc(var(--uh) * 1.6), 12px);
+    margin-top: clamp(8px, calc(var(--uh) * 2), 16px); }
+  .parent-action-btn { min-height: clamp(48px, calc(var(--uh) * 10), 72px) !important; font-size: clamp(16px, calc(var(--uh) * 3.2), 20px) !important; padding: 4px 8px; }
   .parent-action-wide { grid-column: span 2; background: #8b5cf6; border-color: #6d28d9; color: #fff; }
-  .parent-note { margin-top: clamp(8px, 2dvh, 14px); }
+  .parent-note { margin-top: clamp(8px, calc(var(--uh) * 2), 14px); }
   @media (orientation: landscape) and (min-width: 760px) {
     .parent-actions { grid-template-columns: repeat(3, 1fr); }
     .parent-action-wide { grid-column: span 2; }
@@ -788,48 +843,48 @@
   .dex-page { display: flex; }
   .dex-section { flex: 1; min-height: 0; width: 100%; max-width: 1180px; margin: 0 auto;
     display: flex; flex-direction: column; overflow: hidden;
-    padding: clamp(8px, 1.8dvh, 18px) clamp(10px, 2vw, 22px); }
+    padding: clamp(8px, calc(var(--uh) * 1.8), 18px) clamp(10px, calc(var(--uw) * 2), 22px); }
   .dex-controls { flex: none; }
-  .dex-title { font-size: clamp(22px, 4.4dvh, 34px) !important; line-height: 1.15; white-space: nowrap; }
+  .dex-title { font-size: clamp(22px, calc(var(--uh) * 4.4), 34px) !important; line-height: 1.15; white-space: nowrap; }
   .dex-controls .trainer-toggle { min-width: 0; }
-  .dex-controls .trainer-btn { flex-wrap: nowrap; min-width: 0; font-size: clamp(15px, 2.8dvh, 19px); gap: 5px; padding: 4px 6px; }
+  .dex-controls .trainer-btn { flex-wrap: nowrap; min-width: 0; font-size: clamp(15px, calc(var(--uh) * 2.8), 19px); gap: 5px; padding: 4px 6px; }
   .dex-controls .trainer-count { white-space: nowrap; font-size: 13px; }
   .dex-controls .trainer-btn > span:first-child { white-space: nowrap; }
-  .dex-intro { font-size: clamp(12px, 2.2dvh, 15px); line-height: 1.45; }
-  .dex-empty-banner { font-size: clamp(14px, 2.6dvh, 18px); }
+  .dex-intro { font-size: clamp(12px, calc(var(--uh) * 2.2), 15px); line-height: 1.45; }
+  .dex-empty-banner { font-size: clamp(14px, calc(var(--uh) * 2.6), 18px); }
   .dex-search-row { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
-  .dex-search-input { width: min(460px, 92%); min-height: clamp(42px, 7dvh, 52px); }
-  .dex-clear-btn { min-height: clamp(42px, 7dvh, 52px); padding: 4px 18px; border-radius: 999px;
+  .dex-search-input { width: min(460px, 92%); min-height: clamp(42px, calc(var(--uh) * 7), 52px); }
+  .dex-clear-btn { min-height: clamp(42px, calc(var(--uh) * 7), 52px); padding: 4px 18px; border-radius: 999px;
     border: 3px solid #cbd5e1; border-bottom-width: 6px; background: #f1f5f9; color: #475569; font-weight: 900; font-size: 16px; }
-  .dex-body { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: clamp(6px, 1.4dvh, 12px); }
-  .dex-grid { flex: 1; min-height: 0; gap: clamp(6px, 1.4dvh, 12px); }
-  .dex-grid-chain { width: 100%; max-width: 980px; margin: clamp(4px, 1dvh, 8px) auto 0; }
+  .dex-body { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: clamp(6px, calc(var(--uh) * 1.4), 12px); }
+  .dex-grid { flex: 1; min-height: 0; gap: clamp(6px, calc(var(--uh) * 1.4), 12px); }
+  .dex-grid-chain { width: 100%; max-width: 980px; margin: clamp(4px, calc(var(--uh) * 1), 8px) auto 0; }
   .dex-grid-search { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; width: 100%; max-width: 980px; margin: 0 auto; }
-  .dex-card { min-height: 0; overflow: hidden; padding: clamp(6px, 1.6dvh, 12px); justify-content: flex-start; }
-  .dex-card img, .dex-card svg { height: clamp(56px, 19dvh, 128px); width: auto; max-width: 92%; }
-  .dex-card-search img, .dex-card-search svg { height: clamp(44px, 12dvh, 96px); }
-  .dex-card-name { font-size: clamp(18px, 3.6dvh, 24px) !important; }
+  .dex-card { min-height: 0; overflow: hidden; padding: clamp(6px, calc(var(--uh) * 1.6), 12px); justify-content: flex-start; }
+  .dex-card img, .dex-card svg { height: clamp(56px, calc(var(--uh) * 19), 128px); width: auto; max-width: 92%; }
+  .dex-card-search img, .dex-card-search svg { height: clamp(44px, calc(var(--uh) * 12), 96px); }
+  .dex-card-name { font-size: clamp(18px, calc(var(--uh) * 3.6), 24px) !important; }
   .dex-desc { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
-  .dex-scan-btn, .dex-official-btn { flex: none; min-height: clamp(40px, 7dvh, 52px); margin-top: clamp(4px, 1dvh, 8px); font-size: clamp(14px, 2.6dvh, 16px); }
+  .dex-scan-btn, .dex-official-btn { flex: none; min-height: clamp(40px, calc(var(--uh) * 7), 52px); margin-top: clamp(4px, calc(var(--uh) * 1), 8px); font-size: clamp(14px, calc(var(--uh) * 2.6), 16px); }
   /* 換頁列固定一列：進化鏈再多，標籤只顯示目前附近幾條（JS 依寬度給 3/5/7 個），
      不換行、不擠壓卡片高度；標籤太長自動縮小省略，上一條/下一條永遠點得到 */
   .dex-pager { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px;
-    flex-wrap: nowrap; width: 100%; min-width: 0; margin-top: clamp(6px, 1.4dvh, 10px); }
-  .dex-pager-btn { flex: none; white-space: nowrap; min-height: clamp(42px, 7dvh, 54px); padding: 4px 14px; border-radius: 999px;
+    flex-wrap: nowrap; width: 100%; min-width: 0; margin-top: clamp(6px, calc(var(--uh) * 1.4), 10px); }
+  .dex-pager-btn { flex: none; white-space: nowrap; min-height: clamp(42px, calc(var(--uh) * 7), 54px); padding: 4px 14px; border-radius: 999px;
     border: 4px solid #38bdf8; border-bottom-width: 7px; background: #e0f2fe; color: #0369a1;
-    font-weight: 900; font-size: clamp(15px, 2.8dvh, 19px); }
+    font-weight: 900; font-size: clamp(15px, calc(var(--uh) * 2.8), 19px); }
   .dex-pager-btn:disabled { opacity: .4; }
-  .dex-pager-info { flex: none; white-space: nowrap; font-weight: 900; color: #475569; font-size: clamp(14px, 2.6dvh, 18px); }
+  .dex-pager-info { flex: none; white-space: nowrap; font-weight: 900; color: #475569; font-size: clamp(14px, calc(var(--uh) * 2.6), 18px); }
   .dex-chain-more { flex: none; font-weight: 900; color: #94a3b8; }
   .dex-chain-chips { flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; overflow: hidden; }
   .dex-chain-chip { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    min-height: clamp(38px, 6.4dvh, 48px); padding: 3px 8px; border-radius: 999px;
-    border: 3px solid #bae6fd; background: #f0f9ff; color: #0369a1; font-weight: 900; font-size: clamp(12px, 2.2dvh, 15px); }
+    min-height: clamp(38px, calc(var(--uh) * 6.4), 48px); padding: 3px 8px; border-radius: 999px;
+    border: 3px solid #bae6fd; background: #f0f9ff; color: #0369a1; font-weight: 900; font-size: clamp(12px, calc(var(--uh) * 2.2), 15px); }
   .dex-chain-chip.active { background: #fbbf24; border-color: #d97706; color: #78350f; box-shadow: 0 4px 0 #d97706; }
   .dex-no-result { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 19px; }
   @media (orientation: landscape) and (min-width: 760px) {
-    .dex-section { flex-direction: row; gap: clamp(10px, 2vw, 20px); }
-    .dex-controls { width: min(320px, 32vw); min-width: 0; flex: none; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+    .dex-section { flex-direction: row; gap: clamp(10px, calc(var(--uw) * 2), 20px); }
+    .dex-controls { width: min(320px, calc(var(--uw) * 32)); min-width: 0; flex: none; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
     /* 左欄不夠寬讓哥哥/弟弟營地並排（弟弟營地會被裁掉），改上下排列、各自滿寬 */
     .dex-controls .trainer-toggle { flex-direction: column; gap: 8px; }
     .dex-controls .trainer-btn { flex: none; width: 100%; }
@@ -841,56 +896,56 @@
 
   /* ---------- 進化挑戰頁 ---------- */
   .challenge-card { display: flex; flex-direction: column; justify-content: center; }
-  .challenge-hero-icon { font-size: clamp(38px, 9dvh, 72px); line-height: 1.1; }
-  .challenge-card h2 { font-size: clamp(26px, 6dvh, 48px) !important; line-height: 1.2; }
-  .challenge-card h3 { font-size: clamp(22px, 5dvh, 40px) !important; line-height: 1.25; }
-  .challenge-start-btn { height: clamp(60px, 13dvh, 96px) !important; font-size: clamp(26px, 6dvh, 38px) !important; }
-  .challenge-cta-btn { height: clamp(54px, 11dvh, 80px) !important; font-size: clamp(20px, 4.6dvh, 30px) !important; }
-  .challenge-next-btn { height: clamp(52px, 10dvh, 72px) !important; font-size: clamp(20px, 4.6dvh, 30px) !important; }
-  .challenge-step { width: clamp(36px, 7dvh, 48px) !important; height: clamp(36px, 7dvh, 48px) !important; font-size: clamp(17px, 3.6dvh, 24px) !important; }
-  .challenge-visual { min-height: clamp(64px, 17dvh, 160px); }
-  .challenge-visual span { font-size: clamp(30px, 8dvh, 60px) !important; line-height: 1.15; }
-  .challenge-card .opt-btn { height: clamp(68px, 15dvh, 128px) !important; font-size: clamp(34px, 8dvh, 68px) !important; }
-  .challenge-feedback { min-height: clamp(52px, 13dvh, 92px); }
-  .challenge-card .speak-btn { min-height: clamp(44px, 8dvh, 60px); font-size: clamp(17px, 3.4dvh, 22px); }
+  .challenge-hero-icon { font-size: clamp(38px, calc(var(--uh) * 9), 72px); line-height: 1.1; }
+  .challenge-card h2 { font-size: clamp(26px, calc(var(--uh) * 6), 48px) !important; line-height: 1.2; }
+  .challenge-card h3 { font-size: clamp(22px, calc(var(--uh) * 5), 40px) !important; line-height: 1.25; }
+  .challenge-start-btn { height: clamp(60px, calc(var(--uh) * 13), 96px) !important; font-size: clamp(26px, calc(var(--uh) * 6), 38px) !important; }
+  .challenge-cta-btn { height: clamp(54px, calc(var(--uh) * 11), 80px) !important; font-size: clamp(20px, calc(var(--uh) * 4.6), 30px) !important; }
+  .challenge-next-btn { height: clamp(52px, calc(var(--uh) * 10), 72px) !important; font-size: clamp(20px, calc(var(--uh) * 4.6), 30px) !important; }
+  .challenge-step { width: clamp(36px, calc(var(--uh) * 7), 48px) !important; height: clamp(36px, calc(var(--uh) * 7), 48px) !important; font-size: clamp(17px, calc(var(--uh) * 3.6), 24px) !important; }
+  .challenge-visual { min-height: clamp(64px, calc(var(--uh) * 17), 160px); }
+  .challenge-visual span { font-size: clamp(30px, calc(var(--uh) * 8), 60px) !important; line-height: 1.15; }
+  .challenge-card .opt-btn { height: clamp(68px, calc(var(--uh) * 15), 128px) !important; font-size: clamp(34px, calc(var(--uh) * 8), 68px) !important; }
+  .challenge-feedback { min-height: clamp(52px, calc(var(--uh) * 13), 92px); }
+  .challenge-card .speak-btn { min-height: clamp(44px, calc(var(--uh) * 8), 60px); font-size: clamp(17px, calc(var(--uh) * 3.4), 22px); }
 
   /* ---------- 對戰選隊：一屏 ---------- */
-  .team-select-wrap { overflow: hidden; gap: clamp(6px, 1.4dvh, 12px); padding-bottom: 0; }
+  .team-select-wrap { height: 100%; max-height: 100%; overflow: hidden; gap: clamp(6px, calc(var(--uh) * 1.4), 12px); padding-bottom: 0; }
   .team-title-card { flex: none; display: flex; align-items: center; justify-content: center;
-    gap: 6px 16px; flex-wrap: wrap; padding: clamp(6px, 1.4dvh, 12px) 16px; }
-  .team-title-card h2 { font-size: clamp(20px, 4dvh, 32px); }
-  .team-title-card p { font-size: clamp(12.5px, 2.3dvh, 16px); margin-top: 0; }
+    gap: 6px 16px; flex-wrap: wrap; padding: clamp(6px, calc(var(--uh) * 1.4), 12px) 16px; }
+  .team-title-card h2 { font-size: clamp(20px, calc(var(--uh) * 4), 32px); }
+  .team-title-card p { font-size: clamp(12.5px, calc(var(--uh) * 2.3), 16px); margin-top: 0; }
   .team-title-card p br { display: none; }
-  .reward-banner { margin-top: 0; font-size: clamp(12.5px, 2.3dvh, 17px); padding: 3px 14px; }
-  .team-sides { flex: 1; min-height: 0; gap: clamp(6px, 1.4dvh, 12px); }
-  .team-panel { min-height: 0; overflow: hidden; padding: clamp(7px, 1.6dvh, 12px); }
-  .team-panel-head h3 { font-size: clamp(19px, 4dvh, 30px); }
-  .team-panel-head .text-3xl { font-size: clamp(20px, 4dvh, 30px) !important; }
-  .team-count-pill { font-size: clamp(14px, 2.8dvh, 18px); }
-  .team-attempts { font-size: clamp(12px, 2.4dvh, 15px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .team-lineup { flex: 1; min-height: 0; margin-top: clamp(4px, 1dvh, 10px); }
-  .lineup-slot { min-height: 0; padding: 4px 3px; overflow: hidden; }
-  .lineup-slot img, .lineup-slot svg { width: auto; height: clamp(44px, 13dvh, 96px); }
-  .lineup-egg { font-size: clamp(36px, 9dvh, 60px); }
-  .lineup-order { font-size: clamp(13px, 2.8dvh, 17px); }
-  .lineup-name { font-size: clamp(15px, 3.4dvh, 21px); }
-  .lineup-hp { font-size: clamp(12px, 2.6dvh, 15px); }
-  .lineup-change { font-size: clamp(11px, 2.3dvh, 13.5px); margin-top: clamp(2px, .6dvh, 4px); }
-  .team-hint { flex: none; min-height: 0; margin-top: clamp(3px, .8dvh, 8px); font-size: clamp(12px, 2.4dvh, 16px);
+  .reward-banner { margin-top: 0; font-size: clamp(12.5px, calc(var(--uh) * 2.3), 17px); padding: 3px 14px; }
+  .team-sides { flex: 1 1 0; min-height: 0; gap: clamp(6px, calc(var(--uh) * 1.4), 12px); }
+  .team-panel { min-height: 0; max-height: 100%; overflow: hidden; padding: clamp(7px, calc(var(--uh) * 1.6), 12px); }
+  .team-panel-head h3 { font-size: clamp(19px, calc(var(--uh) * 4), 30px); }
+  .team-panel-head .text-3xl { font-size: clamp(20px, calc(var(--uh) * 4), 30px) !important; }
+  .team-count-pill { font-size: clamp(14px, calc(var(--uh) * 2.8), 18px); }
+  .team-attempts { font-size: clamp(12px, calc(var(--uh) * 2.4), 15px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .team-lineup { flex: 1 1 0; min-height: 0; margin-top: clamp(4px, calc(var(--uh) * 1), 10px); }
+  .lineup-slot { min-height: 0; max-height: 100%; padding: 4px 3px; overflow: hidden; }
+  .lineup-slot img, .lineup-slot svg { width: auto; height: clamp(44px, calc(var(--uh) * 13), 96px); }
+  .lineup-egg { font-size: clamp(36px, calc(var(--uh) * 9), 60px); }
+  .lineup-order { font-size: clamp(13px, calc(var(--uh) * 2.8), 17px); }
+  .lineup-name { font-size: clamp(15px, calc(var(--uh) * 3.4), 21px); }
+  .lineup-hp { font-size: clamp(12px, calc(var(--uh) * 2.6), 15px); }
+  .lineup-change { font-size: clamp(11px, calc(var(--uh) * 2.3), 13.5px); margin-top: clamp(2px, calc(var(--uh) * .6), 4px); }
+  .team-hint { flex: none; min-height: 0; margin-top: clamp(3px, calc(var(--uh) * .8), 8px); font-size: clamp(12px, calc(var(--uh) * 2.4), 16px);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .team-picker-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(112px, 24dvh, 150px), 1fr)); }
-  .team-pick-btn { min-height: clamp(104px, 21dvh, 142px); height: auto; overflow: visible; padding: 6px 3px; gap: 1px; }
-  .team-pick-btn img, .team-pick-btn svg { width: auto; height: clamp(42px, 10dvh, 68px); }
-  .team-pick-btn .pick-name { font-size: clamp(14px, 3dvh, 19px); line-height: 1.2; }
-  .team-pick-btn .pick-sub { font-size: clamp(11px, 2.3dvh, 14px); line-height: 1.25; }
-  .pick-order-badge { width: clamp(30px, 6.5dvh, 42px); height: clamp(30px, 6.5dvh, 42px); font-size: clamp(16px, 3.6dvh, 22px); }
-  .team-actions { flex: none; margin-top: clamp(4px, 1dvh, 10px); }
-  .team-action-btn { min-height: clamp(40px, 6.8dvh, 54px); font-size: clamp(14px, 2.8dvh, 18px); }
+  .team-picker-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(112px, calc(var(--uh) * 24), 150px), 1fr)); }
+  .team-pick-btn { min-height: clamp(104px, calc(var(--uh) * 21), 142px); height: auto; overflow: visible; padding: 6px 3px; gap: 1px; }
+  .team-pick-btn img, .team-pick-btn svg { width: auto; height: clamp(42px, calc(var(--uh) * 10), 68px); }
+  .team-pick-btn .pick-name { font-size: clamp(14px, calc(var(--uh) * 3), 19px); line-height: 1.2; }
+  .team-pick-btn .pick-sub { font-size: clamp(11px, calc(var(--uh) * 2.3), 14px); line-height: 1.25; }
+  .pick-order-badge { width: clamp(30px, calc(var(--uh) * 6.5), 42px); height: clamp(30px, calc(var(--uh) * 6.5), 42px); font-size: clamp(16px, calc(var(--uh) * 3.6), 22px); }
+  .team-actions { flex: none; margin-top: clamp(4px, calc(var(--uh) * 1), 10px); }
+  .team-action-btn { min-height: clamp(40px, calc(var(--uh) * 6.8), 54px); font-size: clamp(14px, calc(var(--uh) * 2.8), 18px); }
   .team-start-bar { flex: none; position: static; display: flex; align-items: center; gap: 14px;
-    padding: clamp(6px, 1.4dvh, 10px) 16px; text-align: left; }
-  .team-start-msg { flex: 1; font-size: clamp(15px, 3dvh, 22px); }
+    padding: clamp(6px, calc(var(--uh) * 1.4), 10px) 16px; text-align: left; }
+  .team-start-msg { flex: 1; font-size: clamp(15px, calc(var(--uh) * 3), 22px); }
   .team-start-btn { margin-top: 0; width: min(430px, 46%); flex: none;
-    min-height: clamp(48px, 8.5dvh, 68px); font-size: clamp(20px, 4.2dvh, 32px); }
+    min-height: clamp(48px, calc(var(--uh) * 8.5), 68px); font-size: clamp(20px, calc(var(--uh) * 4.2), 32px); }
   @media (max-width: 759px) {
     .team-sides { flex-direction: column; }
     .team-start-bar { flex-direction: column; gap: 4px; text-align: center; }
@@ -900,27 +955,27 @@
   /* ---------- 對戰中：一屏 ---------- */
   .battle-layout { min-height: 0; }
   .battle-center { overflow: hidden !important; }
-  .battle-side { min-height: 0; overflow: hidden; padding-top: clamp(6px, 1.4dvh, 12px); padding-bottom: clamp(6px, 1.4dvh, 12px); }
+  .battle-side { min-height: 0; overflow: hidden; padding-top: clamp(6px, calc(var(--uh) * 1.4), 12px); padding-bottom: clamp(6px, calc(var(--uh) * 1.4), 12px); }
   .battle-creature { min-height: 0 !important; }
-  .battle-creature img, .battle-creature svg { height: min(140px, 27dvh); width: auto; max-width: 92%; }
-  .battle-rps-btn { height: clamp(64px, 16dvh, 112px) !important; }
-  .battle-rps-btn .rps-icon { font-size: clamp(32px, 8.5dvh, 60px) !important; }
+  .battle-creature img, .battle-creature svg { height: min(140px, calc(var(--uh) * 27)); width: auto; max-width: 92%; }
+  .battle-rps-btn { height: clamp(64px, calc(var(--uh) * 16), 112px) !important; }
+  .battle-rps-btn .rps-icon { font-size: clamp(32px, calc(var(--uh) * 8.5), 60px) !important; }
   .battle-side .min-h-\[104px\] { min-height: 0 !important; }
-  .battle-tier { margin-top: clamp(4px, 1dvh, 8px) !important; }
-  .battle-tier-display { min-height: clamp(34px, 6.5dvh, 48px) !important; font-size: clamp(14px, 2.8dvh, 19px) !important; }
-  .battle-tier-icon { font-size: clamp(16px, 3.2dvh, 23px) !important; }
-  .diff-options { gap: clamp(5px, 1.2dvh, 10px); margin-top: clamp(4px, 1dvh, 10px); }
-  .diff-opt-btn { min-height: 0; padding: clamp(4px, 1dvh, 10px) 6px; }
-  .diff-opt-icon { font-size: clamp(30px, 7dvh, 52px); }
-  .diff-opt-label { font-size: clamp(20px, 4.4dvh, 32px); }
-  .diff-opt-desc { font-size: clamp(12px, 2.5dvh, 17px); }
-  .strip-slot img, .strip-slot svg { width: auto; height: clamp(24px, 6dvh, 40px); }
-  .battle-footer { flex: none; font-size: clamp(11px, 2dvh, 13.5px) !important; line-height: 1.35; }
+  .battle-tier { margin-top: clamp(4px, calc(var(--uh) * 1), 8px) !important; }
+  .battle-tier-display { min-height: clamp(34px, calc(var(--uh) * 6.5), 48px) !important; font-size: clamp(14px, calc(var(--uh) * 2.8), 19px) !important; }
+  .battle-tier-icon { font-size: clamp(16px, calc(var(--uh) * 3.2), 23px) !important; }
+  .diff-options { gap: clamp(5px, calc(var(--uh) * 1.2), 10px); margin-top: clamp(4px, calc(var(--uh) * 1), 10px); }
+  .diff-opt-btn { min-height: 0; padding: clamp(4px, calc(var(--uh) * 1), 10px) 6px; }
+  .diff-opt-icon { font-size: clamp(30px, calc(var(--uh) * 7), 52px); }
+  .diff-opt-label { font-size: clamp(20px, calc(var(--uh) * 4.4), 32px); }
+  .diff-opt-desc { font-size: clamp(12px, calc(var(--uh) * 2.5), 17px); }
+  .strip-slot img, .strip-slot svg { width: auto; height: clamp(24px, calc(var(--uh) * 6), 40px); }
+  .battle-footer { flex: none; font-size: clamp(11px, calc(var(--uh) * 2), 13.5px) !important; line-height: 1.35; }
   .battle-footer button { min-height: 32px !important; }
   .battle-empty-card { max-height: 100%; overflow: hidden; }
-  .memory-wrap { max-width: min(520px, 62dvh); }
-  .battle-center .memory-wrap { max-width: min(330px, 56dvh); }
-  .battle-center .opt-btn { height: clamp(62px, 15dvh, 96px) !important; font-size: clamp(32px, 8dvh, 48px) !important; }
+  .memory-wrap { max-width: min(520px, calc(var(--uh) * 62)); }
+  .battle-center .memory-wrap { max-width: min(330px, calc(var(--uh) * 56)); }
+  .battle-center .opt-btn { height: clamp(62px, calc(var(--uh) * 15), 96px) !important; font-size: clamp(32px, calc(var(--uh) * 8), 48px) !important; }
   @media (orientation: portrait) {
     .battle-sides { flex-direction: row; }
     .battle-side { padding-left: 8px; padding-right: 8px; }
@@ -932,41 +987,41 @@
   }
 
   /* ---------- 彈窗：一屏 ---------- */
-  .battle-q-card, .save-card, .evo-card { max-height: 94dvh; overflow: hidden; }
+  .battle-q-card, .save-card, .evo-card { max-height: calc(var(--uh) * 94); overflow: hidden; }
   .battle-q-card { display: flex; flex-direction: column; justify-content: center;
-    padding: clamp(10px, 2.4dvh, 18px) 16px; }
-  .battle-q-head img, .battle-q-head svg { width: clamp(42px, 11dvh, 84px); height: clamp(42px, 11dvh, 84px); }
-  .battle-q-card .memory-wrap { max-width: min(480px, 54dvh); }
-  .battle-q-card .opt-btn { height: clamp(62px, 14dvh, 96px) !important; }
-  .evo-stage { width: min(80vw, 330px, 40dvh); }
-  .evo-top { font-size: clamp(26px, 6dvh, 44px); min-height: 0; }
-  .evo-title { font-size: clamp(30px, 7dvh, 54px); }
-  .evo-done-btn { height: clamp(56px, 11dvh, 80px); font-size: clamp(22px, 5dvh, 32px); }
-  .parent-lock-card { max-height: 94dvh; overflow: hidden; }
-  .rps-cover-card { max-height: 94dvh; overflow: hidden; padding: clamp(14px, 3.4dvh, 28px) 22px; }
-  .dual-type-btn { min-height: clamp(92px, 22dvh, 132px); }
-  .attack-card { min-height: 0; height: min(62dvh, 380px); }
-  .attack-mon img, .attack-mon svg { width: auto; height: min(190px, 36dvh); }
+    padding: clamp(10px, calc(var(--uh) * 2.4), 18px) 16px; }
+  .battle-q-head img, .battle-q-head svg { width: clamp(42px, calc(var(--uh) * 11), 84px); height: clamp(42px, calc(var(--uh) * 11), 84px); }
+  .battle-q-card .memory-wrap { max-width: min(480px, calc(var(--uh) * 54)); }
+  .battle-q-card .opt-btn { height: clamp(62px, calc(var(--uh) * 14), 96px) !important; }
+  .evo-stage { width: min(calc(var(--uw) * 80), 330px, calc(var(--uh) * 40)); }
+  .evo-top { font-size: clamp(26px, calc(var(--uh) * 6), 44px); min-height: 0; }
+  .evo-title { font-size: clamp(30px, calc(var(--uh) * 7), 54px); }
+  .evo-done-btn { height: clamp(56px, calc(var(--uh) * 11), 80px); font-size: clamp(22px, calc(var(--uh) * 5), 32px); }
+  .parent-lock-card { max-height: calc(var(--uh) * 94); overflow: hidden; }
+  .rps-cover-card { max-height: calc(var(--uh) * 94); overflow: hidden; padding: clamp(14px, calc(var(--uh) * 3.4), 28px) 22px; }
+  .dual-type-btn { min-height: clamp(92px, calc(var(--uh) * 22), 132px); }
+  .attack-card { min-height: 0; height: min(calc(var(--uh) * 62), 380px); }
+  .attack-mon img, .attack-mon svg { width: auto; height: min(190px, calc(var(--uh) * 36)); }
 
   /* 存檔匯出/匯入：橫放左右兩欄 */
   .save-card { max-width: 980px; display: flex; flex-direction: column;
-    padding: clamp(10px, 2.2dvh, 18px) clamp(12px, 2.4vw, 20px); }
+    padding: clamp(10px, calc(var(--uh) * 2.2), 18px) clamp(12px, calc(var(--uw) * 2.4), 20px); }
   .save-head { display: flex; align-items: center; gap: 12px; text-align: left; }
-  .save-head-icon { font-size: clamp(34px, 7dvh, 54px); line-height: 1; }
-  .save-head p { font-size: clamp(13px, 2.4dvh, 16px); line-height: 1.35; }
+  .save-head-icon { font-size: clamp(34px, calc(var(--uh) * 7), 54px); line-height: 1; }
+  .save-head p { font-size: clamp(13px, calc(var(--uh) * 2.4), 16px); line-height: 1.35; }
   .save-col p, .save-pending p { line-height: 1.35; }
   .save-summary { padding: 6px 12px; }
   .save-summary h4 { font-size: 16px; margin-bottom: 1px; }
   .save-summary p { font-size: 14px; line-height: 1.4; }
   .save-columns { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr;
-    gap: clamp(10px, 2.4vw, 22px); margin-top: clamp(6px, 1.6dvh, 12px); }
-  .save-col { min-height: 0; display: flex; flex-direction: column; gap: clamp(5px, 1.2dvh, 10px); overflow: hidden; }
-  .save-col-title { font-weight: 900; font-size: clamp(17px, 3.2dvh, 21px); color: #334155; text-align: center; }
-  .save-btn { min-height: clamp(46px, 8.5dvh, 64px); font-size: clamp(16px, 3dvh, 21px); flex: none; }
-  .save-btn-secondary { min-height: clamp(42px, 7.5dvh, 56px); font-size: clamp(15px, 2.8dvh, 19px); }
+    gap: clamp(10px, calc(var(--uw) * 2.4), 22px); margin-top: clamp(6px, calc(var(--uh) * 1.6), 12px); }
+  .save-col { min-height: 0; display: flex; flex-direction: column; gap: clamp(5px, calc(var(--uh) * 1.2), 10px); overflow: hidden; }
+  .save-col-title { font-weight: 900; font-size: clamp(17px, calc(var(--uh) * 3.2), 21px); color: #334155; text-align: center; }
+  .save-btn { min-height: clamp(46px, calc(var(--uh) * 8.5), 64px); font-size: clamp(16px, calc(var(--uh) * 3), 21px); flex: none; }
+  .save-btn-secondary { min-height: clamp(42px, calc(var(--uh) * 7.5), 56px); font-size: clamp(15px, calc(var(--uh) * 2.8), 19px); }
   .save-field-label { margin: 0; font-size: 15px; }
-  .save-textarea { flex: 1; min-height: clamp(44px, 10dvh, 110px); max-height: none; resize: none; }
-  .save-close-btn { margin-top: clamp(6px, 1.6dvh, 12px); }
+  .save-textarea { flex: 1; min-height: clamp(44px, calc(var(--uh) * 10), 110px); max-height: none; resize: none; }
+  .save-close-btn { margin-top: clamp(6px, calc(var(--uh) * 1.6), 12px); }
   .save-pending { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; margin-top: 8px; }
   .save-error, .save-info, .save-warning { font-size: 14px; padding: 6px 12px; line-height: 1.4; }
   @media (orientation: portrait) {
@@ -975,28 +1030,28 @@
   }
 
   /* 鏡頭掃描：預覽彈性高度、確認清單一屏 */
-  .cam-head { flex: none; padding: clamp(5px, 1.2dvh, 10px) 14px; }
-  .cam-title { font-size: clamp(18px, 3.6dvh, 24px); }
-  .cam-subtitle { font-size: clamp(12px, 2.4dvh, 15px); }
-  .cam-close { width: clamp(44px, 9dvh, 60px); height: clamp(44px, 9dvh, 60px); }
+  .cam-head { flex: none; padding: clamp(5px, calc(var(--uh) * 1.2), 10px) 14px; }
+  .cam-title { font-size: clamp(18px, calc(var(--uh) * 3.6), 24px); }
+  .cam-subtitle { font-size: clamp(12px, calc(var(--uh) * 2.4), 15px); }
+  .cam-close { width: clamp(44px, calc(var(--uh) * 9), 60px); height: clamp(44px, calc(var(--uh) * 9), 60px); }
   .cam-stage { min-height: 0; }
-  .cam-picker-title { font-size: clamp(17px, 3.4dvh, 22px); }
-  .cam-picker-section { font-size: clamp(15px, 3dvh, 19px); }
+  .cam-picker-title { font-size: clamp(17px, calc(var(--uh) * 3.4), 22px); }
+  .cam-picker-section { font-size: clamp(15px, calc(var(--uh) * 3), 19px); }
   .cam-ocr-debug { max-height: 96px; overflow-y: auto; font-size: 13px; }
-  .cam-cardno-input { min-height: clamp(44px, 8dvh, 54px); }
-  .cam-cardno-btn { min-height: clamp(44px, 8dvh, 54px); }
+  .cam-cardno-input { min-height: clamp(44px, calc(var(--uh) * 8), 54px); }
+  .cam-cardno-btn { min-height: clamp(44px, calc(var(--uh) * 8), 54px); }
   .cam-pick-btn { min-height: 108px; height: auto; overflow: visible; font-size: 16px; }
   .cam-pick-btn img, .cam-pick-btn svg { width: 54px; height: 54px; }
-  .cam-controls { flex: none; padding: clamp(5px, 1.2dvh, 10px) 14px clamp(6px, 1.4dvh, 12px); gap: 4px; }
-  .cam-chip { min-height: clamp(40px, 8dvh, 52px); }
-  .cam-chip.primary { min-height: clamp(46px, 9dvh, 64px); }
-  .cam-shutter { width: clamp(58px, 14dvh, 88px); height: clamp(58px, 14dvh, 88px); }
-  .cam-side-btn { width: clamp(46px, 10dvh, 66px); height: clamp(46px, 10dvh, 66px); }
-  .cam-found-card, .cam-error-card { max-height: 96%; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: clamp(10px, 2.4dvh, 18px) 18px; }
-  .cam-found-card img, .cam-found-card svg { height: min(130px, 24dvh); width: auto; margin: 0 auto; }
-  .cam-found-card h3 { font-size: clamp(22px, 5dvh, 32px); }
-  .cam-found-card p, .cam-error-card p { font-size: clamp(14px, 2.8dvh, 18px); }
-  .cam-error-actions { gap: 6px; margin-top: clamp(8px, 2dvh, 16px); }
+  .cam-controls { flex: none; padding: clamp(5px, calc(var(--uh) * 1.2), 10px) 14px clamp(6px, calc(var(--uh) * 1.4), 12px); gap: 4px; }
+  .cam-chip { min-height: clamp(40px, calc(var(--uh) * 8), 52px); }
+  .cam-chip.primary { min-height: clamp(46px, calc(var(--uh) * 9), 64px); }
+  .cam-shutter { width: clamp(58px, calc(var(--uh) * 14), 88px); height: clamp(58px, calc(var(--uh) * 14), 88px); }
+  .cam-side-btn { width: clamp(46px, calc(var(--uh) * 10), 66px); height: clamp(46px, calc(var(--uh) * 10), 66px); }
+  .cam-found-card, .cam-error-card { max-height: 96%; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: clamp(10px, calc(var(--uh) * 2.4), 18px) 18px; }
+  .cam-found-card img, .cam-found-card svg { height: min(130px, calc(var(--uh) * 24)); width: auto; margin: 0 auto; }
+  .cam-found-card h3 { font-size: clamp(22px, calc(var(--uh) * 5), 32px); }
+  .cam-found-card p, .cam-error-card p { font-size: clamp(14px, calc(var(--uh) * 2.8), 18px); }
+  .cam-error-actions { gap: 6px; margin-top: clamp(8px, calc(var(--uh) * 2), 16px); }
   @media (orientation: portrait) {
     .cam-picker-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
     .cam-suggest-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
@@ -1019,13 +1074,13 @@
     .evolve-btn { height: 64px !important; font-size: 20px !important; }
     .camp-active-mon { bottom: 40% !important; }
     .camp-target-mon { bottom: 42% !important; }
-    .camp-active-mon img, .camp-active-mon svg { height: 19dvh; }
-    .camp-target-mon img, .camp-target-mon svg { height: 16dvh; }
+    .camp-active-mon img, .camp-active-mon svg { height: calc(var(--uh) * 19); }
+    .camp-target-mon img, .camp-target-mon svg { height: calc(var(--uh) * 16); }
   }
   @media (orientation: portrait) and (max-width: 639px) {
     .trainer-btn { font-size: 15px; gap: 4px; }
     .trainer-btn .trainer-count { font-size: 12px; }
-    .scan-pick-card img, .scan-pick-card svg { height: clamp(38px, 8.5dvh, 60px); }
+    .scan-pick-card img, .scan-pick-card svg { height: clamp(38px, calc(var(--uh) * 8.5), 60px); }
     .scan-pick-card > span:first-of-type { font-size: 15px; white-space: nowrap; }
     .scan-desc { font-size: 12.5px; line-height: 1.45; }
     .dex-intro { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 12px; }
@@ -1100,12 +1155,12 @@
     .roster { margin-top: 4px; }
     .roster-slot { min-height: 42px; border-width: 2px; }
     .roster-slot img, .roster-slot svg { width: 24px; height: 24px; }
-    .camp-active-mon img, .camp-active-mon svg { height: 26dvh; }
-    .camp-target-mon img, .camp-target-mon svg { height: 23dvh; }
+    .camp-active-mon img, .camp-active-mon svg { height: calc(var(--uh) * 26); }
+    .camp-target-mon img, .camp-target-mon svg { height: calc(var(--uh) * 23); }
     .lamp-circle { width: 46px !important; height: 46px !important; font-size: 25px !important; }
     .evolve-btn { height: 54px !important; font-size: 21px !important; }
     .scan-desc { font-size: 12px; line-height: 1.4; }
-    .scan-pick-card img, .scan-pick-card svg { height: 9dvh; }
+    .scan-pick-card img, .scan-pick-card svg { height: calc(var(--uh) * 9); }
     .team-title-card { padding: 4px 12px; }
     .team-title-card p { display: none; }
     .lineup-hp, .team-attempts, .lineup-change { display: none; }
@@ -1117,7 +1172,7 @@
     .team-action-btn { min-height: 34px; font-size: 13px; }
     .team-start-btn { min-height: 44px; font-size: 19px; }
     .team-start-msg { font-size: 14px; }
-    .battle-creature img, .battle-creature svg { height: 20dvh; }
+    .battle-creature img, .battle-creature svg { height: calc(var(--uh) * 20); }
     .battle-rps-btn { height: 54px !important; }
     .battle-rps-btn .rps-icon { font-size: 28px !important; }
     .battle-footer { font-size: 0 !important; line-height: 1; }
@@ -1128,7 +1183,7 @@
     .dex-intro { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
     .dex-controls:has(.dex-empty-banner) .dex-intro { -webkit-line-clamp: 2; }
     .dex-controls .trainer-toggle { gap: 5px; }
-    .dex-card img, .dex-card svg { height: 15dvh; }
+    .dex-card img, .dex-card svg { height: calc(var(--uh) * 15); }
     .dex-desc { -webkit-line-clamp: 2; }
     .cam-subtitle, .cam-privacy { display: none; }
     .cam-pick-btn { min-height: 92px; height: auto; }
@@ -1147,11 +1202,11 @@
      頂部再保底留白（約畫面高 6.5%），分頁列完全離開模糊區。
      只套平板尺寸，iPhone 橫放矮螢幕不吃高度、直放靠真實 inset。 */
   @media (display-mode: standalone) and (min-width: 700px) and (min-height: 600px) {
-    :root { --sa-top-floor: clamp(44px, 6.5dvh, 56px); }
+    :root { --sa-top-floor: clamp(44px, calc(var(--uh) * 6.5), 56px); }
   }
-  html, body { height: 100dvh; }
-  #root { height: 100dvh; width: 100%; }
-  .app-shell { width: 100dvw; max-width: 100dvw;
+  html, body { height: calc(var(--uh) * 100); }
+  #root { height: calc(var(--uh) * 100); width: 100%; }
+  .app-shell { width: calc(var(--uw) * 100); max-width: calc(var(--uw) * 100);
     padding-top: max(env(safe-area-inset-top, 0px), var(--sa-top-floor, 0px));
     padding-right: env(safe-area-inset-right, 0px);
     padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
@@ -1159,30 +1214,30 @@
   .app-header, .app-main { width: 100%; margin-left: auto; margin-right: auto; }
   @media (min-width: 1600px) { .app-header, .app-main { max-width: 1500px; } }
   /* 分頁字級同時受寬與高夾限：寬螢幕不爆字、矮螢幕自動縮小 */
-  .tab-btn { font-size: clamp(15px, min(1.9dvw, 4.2dvh), 24px) !important; }
-  .tab-btn > span:first-child { font-size: clamp(18px, min(4.2dvh, 2.8dvw), 34px) !important; }
+  .tab-btn { font-size: clamp(15px, min(calc(var(--uw) * 1.9), calc(var(--uh) * 4.2)), 24px) !important; }
+  .tab-btn > span:first-child { font-size: clamp(18px, min(calc(var(--uh) * 4.2), calc(var(--uw) * 2.8)), 34px) !important; }
 
   /* iPad 式橫放（約 4:3、高度充足）：分頁列與營地格放大用滿高度 */
   @media (orientation: landscape) and (max-aspect-ratio: 17/10) and (min-height: 600px) {
-    .tab-btn { height: clamp(56px, 8.6dvh, 76px) !important; }
-    .trainer-btn { min-height: clamp(52px, 7.8dvh, 68px); }
-    .roster-slot { min-height: clamp(54px, 10.2dvh, 84px); }
-    .roster-slot img, .roster-slot svg { width: clamp(30px, 5.8dvh, 48px); height: clamp(30px, 5.8dvh, 48px); }
+    .tab-btn { height: clamp(56px, calc(var(--uh) * 8.6), 76px) !important; }
+    .trainer-btn { min-height: clamp(52px, calc(var(--uh) * 7.8), 68px); }
+    .roster-slot { min-height: clamp(54px, calc(var(--uh) * 10.2), 84px); }
+    .roster-slot img, .roster-slot svg { width: clamp(30px, calc(var(--uh) * 5.8), 48px); height: clamp(30px, calc(var(--uh) * 5.8), 48px); }
   }
   /* iPhone 式橫放（約 19.5:9、寬而矮）：中欄與側欄改以 dvw 夾限，
      燈與進化鈕同時受 dvh/dvw 夾限，不被瀏海側邊留白擠爆 */
   @media (orientation: landscape) and (min-aspect-ratio: 17/10) {
-    .lamp-circle { width: clamp(44px, min(12dvh, 13dvw), 88px) !important;
-      height: clamp(44px, min(12dvh, 13dvw), 88px) !important;
-      font-size: clamp(22px, min(6.4dvh, 7dvw), 44px) !important; }
-    .evolve-btn { height: clamp(50px, 14dvh, 100px) !important; }
+    .lamp-circle { width: clamp(44px, min(calc(var(--uh) * 12), calc(var(--uw) * 13)), 88px) !important;
+      height: clamp(44px, min(calc(var(--uh) * 12), calc(var(--uw) * 13)), 88px) !important;
+      font-size: clamp(22px, min(calc(var(--uh) * 6.4), calc(var(--uw) * 7)), 44px) !important; }
+    .evolve-btn { height: clamp(50px, calc(var(--uh) * 14), 100px) !important; }
   }
   @media (orientation: landscape) and (min-aspect-ratio: 17/10) and (min-width: 640px) {
-    .battle-center { width: min(360px, 34dvw); }
+    .battle-center { width: min(360px, calc(var(--uw) * 34)); }
   }
   @media (orientation: landscape) and (min-aspect-ratio: 17/10) and (min-width: 760px) {
-    .scan-intro { width: min(320px, 32dvw); }
-    .dex-controls { width: min(300px, 30dvw); }
+    .scan-intro { width: min(320px, calc(var(--uw) * 32)); }
+    .dex-controls { width: min(300px, calc(var(--uw) * 30)); }
   }
 
   /* 彈窗／相機／提示：固定定位不吃 app-shell 留白，自己補四邊安全區 */
@@ -1192,7 +1247,7 @@
     padding-bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     padding-left: calc(12px + env(safe-area-inset-left, 0px)); }
   .battle-q-card, .save-card, .evo-card, .parent-lock-card, .rps-cover-card {
-    max-height: calc(100dvh - max(env(safe-area-inset-top, 0px), var(--sa-top-floor, 0px))
+    max-height: calc(calc(var(--uh) * 100) - max(env(safe-area-inset-top, 0px), var(--sa-top-floor, 0px))
       - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) - 24px); }
   .attack-card { max-height: 100%; }
   .cam-overlay { padding-top: max(env(safe-area-inset-top, 0px), var(--sa-top-floor, 0px));
@@ -1220,23 +1275,23 @@
      本體/目標圖依螢幕高度縮小，上方不壓到進化鏈列。
      ============================================================ */
   @media (orientation: landscape) {
-    .camp-scene { --camp-bar-h: clamp(142px, 21dvh, 158px); }
+    .camp-scene { --camp-bar-h: clamp(142px, calc(var(--uh) * 21), 158px); }
     .camp-lamp-bar { z-index: 6; padding-bottom: 10px !important; }
     .camp-lamp-bar > div { gap: 14px !important; }
     .camp-lamp-bar button { gap: 3px !important; }
-    .lamp-circle { width: clamp(50px, 10dvh, 76px) !important; height: clamp(50px, 10dvh, 76px) !important;
-      font-size: clamp(26px, 5.2dvh, 40px) !important; }
+    .lamp-circle { width: clamp(50px, calc(var(--uh) * 10), 76px) !important; height: clamp(50px, calc(var(--uh) * 10), 76px) !important;
+      font-size: clamp(26px, calc(var(--uh) * 5.2), 40px) !important; }
     .lamp-label { font-size: 15px !important; line-height: 1.25; white-space: nowrap; }
     .lamp-pips { min-height: 15px; }
     .lamp-pip { width: 13px; height: 13px; }
-    .evolve-btn { height: clamp(62px, 11.5dvh, 86px) !important; font-size: clamp(22px, 4.2dvh, 32px) !important; }
+    .evolve-btn { height: clamp(62px, calc(var(--uh) * 11.5), 86px) !important; font-size: clamp(22px, calc(var(--uh) * 4.2), 32px) !important; }
     .camp-hint { font-size: 14px !important; line-height: 1.35; margin-top: 4px !important; }
     .camp-hint .block { display: inline; }
     .camp-active-mon { bottom: calc(var(--camp-bar-h) + 8px) !important; left: 7% !important; z-index: 4; }
     .camp-target-mon { bottom: calc(var(--camp-bar-h) + 8px) !important; right: 5% !important; z-index: 4; }
     .camp-final-badge { bottom: calc(var(--camp-bar-h) + 14px) !important; z-index: 4; }
-    .camp-active-mon img, .camp-active-mon svg { height: min(140px, 19dvh); }
-    .camp-target-mon img, .camp-target-mon svg { height: min(124px, 17dvh); }
+    .camp-active-mon img, .camp-active-mon svg { height: min(140px, calc(var(--uh) * 19)); }
+    .camp-target-mon img, .camp-target-mon svg { height: min(124px, calc(var(--uh) * 17)); }
     .chain-bar { z-index: 5; }
     .camp-empty-wrap { top: 4% !important; z-index: 5; }
   }
@@ -1298,12 +1353,12 @@
     /* 有寶可夢時：本體與目標縮小、名牌貼齊燈號列上方 */
     .camp-active-mon { bottom: 92px !important; left: 4% !important; }
     .camp-target-mon { bottom: 96px !important; right: 4% !important; }
-    .camp-active-mon img, .camp-active-mon svg { height: min(74px, 20dvh); max-width: 34vw; }
-    .camp-target-mon img, .camp-target-mon svg { height: min(66px, 18dvh); max-width: 30vw; }
-    .camp-nameplate { padding: 2px 10px !important; border-width: 3px; margin-top: -6px; max-width: 52vw; }
+    .camp-active-mon img, .camp-active-mon svg { height: min(74px, calc(var(--uh) * 20)); max-width: calc(var(--uw) * 34); }
+    .camp-target-mon img, .camp-target-mon svg { height: min(66px, calc(var(--uh) * 18)); max-width: calc(var(--uw) * 30); }
+    .camp-nameplate { padding: 2px 10px !important; border-width: 3px; margin-top: -6px; max-width: calc(var(--uw) * 52); }
     .camp-nameplate > span:first-child { font-size: 16px !important; }
     .camp-nameplate .hp-hearts { font-size: 11px !important; letter-spacing: 0; }
-    .camp-target-label { font-size: 13px !important; padding: 2px 10px !important; margin-top: -6px; max-width: 44vw; }
+    .camp-target-label { font-size: 13px !important; padding: 2px 10px !important; margin-top: -6px; max-width: calc(var(--uw) * 44); }
     .camp-target-label span { font-size: 11.5px !important; }
     .camp-final-badge { bottom: 92px !important; right: 4% !important; padding: 6px 10px !important; border-width: 3px; }
     .camp-final-badge > div:first-child { font-size: 28px !important; line-height: 1.1; }
@@ -1323,7 +1378,7 @@
     /* ---- 掃描頁：左說明右卡片（窄機型也維持左右分欄） ---- */
     .scan-page { gap: 5px; }
     .scan-layout { flex-direction: row; gap: 8px; }
-    .scan-intro { width: min(300px, 35dvw); flex: none; overflow: hidden; justify-content: center; padding: 9px 12px !important; border-width: 3px; }
+    .scan-intro { width: min(300px, calc(var(--uw) * 35)); flex: none; overflow: hidden; justify-content: center; padding: 9px 12px !important; border-width: 3px; }
     .scan-intro h2 { font-size: 18px !important; }
     .scan-intro h2 span { font-size: 22px !important; }
     .scan-desc { font-size: 12px; line-height: 1.4; }
@@ -1333,7 +1388,7 @@
     .scan-intro .official-link { min-height: 38px; font-size: 13.5px; margin-top: 5px; }
     .scan-grid { gap: 6px; }
     .scan-pick-card { padding: 5px 3px; border-width: 3px; border-radius: 1.1rem; }
-    .scan-pick-card img, .scan-pick-card svg { height: min(64px, 17dvh); }
+    .scan-pick-card img, .scan-pick-card svg { height: min(64px, calc(var(--uh) * 17)); }
     .scan-pick-card > span:first-of-type { font-size: 16px; line-height: 1.2; white-space: nowrap; }
     .scan-pick-sub { font-size: 10.5px; line-height: 1.3; text-align: center; max-width: 100%; text-wrap: balance; }
 
@@ -1362,7 +1417,7 @@
 
     /* ---- 圖鑑頁：窄機型也左右分欄，卡片只留必要資訊 ---- */
     .dex-section { flex-direction: row; gap: 10px; padding: 8px 10px; border-width: 3px; }
-    .dex-controls { width: min(252px, 31dvw); min-width: 0; flex: none; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+    .dex-controls { width: min(252px, calc(var(--uw) * 31)); min-width: 0; flex: none; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
     .dex-controls .trainer-toggle { flex-direction: column; gap: 5px; }
     .dex-controls .trainer-btn { flex: none; width: 100%; min-height: 34px; font-size: 14px; }
     .dex-controls .mt-2 { margin-top: 6px !important; }
@@ -1375,8 +1430,8 @@
     .dex-clear-btn { flex: none; min-height: 38px; padding: 3px 10px; font-size: 13px; white-space: nowrap; }
     .dex-grid { gap: 7px; }
     .dex-card { padding: 6px; border-width: 3px; border-radius: 1.2rem; }
-    .dex-card img, .dex-card svg { height: min(48px, 13dvh); }
-    .dex-card-search img, .dex-card-search svg { height: min(40px, 11dvh); }
+    .dex-card img, .dex-card svg { height: min(48px, calc(var(--uh) * 13)); }
+    .dex-card-search img, .dex-card-search svg { height: min(40px, calc(var(--uh) * 11)); }
     .dex-card .text-sm { font-size: 11px !important; line-height: 1.3; }
     .dex-card-name { font-size: 17px !important; line-height: 1.2; }
     .dex-card-name span { font-size: 13px !important; }
@@ -1457,11 +1512,11 @@
     .battle-layout { flex-direction: row; gap: 8px; }
     .battle-sides { display: contents; }
     .battle-side-left { order: 1; }
-    .battle-center { order: 2; width: min(320px, 34dvw); flex: none; overflow: hidden; padding: 8px 10px !important; border-width: 3px; display: flex; flex-direction: column; justify-content: center; }
+    .battle-center { order: 2; width: min(320px, calc(var(--uw) * 34)); flex: none; overflow: hidden; padding: 8px 10px !important; border-width: 3px; display: flex; flex-direction: column; justify-content: center; }
     .battle-side-right { order: 3; }
     .battle-side { padding: 6px 8px !important; border-width: 3px; border-radius: 1.2rem; }
     .battle-side h3 { font-size: 16px !important; }
-    .battle-creature img, .battle-creature svg { height: min(62px, 16dvh); }
+    .battle-creature img, .battle-creature svg { height: min(62px, calc(var(--uh) * 16)); }
     .battle-rps-btn { height: 48px !important; }
     .battle-rps-btn .rps-icon { font-size: 26px !important; }
     .battle-tier-display { min-height: 28px !important; font-size: 13px !important; border-width: 2px; }
@@ -1476,7 +1531,7 @@
     .battle-message { font-size: 16px !important; line-height: 1.3; margin-top: 4px !important; }
     .battle-center .opt-btn { height: 52px !important; font-size: 29px !important; }
     .battle-center .speak-btn { min-height: 38px; font-size: 15px; padding: 2px 16px; }
-    .battle-center .memory-wrap { max-width: min(300px, 50dvh); }
+    .battle-center .memory-wrap { max-width: min(300px, calc(var(--uh) * 50)); }
     .memory-status { font-size: 14px; min-height: 24px; }
     .memory-grid { gap: 5px; margin-top: 5px; }
     .memory-card { border-width: 3px; border-radius: .9rem; }
@@ -1490,19 +1545,19 @@
     .battle-q-card { padding: 9px 14px; border-width: 4px; }
     .battle-q-head img, .battle-q-head svg { width: 42px; height: 42px; }
     .battle-q-card .opt-btn { height: 52px !important; }
-    .battle-q-card .memory-wrap { max-width: min(440px, 50dvh); }
+    .battle-q-card .memory-wrap { max-width: min(440px, calc(var(--uh) * 50)); }
     .evo-card { padding: 8px 16px 10px; border-width: 4px; }
     .evo-top { font-size: 24px; }
     .evo-title { font-size: 30px; }
     .evo-subtitle { font-size: 18px; }
-    .evo-stage { width: min(52vw, 220px, 32dvh); }
+    .evo-stage { width: min(calc(var(--uw) * 52), 220px, calc(var(--uh) * 32)); }
     .evo-hp { font-size: 17px; margin-top: 3px; }
     .evo-done-btn { height: 50px; font-size: 23px; margin-top: 7px; }
     .evo-skip-btn { min-height: 42px; font-size: 16px; margin-top: 5px; }
-    .attack-card { height: min(72dvh, 340px); border-width: 4px; }
+    .attack-card { height: min(calc(var(--uh) * 72), 340px); border-width: 4px; }
     .attack-title { font-size: 21px; top: 6px; }
     .attack-mon { bottom: 26px; }
-    .attack-mon img, .attack-mon svg { height: min(130px, 34dvh); }
+    .attack-mon img, .attack-mon svg { height: min(130px, calc(var(--uh) * 34)); }
     .attack-mon .attack-name { font-size: 15px; }
     .dual-type-btn { min-height: 84px; font-size: 21px; }
     .rps-cover-card { padding: 12px 18px; }
@@ -1535,12 +1590,12 @@
     .cam-ocr-debug { max-height: 64px; font-size: 11.5px; }
     .cam-cardno-input, .cam-cardno-btn { min-height: 42px; font-size: 15px; }
     .cam-found-card, .cam-error-card { padding: 9px 16px; }
-    .cam-found-card img, .cam-found-card svg { height: min(96px, 26dvh); }
+    .cam-found-card img, .cam-found-card svg { height: min(96px, calc(var(--uh) * 26)); }
     .cam-found-card h3 { font-size: 22px; }
     .cam-found-card p, .cam-error-card p { font-size: 14px; }
 
     /* 補充：搜尋結果卡、挑戰作答/結果、對戰側欄標頭 */
-    .dex-card-search img, .dex-card-search svg { height: min(34px, 9dvh); }
+    .dex-card-search img, .dex-card-search svg { height: min(34px, calc(var(--uh) * 9)); }
     .dex-card-search .text-xl { font-size: 16px !important; line-height: 1.2; }
     .challenge-card h3 { margin-top: 6px !important; }
     .challenge-card .mt-3 { margin-top: 5px !important; }
@@ -1572,114 +1627,128 @@
   .battle-center.is-question { overflow-y: auto !important;
     justify-content: center; justify-content: safe center; }
   .battle-center.is-question .battle-vs { display: none; }
-  .battle-q-body { width: 100%; min-height: 0; gap: clamp(4px, 1.2dvh, 8px) !important; }
+  .battle-q-body { width: 100%; min-height: 0; gap: clamp(4px, calc(var(--uh) * 1.2), 8px) !important; }
   :is(.battle-center.is-question, .battle-q-card) .battle-message {
-    font-size: clamp(15px, 2.6dvh, 21px) !important; line-height: 1.3; }
-  .battle-q-card .battle-message { font-size: clamp(16px, 2.8dvh, 22px) !important; }
+    font-size: clamp(15px, calc(var(--uh) * 2.6), 21px) !important; line-height: 1.3; }
+  .battle-q-card .battle-message { font-size: clamp(16px, calc(var(--uh) * 2.8), 22px) !important; }
   :is(.battle-center.is-question, .battle-q-card) .battle-result-msg {
-    font-size: clamp(15px, 2.6dvh, 22px) !important; line-height: 1.3; }
+    font-size: clamp(15px, calc(var(--uh) * 2.6), 22px) !important; line-height: 1.3; }
   :is(.battle-center.is-question, .battle-q-card) .speak-btn {
-    min-height: clamp(40px, 6.5dvh, 52px); font-size: clamp(15px, 2.4dvh, 19px);
-    padding: 4px clamp(14px, 3dvw, 24px); white-space: nowrap; }
+    min-height: clamp(40px, calc(var(--uh) * 6.5), 52px); font-size: clamp(15px, calc(var(--uh) * 2.4), 19px);
+    padding: 4px clamp(14px, calc(var(--uw) * 3), 24px); white-space: nowrap; }
   :is(.battle-center.is-question, .battle-q-card) .speak-btn .speak-icon {
-    font-size: clamp(19px, 3.2dvh, 26px); }
+    font-size: clamp(19px, calc(var(--uh) * 3.2), 26px); }
   /* 題目圖示：全部依高度縮放，不用固定 text-4xl/5xl/6xl */
   :is(.battle-center.is-question, .battle-q-card) .q-visual { max-width: 100%; }
   :is(.battle-center.is-question, .battle-q-card) .q-count .q-icon {
-    font-size: clamp(30px, 6dvh, 46px); line-height: 1.1; }
+    font-size: clamp(30px, calc(var(--uh) * 6), 46px); line-height: 1.1; }
   :is(.battle-center.is-question, .battle-q-card) .q-compare {
-    gap: clamp(4px, 1.2dvw, 14px) !important; align-items: stretch; }
+    gap: clamp(4px, calc(var(--uw) * 1.2), 14px) !important; align-items: stretch; }
   :is(.battle-center.is-question, .battle-q-card) .q-compare-box {
-    min-width: 0; padding: clamp(4px, 1dvh, 10px) !important; }
+    min-width: 0; padding: clamp(4px, calc(var(--uh) * 1), 10px) !important; }
   :is(.battle-center.is-question, .battle-q-card) .q-compare-arrow {
-    font-size: clamp(18px, 3.4dvh, 28px) !important; line-height: 1.1; margin-bottom: 2px !important; }
+    font-size: clamp(18px, calc(var(--uh) * 3.4), 28px) !important; line-height: 1.1; margin-bottom: 2px !important; }
   :is(.battle-center.is-question, .battle-q-card) .q-compare .q-icon {
-    font-size: clamp(24px, 4.6dvh, 36px); line-height: 1.12; }
+    font-size: clamp(24px, calc(var(--uh) * 4.6), 36px); line-height: 1.12; }
   :is(.battle-center.is-question, .battle-q-card) .q-vs {
-    font-size: clamp(18px, 3.4dvh, 28px) !important; }
+    font-size: clamp(18px, calc(var(--uh) * 3.4), 28px) !important; }
   :is(.battle-center.is-question, .battle-q-card) .q-arith {
-    flex-wrap: nowrap; gap: clamp(3px, .9dvw, 10px) !important; width: 100%; }
+    flex-wrap: nowrap; gap: clamp(3px, calc(var(--uw) * .9), 10px) !important; width: 100%; }
   :is(.battle-center.is-question, .battle-q-card) .q-arith-box {
-    flex: 1 1 0; min-width: 0; padding: clamp(3px, .8dvh, 8px) clamp(4px, 1dvh, 10px) !important; }
+    flex: 1 1 0; min-width: 0; padding: clamp(3px, calc(var(--uh) * .8), 8px) clamp(4px, calc(var(--uh) * 1), 10px) !important; }
   :is(.battle-center.is-question, .battle-q-card) .q-arith .q-icon-row { gap: 2px; }
   :is(.battle-center.is-question, .battle-q-card) .q-arith .q-icon {
-    font-size: clamp(19px, 3.6dvh, 30px); line-height: 1.12; }
+    font-size: clamp(19px, calc(var(--uh) * 3.6), 30px); line-height: 1.12; }
   :is(.battle-center.is-question, .battle-q-card) .q-arith-op,
   :is(.battle-center.is-question, .battle-q-card) .q-arith-eq {
-    flex: none; font-size: clamp(28px, 5.2dvh, 44px) !important; white-space: nowrap; }
+    flex: none; font-size: clamp(28px, calc(var(--uh) * 5.2), 44px) !important; white-space: nowrap; }
   :is(.battle-center.is-question, .battle-q-card) .q-text {
-    font-size: clamp(34px, 6.5dvh, 54px) !important; line-height: 1.15; white-space: nowrap; }
+    font-size: clamp(34px, calc(var(--uh) * 6.5), 54px) !important; line-height: 1.15; white-space: nowrap; }
   :is(.battle-center.is-question, .battle-q-card) .listen-visual {
-    font-size: clamp(38px, 7dvh, 58px); line-height: 1.12; }
+    font-size: clamp(38px, calc(var(--uh) * 7), 58px); line-height: 1.12; }
   /* 選項：高度與字級一起夾限（數字／顏色色塊／注音都適用） */
   :is(.battle-center.is-question, .battle-q-card) .q-options {
-    gap: clamp(6px, 1.6dvw, 16px) !important; }
+    gap: clamp(6px, calc(var(--uw) * 1.6), 16px) !important; }
   :is(.battle-center.is-question, .battle-q-card) .opt-btn {
-    height: clamp(52px, 11dvh, 84px) !important;
-    font-size: clamp(28px, 6.5dvh, 46px) !important; min-width: 0; }
+    height: clamp(52px, calc(var(--uh) * 11), 84px) !important;
+    font-size: clamp(28px, calc(var(--uh) * 6.5), 46px) !important; min-width: 0; }
   :is(.battle-center.is-question, .battle-q-card) .opt-btn.zhuyin-opt-btn {
-    font-size: clamp(36px, 7dvh, 54px) !important; }
+    font-size: clamp(36px, calc(var(--uh) * 7), 54px) !important; }
   :is(.battle-center.is-question, .battle-q-card) .color-opt-mark {
-    font-size: clamp(26px, 5dvh, 42px); }
+    font-size: clamp(26px, calc(var(--uh) * 5), 42px); }
   :is(.battle-center.is-question, .battle-q-card) .color-opt-label {
-    font-size: clamp(14px, 2.2dvh, 19px); bottom: 5px; padding: 0 10px; }
+    font-size: clamp(14px, calc(var(--uh) * 2.2), 19px); bottom: 5px; padding: 0 10px; }
   /* 記憶翻牌：牌寬依列數夾限，狀態列與聽題按鈕一列排完不堆疊 */
   :is(.battle-center.is-question, .battle-q-card) .memory-status {
-    font-size: clamp(14px, 2.3dvh, 18px); min-height: 0; line-height: 1.3; }
+    font-size: clamp(14px, calc(var(--uh) * 2.3), 18px); min-height: 0; line-height: 1.3; }
   :is(.battle-center.is-question, .battle-q-card) .memory-status .memory-pill {
     padding: 0 10px; white-space: nowrap; }
   :is(.battle-center.is-question, .battle-q-card) .memory-listen-actions {
-    flex-wrap: nowrap; width: 100%; margin-top: clamp(4px, 1dvh, 8px) !important; }
+    flex-wrap: nowrap; width: 100%; margin-top: clamp(4px, calc(var(--uh) * 1), 8px) !important; }
   :is(.battle-center.is-question, .battle-q-card) .memory-listen-actions .speak-btn {
     flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; }
   :is(.battle-center.is-question, .battle-q-card) .memory-grid {
-    gap: clamp(5px, 1dvh, 10px); margin-top: clamp(5px, 1dvh, 8px); }
-  .battle-center.is-question .memory-wrap.rows-2 { max-width: min(330px, 42dvh); }
-  .battle-center.is-question .memory-wrap.rows-3 { max-width: min(330px, 58dvh); }
-  .battle-q-card .memory-wrap.rows-2 { max-width: min(440px, 43dvh); }
-  .battle-q-card .memory-wrap.rows-3 { max-width: min(460px, 60dvh); }
+    gap: clamp(5px, calc(var(--uh) * 1), 10px); margin-top: clamp(5px, calc(var(--uh) * 1), 8px); }
+  .battle-center.is-question .memory-wrap.rows-2 { max-width: min(330px, calc(var(--uh) * 42)); }
+  .battle-center.is-question .memory-wrap.rows-3 { max-width: min(330px, calc(var(--uh) * 58)); }
+  .battle-q-card .memory-wrap.rows-2 { max-width: min(440px, calc(var(--uh) * 43)); }
+  .battle-q-card .memory-wrap.rows-3 { max-width: min(460px, calc(var(--uh) * 60)); }
   :is(.battle-center.is-question, .battle-q-card) .memory-icon {
-    font-size: clamp(26px, 5.5dvh, 48px); line-height: 1.1; }
+    font-size: clamp(26px, calc(var(--uh) * 5.5), 48px); line-height: 1.1; }
   :is(.battle-center.is-question, .battle-q-card) .memory-card.face-down .memory-back {
-    font-size: clamp(26px, 5.5dvh, 48px); }
+    font-size: clamp(26px, calc(var(--uh) * 5.5), 48px); }
   :is(.battle-center.is-question, .battle-q-card) .memory-name {
-    font-size: clamp(11px, 1.8dvh, 16px); line-height: 1.15; white-space: nowrap; }
+    font-size: clamp(11px, calc(var(--uh) * 1.8), 16px); line-height: 1.15; white-space: nowrap; }
   :is(.battle-center.is-question, .battle-q-card) .memory-wrap.cols-4 .memory-icon,
   :is(.battle-center.is-question, .battle-q-card) .memory-wrap.cols-4 .memory-card.face-down .memory-back {
-    font-size: clamp(22px, 4.5dvh, 40px); }
+    font-size: clamp(22px, calc(var(--uh) * 4.5), 40px); }
   :is(.battle-center.is-question, .battle-q-card) .memory-wrap.cols-4 .memory-name {
-    font-size: clamp(10px, 1.6dvh, 14px); }
+    font-size: clamp(10px, calc(var(--uh) * 1.6), 14px); }
   :is(.battle-center.is-question, .battle-q-card) .memory-swatch { height: 48%; }
   :is(.battle-center.is-question, .battle-q-card) .memory-star { font-size: 18px; }
   /* 直放彈窗：標題/提示/間距一起夾限，小螢幕直放也不裁 */
   .battle-q-card { overflow-y: auto; justify-content: center; justify-content: safe center; }
   .battle-q-card .battle-q-head img, .battle-q-card .battle-q-head svg {
-    width: clamp(40px, 9dvh, 72px); height: clamp(40px, 9dvh, 72px); }
+    width: clamp(40px, calc(var(--uh) * 9), 72px); height: clamp(40px, calc(var(--uh) * 9), 72px); }
   .battle-q-card .battle-q-title {
-    font-size: clamp(19px, 3.4dvh, 28px) !important; line-height: 1.25;
-    margin-top: clamp(2px, .8dvh, 6px) !important; }
-  .battle-q-card .battle-message { margin-top: clamp(3px, 1dvh, 8px) !important; }
+    font-size: clamp(19px, calc(var(--uh) * 3.4), 28px) !important; line-height: 1.25;
+    margin-top: clamp(2px, calc(var(--uh) * .8), 6px) !important; }
+  .battle-q-card .battle-message { margin-top: clamp(3px, calc(var(--uh) * 1), 8px) !important; }
   .battle-q-card .battle-q-speak, .battle-q-card .battle-q-visual,
-  .battle-q-card .battle-q-memory { margin-top: clamp(4px, 1.2dvh, 10px) !important; }
-  .battle-q-card .battle-q-options { margin-top: clamp(5px, 1.4dvh, 12px) !important; }
+  .battle-q-card .battle-q-memory { margin-top: clamp(4px, calc(var(--uh) * 1.2), 10px) !important; }
+  .battle-q-card .battle-q-options { margin-top: clamp(5px, calc(var(--uh) * 1.4), 12px) !important; }
   .battle-q-card .battle-q-hint, .battle-q-card .battle-result-msg {
-    font-size: clamp(13px, 2.2dvh, 17px); line-height: 1.35;
-    margin-top: clamp(4px, 1.2dvh, 10px) !important; }
-  .battle-q-card .battle-result-msg { font-size: clamp(16px, 2.8dvh, 24px) !important; }
+    font-size: clamp(13px, calc(var(--uh) * 2.2), 17px); line-height: 1.35;
+    margin-top: clamp(4px, calc(var(--uh) * 1.2), 10px) !important; }
+  .battle-q-card .battle-result-msg { font-size: clamp(16px, calc(var(--uh) * 2.8), 24px) !important; }
   /* 答題前選攻擊屬性：寶可夢與屬性圖示依高度縮放，矮螢幕不裁 */
   .rps-cover-card { overflow-y: auto; }
   .rps-cover-card > img, .rps-cover-card > svg {
-    width: clamp(64px, 16dvh, 110px); height: auto; margin: 0 auto; }
-  .rps-cover-card h3 { font-size: clamp(22px, 5dvh, 36px) !important; line-height: 1.25; }
-  .rps-cover-card p { font-size: clamp(15px, 3dvh, 20px) !important; line-height: 1.35; }
-  .dual-type-btn { min-height: clamp(76px, 18dvh, 132px);
-    font-size: clamp(18px, 3.6dvh, 26px); gap: clamp(3px, 1dvh, 8px); }
-  .dual-type-btn svg { width: clamp(40px, 10dvh, 64px); height: clamp(40px, 10dvh, 64px); }
+    width: clamp(64px, calc(var(--uh) * 16), 110px); height: auto; margin: 0 auto; }
+  .rps-cover-card h3 { font-size: clamp(22px, calc(var(--uh) * 5), 36px) !important; line-height: 1.25; }
+  .rps-cover-card p { font-size: clamp(15px, calc(var(--uh) * 3), 20px) !important; line-height: 1.35; }
+  .dual-type-btn { min-height: clamp(76px, calc(var(--uh) * 18), 132px);
+    font-size: clamp(18px, calc(var(--uh) * 3.6), 26px); gap: clamp(3px, calc(var(--uh) * 1), 8px); }
+  .dual-type-btn svg { width: clamp(40px, calc(var(--uh) * 10), 64px); height: clamp(40px, calc(var(--uh) * 10), 64px); }
 
   @media (prefers-reduced-motion: reduce) {
     .creature-bob,.creature-sleep,.cloud,.star,.zzz,.btn-evolve-ready,.evolve-glow,.cam-scanline,.evo-halo,.evo-rays,.evo-ring,.evo-before,.evo-old-out,.evo-ghost,.evo-after,.evo-star { animation: none !important; }
     .proj-fly-r,.proj-fly-l,.proj-miss-r,.proj-miss-l,.attack-hit,.attack-dmg,.attack-miss,.attack-puff,.attack-attacker-inner,.attack-defender-inner,.attack-defender-dodge-l,.attack-defender-dodge-r { animation-duration: .01s !important; animation-delay: 0s !important; }
   }
+  /* ============================================================
+     高度穩定修正：iPad/iPhone Safari 切去其他分頁或 App 再回來時，
+     100dvh 常停在舊值（工具列狀態沒跟上），版面就超出畫面，
+     要轉向才恢復。改由 JS 實測 visualViewport 高寬寫入
+     --app-h/--app-w/--uh/--uw（見 head 內 script），所有原本的
+     dvh/dvw 尺寸都換算成 var(--uh)/var(--uw) 倍數，切回分頁、
+     轉向、工具列伸縮時自動重測，不再依賴瀏覽器的 dvh。
+     ============================================================ */
+  :root { --uh: 1dvh; --uw: 1dvw; --app-h: 100dvh; --app-w: 100dvw; }
+  html, body { height: var(--app-h); }
+  #root { height: var(--app-h); width: var(--app-w); }
+  .app-shell { height: var(--app-h); max-height: var(--app-h);
+    width: var(--app-w); max-width: var(--app-w); }
+
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="寶可夢營地"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"></head>
 <body>
@@ -7573,6 +7642,15 @@ function TeamSelect({ trainers, camps, selections, onChange, onStart }) {
         el("span", { className: "team-count-pill" }, `已選 ${pickedCount(side)}/${target}`)),
       el("p", { className: "team-attempts" },
         `🎒 營地 ${camp.length}/${MAX_CAMP} 隻・${rewardType.icon} ${rewardType.label}剩 ${ec.dailyAttemptsLeft} 次・🎁 今日對戰獎勵 ${bonusToday}/${rewardType.maxBonusAttempts}`),
+      el("div", { className: "team-actions" },
+        el("button", { className: "team-action-btn", onClick: () => autoPick(side) },
+          `✨ 幫${info.name}選好`),
+        el("button", { className: "team-action-btn", onClick: () => clearPicks(side),
+          disabled: pickedCount(side) === 0 }, "🧹 清除重選")),
+      el("p", { className: "team-hint", role: "status" },
+        hints[side] || (camp.length < TEAM_SIZE
+          ? `營地只有 ${camp.length} 隻，先選 ${target} 隻出戰；點順位格跳出視窗挑寶可夢！`
+          : `點任意順位格跳出視窗挑寶可夢，選過的不會再出現；想換就點那一格重選。`)),
       /* 出戰順位格：1 → 2 → 3，每一格都可點，跳出小視窗挑寶可夢；
          可以任意順序選（先選第 2 格也行），已選的格子點了可以換/拿掉 */
       el("div", { className: "team-lineup", "aria-label": `${info.name}出戰順序` },
@@ -7596,16 +7674,7 @@ function TeamSelect({ trainers, camps, selections, onChange, onStart }) {
                   el("span", { className: "lineup-order" }, `第 ${i + 1} 隻${i === 0 ? "・先上場" : ""}`),
                   el("span", { className: "lineup-egg", "aria-hidden": "true" }, "🥚"),
                   el("span", { className: "lineup-name" }, "點我選寶可夢")));
-        })),
-      el("p", { className: "team-hint", role: "status" },
-        hints[side] || (camp.length < TEAM_SIZE
-          ? `營地只有 ${camp.length} 隻，先選 ${target} 隻出戰；點順位格跳出視窗挑寶可夢！`
-          : `點任意順位格跳出視窗挑寶可夢，選過的不會再出現；想換就點那一格重選。`)),
-      el("div", { className: "team-actions" },
-        el("button", { className: "team-action-btn", onClick: () => autoPick(side) },
-          `✨ 幫${info.name}選好`),
-        el("button", { className: "team-action-btn", onClick: () => clearPicks(side),
-          disabled: pickedCount(side) === 0 }, "🧹 清除重選")));
+        })));
   };
   /* 跳出小視窗：只列目前還可以選的寶可夢——其他順位已經選走的
      不會出現（先選第 2 格，再點第 1 格，第 2 格那隻不在清單裡）；
@@ -9079,13 +9148,15 @@ function BattleMatch({ leftTeam, rightTeam, tiers, burst, onWin, onRematch, onRe
           phase === "ko" && reward && el("div", { className: "ko-reward pop-in", role: "status" },
             reward.awarded
               ? el(React.Fragment, null,
-                  el("span", { className: "nb" }, `🎁 ${sideName[winnerSide]}獲得額外${reward.challengeLabel} +${reward.rewardAttempts} 次！`),
+                  el("span", { className: "nb" }, `🎁 ${sideName[winnerSide]}獲得額外`),
+                  el("span", { className: "nb" }, `${reward.challengeLabel} +${reward.rewardAttempts} 次！`),
                   el("span", { className: "nb" }, `現在有 ${reward.attemptsLeft} 次挑戰機會`),
                   el("span", { className: "nb" }, `（今日對戰獎勵 ${reward.bonusToday}/${reward.maxBonusAttempts}）`))
               : el(React.Fragment, null,
-                  el("span", { className: "nb" }, `🎁 ${sideName[winnerSide]}今日對戰獎勵已拿滿（+${reward.maxBonusAttempts} 次），`),
-                  el("span", { className: "nb" }, "明天再來拿！"),
-                  el("span", { className: "nb" }, `現在有 ${reward.attemptsLeft} 次${reward.challengeLabel}機會`))),
+                  el("span", { className: "nb" }, `🎁 ${sideName[winnerSide]}今日對戰獎勵已拿滿`),
+                  el("span", { className: "nb" }, `（+${reward.maxBonusAttempts} 次），明天再來拿！`),
+                  el("span", { className: "nb" }, `現在有 ${reward.attemptsLeft} 次`),
+                  el("span", { className: "nb" }, `${reward.challengeLabel}機會`))),
           phase === "ko" && el("div", { className: "ko-buttons" },
             el("button", { onClick: () => { sfx.tap(); onRematch(); },
               className: "ko-btn-main btn-evolve-ready" },

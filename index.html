@@ -3,6 +3,38 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<style>
+  /* 載入畫面：放 head 最前面，檔案還在下載/解析時先亮天空底＋跳動精靈球，
+     避免主畫面版開啟一片黑；App 掛載完成後由 body 結尾 script 淡出移除。 */
+  html { background: #7dd3fc; }
+  #boot-loading { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1.1rem;
+    background: linear-gradient(180deg,#38bdf8 0%,#7dd3fc 38%,#bae6fd 62%,#86efac 62.2%,#4ade80 100%);
+    font-family: "Noto Sans TC", system-ui, sans-serif; transition: opacity .45s ease; }
+  #boot-loading.boot-done { opacity: 0; pointer-events: none; }
+  .boot-ball-wrap { position: relative; width: 88px; height: 106px; }
+  .boot-ball { position: absolute; left: 0; top: 0; width: 88px; height: 88px; border-radius: 50%;
+    border: 5px solid #1e293b; box-sizing: border-box;
+    background: linear-gradient(180deg,#ef4444 0 46%,#1e293b 46% 54%,#fff 54% 100%);
+    animation: boot-bounce .9s ease-in-out infinite alternate; }
+  .boot-ball::after { content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px;
+    transform: translate(-50%,-50%); border-radius: 50%; background: #fff;
+    border: 5px solid #1e293b; box-sizing: border-box; }
+  .boot-shadow { position: absolute; left: 50%; bottom: 0; width: 64px; height: 12px;
+    transform: translateX(-50%); border-radius: 50%; background: rgba(15,23,42,.25);
+    animation: boot-shadow .9s ease-in-out infinite alternate; }
+  @keyframes boot-bounce { from { transform: translateY(14px) rotate(-14deg); } to { transform: translateY(-16px) rotate(14deg); } }
+  @keyframes boot-shadow { from { transform: translateX(-50%) scaleX(1); opacity: .9; } to { transform: translateX(-50%) scaleX(.55); opacity: .45; } }
+  .boot-text { font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 800; color: #fff;
+    letter-spacing: .08em; text-shadow: 0 2px 10px rgba(2,132,199,.55); }
+  .boot-dots span { animation: boot-dot 1.2s infinite; }
+  .boot-dots span:nth-child(2) { animation-delay: .2s; }
+  .boot-dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes boot-dot { 0%,60%,100% { opacity: .25; } 30% { opacity: 1; } }
+  .boot-hint { display: none; font-size: 1rem; font-weight: 700; color: #075985;
+    background: rgba(255,255,255,.88); padding: .45rem 1rem; border-radius: 999px; }
+  @media (prefers-reduced-motion: reduce) { .boot-ball, .boot-shadow, .boot-dots span { animation: none; } }
+</style>
 <script>
 /* 實測可視高度寫入 CSS 變數，取代不可靠的 100dvh（切分頁回來會停在舊值）。
    切回分頁（visibilitychange/pageshow/focus）、轉向、工具列伸縮
@@ -112,7 +144,7 @@
      題目帶 speech/speechLang/speechAuto 欄位），
      之後英文挑戰的出題函式回傳同樣欄位即可共用（英文 speechLang 用 en-US）；
      挑戰系統是可擴充 registry（CHALLENGE_TYPES：類型/出題/過關/每日次數/獎勵抽離），
-     存檔 saveVersion=2、trainers[id].challenges[typeId]，舊存檔自動 migration 補預設、不遺失進度，
+     存檔 saveVersion=3（3 = 道館徽章 trainers[id].gymBadges＋gymUnlockAll）、trainers[id].challenges[typeId]，舊存檔自動 migration 補預設、不遺失進度，
      未來加注音/英文挑戰只需在 registry 加一筆；對戰獎勵發給 BATTLE_REWARD_CHALLENGE_TYPE 指定的挑戰；
      左右對應畫面（選隊預覽/隊伍條/猜拳/答題/攻擊/待機/受擊/閃避）統一鏡像面向：
      官方圖預設朝左，左邊鏡像朝右、右邊原圖朝左，雙方永遠面對彼此（共用 FacingMon）；
@@ -125,7 +157,7 @@
      全新開始／重置存檔後哥哥與弟弟營地都是空的（沒有預設寶可夢），空營地引導掃描卡匣
      或從圖鑑加入第一隻，對戰選隊與進化挑戰在空營地顯示友善提示；既有存檔的營地
      原樣保留，不會被自動清空、也不會被自動補上寶可夢；
-     背景音樂定案：營地等非對戰分頁播紅藍版真新鎮循環、雙人對戰切紅藍版訓練家戰（開場後主旋律循環）、離開切回，首次點按後才播（iOS 限制），預設音量 70%，家長區可開關與調音量並存 localStorage；版面以橫放（iPad／手機 landscape）為主，分成營地／掃描／進化挑戰／雙人對戰／圖鑑／家長區六個分頁，每一頁都在一個螢幕內顯示完、不需要滑動（圖鑑一條進化鏈一頁、搜尋結果分頁；圖鑑進化鏈再多也不撐爆頁面：下方換頁列固定一列，只顯示目前位置附近的幾條鏈標籤（依螢幕寬度 3/5/7 個）＋上一條/下一條循環換頁＋第幾條/共幾條，找特定寶可夢用搜尋分頁；卡片本身已顯示名字/進化階段/血量，右上不再重複列進化鏈與血量；選隊與對戰依螢幕高度自動縮放）；
+     開啟先顯示載入畫面（head 最前面 inline CSS 先亮天空底，body 開頭跳動精靈球＋「寶可夢營地載入中」，App 掛載後淡出移除，20 秒未掛載顯示檢查網路提示），避免大檔案下載解析期間主畫面版一片黑；背景音樂定案：營地等非對戰分頁播紅藍版真新鎮循環、雙人對戰切紅藍版訓練家戰（開場後主旋律循環）、離開切回，首次點按後才播（iOS 限制），預設音量 70%，家長區可開關與調音量並存 localStorage；道館對戰（正式整合自道館預覽）：8 座關都屬性道館依序解鎖、家長一鍵全開，哥哥/弟弟徽章進度分開存檔，徽章牆圖示比照各道館屬性＋屬性色；館主 3 隻初階→中階→最高階，玩家從自己營地選 3 隻＋選難度（初級 3 歲/中級 5 歲/高級 6 歲+）；猜拳玩家贏答攻擊題（數學/顏色/記憶，中級起加注音/英文，高級英文大小寫配對＋開頭音輪替，干擾優先 b/d、p/q、m/n）、館主贏答防守題（找不同/快選剋制屬性/聽聲辨方向/記憶閃現，倒數 10/7/5 秒），平手雙方各攻一次，題型洗牌袋一輪不重複、跨輪不連續同類；招式沿用 54 招音效/特效/面向（玩家左、館主右，館主固定道館屬性招式、玩家雙屬性先選），HP 愛心與攻擊力依進化階段，對戰 BGM 切訓練家戰，打贏給徽章＋慶祝＋1 次進化挑戰機會（與雙人對戰獎勵同池每日上限共用）；版面以橫放（iPad／手機 landscape）為主，分成營地／掃描／進化挑戰／雙人對戰／道館／圖鑑／家長區七個分頁，每一頁都在一個螢幕內顯示完、不需要滑動（圖鑑一條進化鏈一頁、搜尋結果分頁；圖鑑進化鏈再多也不撐爆頁面：下方換頁列固定一列，只顯示目前位置附近的幾條鏈標籤（依螢幕寬度 3/5/7 個）＋上一條/下一條循環換頁＋第幾條/共幾條，找特定寶可夢用搜尋分頁；卡片本身已顯示名字/進化階段/血量，右上不再重複列進化鏈與血量；選隊與對戰依螢幕高度自動縮放）；
      存檔匯出/匯入（家長區，需解鎖）：匯出優先用 Web Share API 分享 JSON 存檔檔
      （含 saveVersion/匯出日期，可存到檔案 App 或 AirDrop；App 內 webview 下載常存不進裝置），
      不支援分享時複製存檔文字＋顯示內容供手動複製，下載 JSON 保留為備選；
@@ -1794,9 +1826,296 @@
   .app-shell { height: var(--app-h); max-height: var(--app-h);
     width: var(--app-w); max-width: var(--app-w); }
 
+
+  /* ---------- 道館對戰（地圖/選隊/對戰，橫放一屏不捲動） ---------- */
+  .gym-view { flex: 1; min-height: 0; display: flex; flex-direction: column;
+    gap: clamp(5px, calc(var(--uh) * 1.1), 10px); }
+  .gym-chunky { border-radius: 999px; font-weight: 900; border: none;
+    box-shadow: 0 5px 0 rgba(0,0,0,.18); }
+  .gym-chunky:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .gym-panel { background: rgba(255,255,255,.88); border: 3px solid #fff;
+    border-radius: 1.4rem; padding: clamp(5px, calc(var(--uh) * 1.2), 10px) 12px; }
+  /* 地圖 */
+  .gym-map-top { flex: none; display: flex; align-items: stretch;
+    gap: clamp(6px, calc(var(--uw) * 1.2), 12px); }
+  .gym-map-top .trainer-toggle { flex: 1; min-width: 0; }
+  .gym-unlock-btn { flex: none; background: #fff; color: #0369a1;
+    padding: 5px clamp(10px, calc(var(--uw) * 2), 18px);
+    font-size: clamp(13px, calc(var(--uh) * 2.6), 17px); white-space: nowrap; }
+  .gym-unlock-btn.on { background: #22c55e; color: #fff; }
+  .gym-badge-wall { flex: none; display: flex; align-items: center;
+    gap: clamp(4px, calc(var(--uw) * 1.2), 12px);
+    background: rgba(255,255,255,.75); border: 3px solid rgba(255,255,255,.9);
+    border-radius: 1.2rem; padding: clamp(4px, calc(var(--uh) * 1), 8px) 12px; }
+  .gym-bw-label { font-weight: 900; color: #92400e; white-space: nowrap;
+    font-size: clamp(13px, calc(var(--uh) * 2.8), 19px); }
+  .gym-badge-slot { flex: 1; display: flex; flex-direction: column; align-items: center;
+    min-width: 0; }
+  .gym-badge-medal { width: clamp(30px, calc(var(--uh) * 7.5), 56px);
+    height: clamp(30px, calc(var(--uh) * 7.5), 56px); border-radius: 50%;
+    display: grid; place-items: center; background: #e8ebef; border: 3px dashed #9aa5b1; }
+  .gym-badge-medal .gym-badge-svg { width: 84%; height: 84%; display: block;
+    filter: grayscale(1) brightness(0); opacity: .26; }
+  .gym-badge-slot.earned .gym-badge-medal { border-style: solid; border-color: var(--bc,#fbbf24);
+    background: radial-gradient(circle at 50% 38%, #fff 0%, #fff 42%, var(--bc,#fbbf24) 135%);
+    box-shadow: 0 3px 0 rgba(0,0,0,.15), 0 0 14px var(--bc,#fbbf24); }
+  .gym-badge-slot.earned .gym-badge-svg { filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); opacity: 1; }
+  .gym-bw-name { font-size: clamp(9px, calc(var(--uh) * 1.9), 13px); font-weight: 700;
+    color: #475569; white-space: nowrap; }
+  .gym-badge-slot.earned .gym-bw-name { color: #92400e; }
+  .gym-grid { flex: 1; min-height: 0; display: grid;
+    grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr);
+    gap: clamp(6px, calc(var(--uh) * 1.6), 14px); }
+  .gym-card { position: relative; border-radius: 1.4rem; border: 4px solid #fff;
+    padding: clamp(4px, calc(var(--uh) * 1), 8px);
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: space-between; gap: 2px; min-height: 0; overflow: hidden;
+    box-shadow: 0 6px 0 rgba(0,0,0,.15); text-align: center; }
+  .gym-card:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+  .gym-card.locked { filter: grayscale(.85); opacity: .78; }
+  .gym-head { font-weight: 900; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25);
+    font-size: clamp(15px, calc(var(--uh) * 3.6), 26px); line-height: 1.1; white-space: nowrap; }
+  .gym-leader-name { font-size: clamp(11px, calc(var(--uh) * 2.4), 16px); font-weight: 900;
+    color: rgba(255,255,255,.95); text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+  .gym-card-team { display: flex; align-items: flex-end; justify-content: center;
+    flex: 1; min-height: 0; width: 100%; }
+  .gym-card-team .face-mon { min-width: 0; }
+  .gym-card-team img, .gym-card-team svg {
+    height: clamp(38px, calc(var(--uh) * 15), 120px); width: auto; max-width: 100%;
+    object-fit: contain; filter: drop-shadow(0 3px 2px rgba(0,0,0,.25)); }
+  .gym-card-team .face-mon:nth-child(2) img, .gym-card-team .face-mon:nth-child(2) svg {
+    height: clamp(46px, calc(var(--uh) * 18.5), 148px); }
+  .gym-card-team .face-mon:nth-child(3) img, .gym-card-team .face-mon:nth-child(3) svg {
+    height: clamp(54px, calc(var(--uh) * 22), 176px); }
+  .gym-state { font-weight: 900; font-size: clamp(12px, calc(var(--uh) * 2.8), 19px);
+    background: rgba(255,255,255,.92); border-radius: 999px; padding: 2px 14px;
+    color: #0369a1; white-space: nowrap; }
+  .gym-lock-ico { position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: clamp(34px, calc(var(--uh) * 9), 64px);
+    text-shadow: 0 3px 6px rgba(0,0,0,.4); pointer-events: none; }
+  /* 選隊 */
+  .gym-team-top { flex: none; display: flex; align-items: center;
+    gap: clamp(6px, calc(var(--uw) * 1.4), 14px); flex-wrap: wrap; }
+  .gym-back-btn { background: #fff; color: #0369a1; padding: 6px 16px;
+    font-size: clamp(14px, calc(var(--uh) * 2.8), 19px); }
+  .gym-team-title { font-size: clamp(16px, calc(var(--uh) * 3.8), 27px); font-weight: 900;
+    color: #1e293b; white-space: nowrap; }
+  .gym-leader-preview { display: flex; gap: clamp(6px, calc(var(--uw) * 2), 20px);
+    margin-left: auto; }
+  .gym-lp { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+  .gym-lp img, .gym-lp svg { height: clamp(36px, calc(var(--uh) * 11), 84px);
+    width: auto; object-fit: contain; }
+  .gym-lp-name { font-weight: 900; font-size: clamp(11px, calc(var(--uh) * 2.4), 16px); }
+  .gym-lp-sub { font-size: clamp(10px, calc(var(--uh) * 2.1), 14px); color: #64748b;
+    font-weight: 700; white-space: nowrap; }
+  .gym-pool-grid { flex: 1; min-height: 0; display: grid;
+    grid-template-columns: repeat(5, 1fr); grid-auto-rows: 1fr;
+    gap: clamp(5px, calc(var(--uh) * 1.4), 12px); }
+  .gym-pool-card { position: relative; background: rgba(255,255,255,.9);
+    border: 4px solid #e0f2fe; border-radius: 1.2rem; min-height: 0; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 3px; gap: 0; box-shadow: 0 5px 0 rgba(0,0,0,.12); }
+  .gym-pool-card img, .gym-pool-card svg {
+    height: clamp(34px, calc(var(--uh) * 13), 104px); width: auto; max-width: 92%;
+    object-fit: contain; }
+  .gym-pc-name { font-weight: 900; font-size: clamp(12px, calc(var(--uh) * 2.8), 19px);
+    line-height: 1.15; white-space: nowrap; }
+  .gym-pc-sub { font-size: clamp(10px, calc(var(--uh) * 2.1), 14px); font-weight: 700;
+    color: #64748b; white-space: nowrap; }
+  .gym-pool-card.picked { border-color: #f59e0b; background: #fffbeb; }
+  .gym-order-badge { position: absolute; top: 4px; left: 4px; width: 30px; height: 30px;
+    border-radius: 50%; background: #f59e0b; color: #fff; font-weight: 900;
+    display: grid; place-items: center; font-size: 17px; box-shadow: 0 3px 0 #d97706;
+    z-index: 2; }
+  .gym-team-bottom { flex: none; display: flex; align-items: center;
+    gap: clamp(6px, calc(var(--uw) * 1.4), 14px); flex-wrap: wrap; }
+  .gym-pick-hint { font-weight: 900; font-size: clamp(14px, calc(var(--uh) * 3.2), 21px);
+    color: #075985; }
+  .gym-seg { display: flex; background: rgba(224,242,254,.9); border-radius: 999px;
+    padding: 3px; gap: 3px; }
+  .gym-seg button { border-radius: 999px; border: none; background: transparent;
+    padding: clamp(4px, calc(var(--uh) * 1), 8px) clamp(10px, calc(var(--uw) * 1.8), 18px);
+    font-weight: 900; font-size: clamp(13px, calc(var(--uh) * 2.8), 19px); color: #0369a1;
+    white-space: nowrap; }
+  .gym-seg button.on { background: #38bdf8; color: #fff; box-shadow: 0 3px 0 #0284c7; }
+  .gym-start-btn { margin-left: auto; background: #f43f5e; color: #fff;
+    padding: clamp(7px, calc(var(--uh) * 1.6), 12px) clamp(18px, calc(var(--uw) * 3.4), 34px);
+    font-size: clamp(17px, calc(var(--uh) * 3.8), 26px); box-shadow: 0 6px 0 #be123c; }
+  .gym-start-btn:disabled { background: #cbd5e1; box-shadow: 0 6px 0 #94a3b8; }
+  .gym-empty { flex: 1; min-height: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px; text-align: center;
+    background: rgba(255,255,255,.9); border: 4px solid #fff; border-radius: 2rem;
+    padding: 16px; }
+  .gym-empty-icon { font-size: clamp(44px, calc(var(--uh) * 12), 84px); line-height: 1; }
+  .gym-empty h2 { font-size: clamp(20px, calc(var(--uh) * 4.6), 34px); font-weight: 900;
+    color: #1e293b; }
+  .gym-empty p { font-size: clamp(14px, calc(var(--uh) * 3), 20px); font-weight: 700;
+    color: #64748b; }
+  .gym-cta-green, .gym-cta-sky { color: #fff; width: min(420px, 92%);
+    padding: clamp(10px, calc(var(--uh) * 2.2), 16px);
+    font-size: clamp(18px, calc(var(--uh) * 4), 27px); }
+  .gym-cta-green { background: #22c55e; box-shadow: 0 7px 0 #15803d; }
+  .gym-cta-sky { background: #38bdf8; box-shadow: 0 7px 0 #0284c7; }
+  /* 對戰 */
+  .gym-arena { position: relative; flex: 1; min-height: 0; border-radius: 1.6rem;
+    border: 4px solid rgba(255,255,255,.85); overflow: hidden;
+    background: linear-gradient(180deg,#7dd3fc 0%,#bae6fd 55%,#bbf7d0 55.2%,#4ade80 100%); }
+  .gym-fighter { position: absolute; bottom: 4%; width: 36%;
+    display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .gym-fighter-left { left: 2%; } .gym-fighter-right { right: 2%; }
+  .gym-f-name { font-weight: 900; font-size: clamp(13px, calc(var(--uh) * 3.2), 23px);
+    background: rgba(255,255,255,.92); border-radius: 999px; padding: 1px 14px;
+    white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .gym-f-hearts { display: flex; align-items: center; gap: 6px; line-height: 1.15; }
+  .gym-f-atk { font-weight: 900; color: #e11d48;
+    font-size: clamp(11px, calc(var(--uh) * 2.4), 16px);
+    background: rgba(255,255,255,.85); border-radius: 999px; padding: 0 8px; }
+  .gym-f-team { display: flex; gap: 4px; }
+  .gym-f-dot { width: clamp(22px, calc(var(--uh) * 5), 38px);
+    height: clamp(22px, calc(var(--uh) * 5), 38px); border-radius: 50%;
+    background: rgba(255,255,255,.92); border: 2px solid #fff; overflow: hidden;
+    display: grid; place-items: center; }
+  .gym-f-dot img, .gym-f-dot svg { width: 92%; height: 92%; object-fit: contain; }
+  .gym-f-dot.ko { filter: grayscale(1); opacity: .45; }
+  .gym-f-dot.now { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.5); }
+  .gym-f-body img, .gym-f-body svg {
+    height: clamp(96px, calc(var(--uh) * 38), 300px); width: auto; max-width: 100%;
+    object-fit: contain; filter: drop-shadow(0 8px 6px rgba(0,0,0,.25)); }
+  .gym-faint { opacity: .35; filter: grayscale(1); transform: rotate(-12deg); }
+  .gym-f-shadow { width: 62%; height: 14px; border-radius: 50%;
+    background: rgba(21,101,52,.35); margin-top: -8px; }
+  .gym-banner { position: absolute; top: 3%; left: 50%; transform: translateX(-50%);
+    z-index: 5; text-align: center; width: max-content; max-width: 94%; }
+  .gym-banner-text { display: inline-block; font-weight: 900;
+    font-size: clamp(16px, calc(var(--uh) * 4.2), 33px); color: #fff;
+    background: rgba(2,132,199,.9); border: 3px solid #fff; border-radius: 999px;
+    padding: 4px 22px; box-shadow: 0 5px 0 rgba(0,0,0,.18); }
+  .gym-banner-text.atk { background: rgba(244,63,94,.93); }
+  .gym-banner-text.def { background: rgba(37,99,235,.93); }
+  .gym-banner-text.good { background: rgba(22,163,74,.93); }
+  .gym-banner-text.bad { background: rgba(100,116,139,.95); }
+  .gym-hand { position: absolute; top: 24%; z-index: 4;
+    font-size: clamp(44px, calc(var(--uh) * 13), 104px);
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,.3));
+    animation: popIn .35s cubic-bezier(.2,1.6,.4,1); }
+  .gym-hand-left { left: 30%; } .gym-hand-right { right: 30%; }
+  .gym-battle-bar { flex: none; min-height: clamp(70px, calc(var(--uh) * 17), 128px);
+    display: flex; align-items: center; justify-content: center;
+    gap: clamp(10px, calc(var(--uw) * 3), 30px);
+    background: rgba(255,255,255,.88); border: 3px solid #fff; border-radius: 1.4rem;
+    padding: 8px 14px; position: relative; }
+  .gym-rps-btn { width: clamp(60px, calc(var(--uh) * 15), 114px);
+    height: clamp(60px, calc(var(--uh) * 15), 114px); border-radius: 50%;
+    background: #fff; border: 5px solid #fbbf24;
+    font-size: clamp(32px, calc(var(--uh) * 8.4), 64px);
+    box-shadow: 0 7px 0 #d97706; display: grid; place-items: center; }
+  .gym-rps-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 #d97706; }
+  .gym-rps-btn:disabled { opacity: .45; }
+  .gym-rps-hint { font-weight: 900; font-size: clamp(15px, calc(var(--uh) * 3.4), 24px);
+    color: #075985; white-space: nowrap; }
+  .gym-quit-btn { position: absolute; right: 10px; top: 8px; background: #f1f5f9;
+    color: #64748b; padding: 3px 14px; font-size: 14px; }
+  /* 題目卡（壓在競技場下方） */
+  .gym-question-box { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10;
+    display: flex; justify-content: center; padding: 8px; }
+  .gym-q-card { width: min(900px, 98%); background: rgba(255,255,255,.97);
+    border: 4px solid #fbbf24; border-radius: 1.6rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    padding: clamp(7px, calc(var(--uh) * 1.8), 15px); text-align: center;
+    animation: popIn .3s cubic-bezier(.2,1.4,.4,1); }
+  .gym-q-card.def { border-color: #3b82f6; }
+  .gym-q-mode { display: inline-block; font-weight: 900; color: #fff; border-radius: 999px;
+    padding: 2px 18px; font-size: clamp(14px, calc(var(--uh) * 3.2), 21px);
+    background: #f43f5e; }
+  .gym-q-card.def .gym-q-mode { background: #2563eb; }
+  .gym-q-prompt { font-weight: 900; font-size: clamp(18px, calc(var(--uh) * 4.4), 33px);
+    margin: 3px 0 1px; color: #1e293b;
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .gym-replay-btn { background: #f59e0b; color: #fff; padding: 3px 16px;
+    font-size: clamp(14px, calc(var(--uh) * 3), 20px); box-shadow: 0 4px 0 #d97706; }
+  .gym-q-stage { min-height: clamp(46px, calc(var(--uh) * 12), 100px);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: clamp(32px, calc(var(--uh) * 9), 70px); flex-wrap: wrap; line-height: 1.15; }
+  .gym-q-options { display: flex; justify-content: center;
+    gap: clamp(8px, calc(var(--uw) * 2.2), 20px); flex-wrap: wrap; }
+  .gym-opt-btn { min-width: clamp(70px, calc(var(--uw) * 15), 132px);
+    min-height: clamp(56px, calc(var(--uh) * 13.5), 106px); padding: 5px 14px;
+    border-radius: 1.3rem; background: #f0f9ff; border: 4px solid #7dd3fc;
+    font-weight: 900; font-size: clamp(24px, calc(var(--uh) * 6), 46px);
+    box-shadow: 0 6px 0 #38bdf8; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0; color: #0c4a6e; }
+  .gym-opt-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #38bdf8; }
+  .gym-opt-btn small { font-size: clamp(12px, calc(var(--uh) * 2.6), 18px); }
+  .gym-opt-btn .gym-color-dot { width: clamp(42px, calc(var(--uh) * 10), 78px);
+    height: clamp(42px, calc(var(--uh) * 10), 78px); border-radius: 50%;
+    border: 4px solid rgba(0,0,0,.12); display: block; }
+  .gym-opt-btn.right { background: #dcfce7; border-color: #22c55e; box-shadow: 0 6px 0 #16a34a; }
+  .gym-opt-btn.wrong { background: #fee2e2; border-color: #f87171; box-shadow: 0 6px 0 #dc2626; }
+  .gym-q-timer-wrap { height: 14px; background: #e2e8f0; border-radius: 999px;
+    overflow: hidden; margin-top: 8px; }
+  .gym-q-timer-bar { height: 100%; background: linear-gradient(90deg,#22c55e,#f59e0b,#ef4444);
+    border-radius: 999px; }
+  /* 結果 */
+  .gym-result-overlay { position: fixed; inset: 0; z-index: 55;
+    background: rgba(15,23,42,.55); display: grid; place-items: center; padding: 12px; }
+  .gym-result-card { background: #fff; border-radius: 2rem; border: 5px solid #fbbf24;
+    padding: clamp(14px, calc(var(--uh) * 3.4), 30px); text-align: center;
+    max-width: min(640px, 94vw); max-height: calc(var(--uh) * 94); overflow-y: auto; }
+  .gym-big-badge .gym-badge-svg { width: clamp(92px, calc(var(--uh) * 24), 172px);
+    height: clamp(92px, calc(var(--uh) * 24), 172px); display: block; margin: 0 auto;
+    filter: drop-shadow(0 0 18px var(--bc,#fbbf24)); }
+  .gym-big-emoji { font-size: clamp(64px, calc(var(--uh) * 18), 140px); line-height: 1.1; }
+  .gym-result-card h2 { margin: 4px 0; font-size: clamp(24px, calc(var(--uh) * 6), 42px);
+    font-weight: 900; color: #1e293b; }
+  .gym-result-card p { margin: 4px 0; font-weight: 700;
+    font-size: clamp(15px, calc(var(--uh) * 3.4), 22px); color: #475569; }
+  .gym-result-all { display: block; color: #92400e; font-weight: 900; }
+  .gym-reward { background: #fef9c3; border: 3px dashed #f59e0b; border-radius: 1rem;
+    padding: 8px 14px; font-weight: 900; color: #92400e;
+    font-size: clamp(15px, calc(var(--uh) * 3.6), 24px); margin: 10px 0; }
+  .gym-result-btns { display: flex; gap: 12px; justify-content: center;
+    flex-wrap: wrap; margin-top: 12px; }
+  .gym-result-btns button { padding: 10px 26px;
+    font-size: clamp(16px, calc(var(--uh) * 3.8), 24px); color: #fff; }
+  .gym-btn-rose { background: #f43f5e; box-shadow: 0 6px 0 #be123c; }
+  .gym-btn-sky { background: #38bdf8; box-shadow: 0 6px 0 #0284c7; }
+  @media (orientation: portrait) {
+    .gym-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); }
+    .gym-pool-grid { grid-template-columns: repeat(3, 1fr); }
+    .gym-bw-name { display: none; }
+    .gym-rps-hint { display: none; }
+    .gym-fighter { width: 44%; }
+    .gym-f-name { font-size: 13px; padding: 1px 8px; }
+    .gym-leader-preview { margin-left: 0; }
+    .gym-start-btn { margin-left: 0; }
+    /* 直放窄螢幕：切換與全開鈕上下排、徽章依寬縮、卡片寶可夢依列高縮 */
+    .gym-map-top { flex-direction: column; }
+    .gym-unlock-btn { align-self: stretch; padding: 7px 12px; }
+    .gym-badge-wall { gap: 3px; padding: 5px 8px; }
+    .gym-bw-label { font-size: 12px; }
+    .gym-badge-medal { width: clamp(22px, calc(var(--uw) * 8.2), 44px);
+      height: clamp(22px, calc(var(--uw) * 8.2), 44px); }
+    .gym-head { font-size: clamp(14px, calc(var(--uw) * 4.6), 20px); }
+    .gym-card-team img, .gym-card-team svg {
+      height: clamp(28px, calc(var(--uh) * 5.6), 52px); }
+    .gym-card-team .face-mon:nth-child(2) img, .gym-card-team .face-mon:nth-child(2) svg {
+      height: clamp(34px, calc(var(--uh) * 6.8), 62px); }
+    .gym-card-team .face-mon:nth-child(3) img, .gym-card-team .face-mon:nth-child(3) svg {
+      height: clamp(40px, calc(var(--uh) * 8), 72px); }
+    .gym-f-body img, .gym-f-body svg { height: clamp(84px, calc(var(--uh) * 24), 190px); }
+    .gym-hand-left { left: 16%; } .gym-hand-right { right: 16%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gym-hand, .gym-q-card { animation: none; }
+  }
 </style>
 </head>
 <body>
+<div id="boot-loading" role="status" aria-label="寶可夢營地載入中">
+  <div class="boot-ball-wrap"><div class="boot-ball"></div><div class="boot-shadow"></div></div>
+  <div class="boot-text">寶可夢營地載入中<span class="boot-dots"><span>.</span><span>.</span><span>.</span></span></div>
+  <div class="boot-hint" id="boot-hint">載入比較久，請檢查網路後重新開啟</div>
+</div>
 <div id="root"></div>
 <noscript><p style="padding:2rem;font-size:1.25rem">這個遊戲需要開啟 JavaScript 才能玩喔！</p></noscript>
 <script>/**
@@ -3510,7 +3829,8 @@ var TRAINERS = {
 /* 全新開始／重置存檔的初始狀態：哥哥與弟弟營地都是空的，沒有預設寶可夢，
    第一隻靠掃描卡匣或從圖鑑加入。既有存檔載入時營地原樣保留（見 normalizeSaveData）。 */
 var INITIAL_STATE = {
-  saveVersion: 2, // 存檔版本（2 = challenges registry 結構，舊版載入時自動 migration）
+  saveVersion: 3, // 存檔版本（3 = 道館徽章 gymBadges/gymUnlockAll；2 = challenges registry，舊版載入時自動 migration）
+  gymUnlockAll: false, // 家長一鍵全開道館（關閉回到依序解鎖，徽章進度不受影響）
   campMode: "day", // "day" | "night"
   lastResetDate: "2026-12-20",
   activeTrainer: "brother", // 目前看的是哥哥還是弟弟的營地
@@ -3520,6 +3840,7 @@ var INITIAL_STATE = {
       camp: [], // 空營地開始，沒有預設寶可夢
       activeUid: null, // 目前培養中的那隻（空營地為 null）
       lastResetDate: "2026-12-20",
+      gymBadges: [], // 道館徽章（已打贏的道館 index 0-7，哥哥/弟弟分開存）
       challenges: { math: { dailyAttemptsLeft: 2, bonusAttemptsToday: 0, ageTier: "age_5", requiredCorrect: 2, totalQuestions: 3 } },
       evolutionChallenge: { dailyAttemptsLeft: 2, bonusAttemptsToday: 0, ageTier: "age_5", requiredCorrect: 2, totalQuestions: 3 } // 舊版鏡像，同步 challenges.math
     },
@@ -3527,6 +3848,7 @@ var INITIAL_STATE = {
       camp: [], // 空營地開始，沒有預設寶可夢
       activeUid: null,
       lastResetDate: "2026-12-20",
+      gymBadges: [],
       challenges: { math: { dailyAttemptsLeft: 2, bonusAttemptsToday: 0, ageTier: "age_3", requiredCorrect: 2, totalQuestions: 3 } },
       evolutionChallenge: { dailyAttemptsLeft: 2, bonusAttemptsToday: 0, ageTier: "age_3", requiredCorrect: 2, totalQuestions: 3 } // 舊版鏡像，同步 challenges.math
     }
@@ -3568,12 +3890,13 @@ var BATTLE_TIER_DESC = { age_3: "數學・顏色・記憶", age_5: "數學・記
    speechAuto（出題時自動唸）/ speechCorrect / speechWrong（答後回饋），
    對戰與挑戰畫面共用 speakQuestion / speakFeedback / SpeakButton，
    注音/英文挑戰只要回傳同樣欄位就有語音，不用再寫播放邏輯。
-   saveVersion：目前 SAVE_VERSION = 2（challenges 結構）；
+   saveVersion：目前 SAVE_VERSION = 3（3 = 道館徽章
+   trainers[id].gymBadges＋頂層 gymUnlockAll；2 = challenges 結構）；
    無 saveVersion 的舊存檔（evolutionChallenge 單一挑戰）載入時
    自動 migration 到 challenges.math，evolutionChallenge 保留為
-   同步鏡像，舊版程式讀新存檔也不會壞。
+   同步鏡像，舊版程式讀新存檔也不會壞（未知欄位原樣保留）。
    ============================================================ */
-var SAVE_VERSION = 2;
+var SAVE_VERSION = 3;
 var CHALLENGE_TYPES = {
   math: {
     id: "math",
@@ -3718,6 +4041,11 @@ function normalizeTrainer(saved, fallback, trainerId) {
       lamps: normalizeLamps(p.lamps) };
   });
   if (!t.camp.some((p) => p.uid === t.activeUid)) t.activeUid = t.camp[0] ? t.camp[0].uid : null;
+  /* 道館徽章：只留 0-7 的整數、去重排序；舊存檔沒有就補空陣列（還沒打贏任何道館） */
+  t.gymBadges = Array.isArray(t.gymBadges)
+    ? Array.from(new Set(t.gymBadges.map((n) => Math.floor(Number(n)))
+        .filter((n) => n >= 0 && n < 8))).sort((a, b) => a - b)
+    : [];
   /* 挑戰進度：依 registry 補齊每一種挑戰（舊存檔從 evolutionChallenge migration，
      未來新挑戰自動補預設，未知挑戰類型原樣保留） */
   t.challenges = normalizeChallenges(saved || {}, trainerId);
@@ -3758,6 +4086,7 @@ function normalizeSaveData(saved) {
       if (saved.activeTrainer === "brother" || saved.activeTrainer === "younger") s.activeTrainer = saved.activeTrainer;
       if (saved.lastResetDate) s.lastResetDate = saved.lastResetDate;
   }
+  s.gymUnlockAll = !!s.gymUnlockAll; /* 家長全開開關：舊存檔沒有就預設關閉（依序解鎖） */
   if (s.activeTrainer !== "brother" && s.activeTrainer !== "younger")
     s.activeTrainer = "brother";
   ["brother", "younger"].forEach((id) => {
@@ -3939,7 +4268,8 @@ function saveSummary(state) {
       mons: t.camp.map((mon) =>
         `${POKEMON_DB[mon.currentDexId].name}（${monStageLabel(mon)}）`),
       attemptsLeft: ec.dailyAttemptsLeft,
-      bonusToday: ec.bonusAttemptsToday || 0
+      bonusToday: ec.bonusAttemptsToday || 0,
+      badges: (t.gymBadges || []).length
     };
   });
 }
@@ -5386,7 +5716,8 @@ function SaveSummaryBlock({ title, state, imported = false, meta = null }) {
       el("span", { className: "nb" }, `${r.icon} ${r.name}營地：${r.count} 隻`),
       r.mons.length ? `（${r.mons.join("、")}）` : "（還沒有寶可夢）",
       el("span", { className: "nb" }, `・今日挑戰還剩 ${r.attemptsLeft} 次`),
-      r.bonusToday ? el("span", { className: "nb" }, `（含對戰獎勵 +${r.bonusToday}）`) : "")));
+      r.bonusToday ? el("span", { className: "nb" }, `（含對戰獎勵 +${r.bonusToday}）`) : "",
+      el("span", { className: "nb" }, `・🏅道館徽章 ${r.badges || 0}/8`))));
 }
 function SaveTransfer({ state, onImport, onClose, showToast }) {
   const [pending, setPending] = useState(null); // { state, meta, warnings, fileName }
@@ -7311,11 +7642,28 @@ function App() {
     return { ...base, awarded: true, rewardAttempts: grant,
       attemptsLeft: ecNow.dailyAttemptsLeft + grant, bonusToday: bonusToday + grant };
   };
+  /* 道館獲勝：給徽章（哥哥/弟弟分開存）＋1 次進化挑戰機會，
+     獎勵與雙人對戰同池、每日上限共用（awardBattleWin）。回傳給道館結算畫面。 */
+  const awardGymWin = (winnerTrainerId, gymIdx) => {
+    const before = state.trainers[winnerTrainerId].gymBadges || [];
+    const firstTime = before.indexOf(gymIdx) === -1;
+    const total = firstTime ? before.length + 1 : before.length;
+    if (firstTime) {
+      setState((s) => withTrainer(s, winnerTrainerId, (t) => ({
+        ...t,
+        gymBadges: Array.from(new Set((t.gymBadges || []).concat([gymIdx])))
+          .sort((a, b) => a - b)
+      })));
+    }
+    const reward = awardBattleWin(winnerTrainerId);
+    return { ...reward, firstTime, total };
+  };
   const tabs = [
     { id: "camp", icon: "🏕️", label: "營地" },
     { id: "scan", icon: "📷", label: "掃描" },
     { id: "challenge", icon: "⭐", label: "進化挑戰" },
     { id: "battle", icon: "⚔️", label: "雙人對戰" },
+    { id: "gym", icon: "🏟️", label: "道館" },
     { id: "dex", icon: "📖", label: "圖鑑" },
     { id: "parent", icon: "👨‍👩‍👦", label: "家長區" }
   ];
@@ -7350,6 +7698,9 @@ function App() {
       view === "battle" && el(BattleView, { trainers: state.trainers, burst, goCamp: () => setView("camp"),
         goDex: () => setView("dex"), goScan: () => setView("scan"),
         onBattleWin: awardBattleWin }),
+      view === "gym" && el(GymView, { key: trainerId, state, setState, switchTrainer, burst,
+        showToast, goDex: () => setView("dex"), goScan: () => setView("scan"),
+        onGymWin: awardGymWin }),
       view === "dex" && el(DexView, { state, onScanPokemon, switchTrainer })),
     toast && el("div", { className: "fixed inset-x-3 bottom-6 z-40 flex justify-center pointer-events-none", role: "status" },
       el("div", { className: "toast-msg pop-in max-w-[640px] bg-slate-900/90 text-white text-center text-lg sm:text-2xl font-black rounded-3xl px-5 py-4 shadow-2xl border-4 border-white/30" }, toast)),
@@ -14542,7 +14893,866 @@ function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematc
         el("button", { onClick: () => { sfx.tap(); onRematch(); },
           className: "ml-2 underline decoration-4 underline-offset-4 text-rose-600 min-h-[36px] px-2" }, "🔁 重新開始")));
 }
+/* ============================================================
+   道館對戰（正式整合自「道館對戰預覽」，設計點經試玩確認）：
+   8 座關都屬性道館依序解鎖（家長可一鍵全開），哥哥/弟弟徽章
+   進度分開存檔（trainers[id].gymBadges，saveVersion 3）；
+   館主 3 隻同屬性初階→中階→最高階（愛心 5→7→10、招式升級），
+   玩家從自己營地選 3 隻＋選難度（初級 3 歲/中級 5 歲/高級 6 歲+）。
+   猜拳：玩家贏＝攻擊題（數學/顏色/記憶，中級起加注音/英文，
+   高級英文大小寫配對＋開頭音輪替），館主贏＝防守題（找不同/
+   快選剋制屬性/聽聲辨方向/記憶閃現，倒數 10/7/5 秒），
+   平手雙方各攻一次。題型洗牌袋：一輪內不重複、跨輪不連續同類。
+   招式沿用遊戲 54 招音效/特效/面向（TypeAttackFx＋FacingMon，
+   玩家左、館主右面對彼此；館主固定用道館屬性招式，玩家雙屬性
+   先選攻擊屬性），HP 愛心與攻擊力依進化階段（CHAIN_HP/CHAIN_ATK），
+   對戰 BGM 切訓練家戰。打贏給徽章＋慶祝＋1 次進化挑戰機會
+   （與雙人對戰獎勵同池、每日上限共用，見 awardBattleWin）。
+   ============================================================ */
+var GYM_DIFF = {
+  age_3: { label: "初級・3歲", defSec: 10, optN: 3, flashMs: 1100, memMs: 3200 },
+  age_5: { label: "中級・5歲", defSec: 7, optN: 4, flashMs: 800, memMs: 2400 },
+  age_6_plus: { label: "高級・6歲+", defSec: 5, optN: 4, flashMs: 550, memMs: 1700 }
+};
+/* 館主隊伍：chain 固定用三隻的 dexId（地面道館穿山鼠→穿山王→尼多王
+   也照三階段表：愛心 5→7→10、攻擊力 20→30→40、招式低→中→最高階） */
+function gymLeaderMon(chain, stage) {
+  return { uid: "gym-" + chain[stage - 1], currentDexId: chain[stage - 1],
+    stage: stage, chain: chain.slice() };
+}
+var GYMS = [
+  { type: "岩石", leader: "小剛", badge: "灰色徽章", color: "#a68a4b", chain: [74, 75, 76] },
+  { type: "草", leader: "莉佳", badge: "彩虹徽章", color: "#5da244", chain: [1, 2, 3] },
+  { type: "水", leader: "小霞", badge: "藍色徽章", color: "#4a7fd4", chain: [7, 8, 9] },
+  { type: "電", leader: "馬志士", badge: "橙色徽章", color: "#d9a514", chain: [172, 25, 26] },
+  { type: "火", leader: "夏伯", badge: "深紅徽章", color: "#d4572e", chain: [4, 5, 6] },
+  { type: "超能力", leader: "娜姿", badge: "金色徽章", color: "#c94f7c", chain: [63, 64, 65] },
+  { type: "毒", leader: "阿桔", badge: "粉紅徽章", color: "#8e4a9e", chain: [41, 42, 169] },
+  { type: "地面", leader: "坂木", badge: "綠色徽章", color: "#9c7a3c", chain: [27, 28, 34] }
+];
+GYMS.forEach(function (g) {
+  g.team = [1, 2, 3].map(function (stage) { return gymLeaderMon(g.chain, stage); });
+  ensureChainEntries(g.chain);
+});
+/* 徽章圖示比照各道館屬性（形狀＋屬性色），不再用愛心 */
+var GYM_BADGE_ART = {
+  "岩石": '<polygon points="15,45 20,21 36,10 52,22 54,45 43,55 23,55" fill="#9a8a76" stroke="#5f5145" stroke-width="3" stroke-linejoin="round"/><polygon points="20,21 36,10 34,33" fill="#bcae9c"/><polygon points="34,33 52,22 54,45 43,55" fill="#7d6f5e"/><path d="M15 45 L34 33 L43 55" fill="none" stroke="#5f5145" stroke-width="2.5" stroke-linejoin="round"/>',
+  "草": '<path d="M51 11 C30 13 16 27 14 49 C36 48 50 34 51 11 Z" fill="#58b368" stroke="#2f7d3c" stroke-width="3" stroke-linejoin="round"/><path d="M17 47 C27 35 38 24 48 15" fill="none" stroke="#eaffea" stroke-width="3.5" stroke-linecap="round"/><path d="M14 49 C12 53 10 55 7 57" fill="none" stroke="#2f7d3c" stroke-width="3.5" stroke-linecap="round"/>',
+  "水": '<path d="M32 5 C38 18 50 29 50 41 a18 16 0 1 1 -36 0 C14 29 26 18 32 5 Z" fill="#4a90e2" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/><ellipse cx="24" cy="42" rx="4.5" ry="8" fill="#dbeafe" opacity=".75" transform="rotate(-18 24 42)"/>',
+  "電": '<polygon points="37,4 15,37 29,37 23,60 50,26 35,26" fill="#fde047" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>',
+  "火": '<path d="M32 4 C37 17 52 25 52 41 a20 17 0 1 1 -40 0 C12 29 20 23 23 14 C26 20 29 22 29 22 C27 15 29 8 32 4 Z" fill="#f97316" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/><path d="M32 28 C36 35 42 38 42 45 a10 9 0 1 1 -20 0 C22 38 28 35 32 28 Z" fill="#fde047"/>',
+  "超能力": '<path d="M5 32 C17 13 47 13 59 32 C47 51 17 51 5 32 Z" fill="#fbcfe8" stroke="#be185d" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="32" r="12" fill="#c026d3"/><circle cx="32" cy="32" r="5.5" fill="#312e81"/><circle cx="28.5" cy="28.5" r="2.2" fill="#fff"/><path d="M52 8 l1.8 4.2 L58 14 l-4.2 1.8 L52 20 l-1.8 -4.2 L46 14 l4.2 -1.8 Z" fill="#f59e0b"/>',
+  "毒": '<circle cx="21" cy="19" r="8" fill="#c084fc" stroke="#7e22ce" stroke-width="3"/><circle cx="43" cy="14" r="6" fill="#d8b4fe" stroke="#7e22ce" stroke-width="3"/><circle cx="32" cy="39" r="19" fill="#a855f7" stroke="#7e22ce" stroke-width="3"/><circle cx="25" cy="37" r="3.4" fill="#fff"/><circle cx="39" cy="37" r="3.4" fill="#fff"/><path d="M25 48 q7 5 14 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  "地面": '<polygon points="5,50 23,19 34,35 42,24 59,50" fill="#c07a35" stroke="#7c4a1e" stroke-width="3" stroke-linejoin="round"/><polygon points="23,19 34,35 27,50 14,50" fill="#a86428"/><path d="M5 50 H59" stroke="#7c4a1e" stroke-width="4" stroke-linecap="round"/><path d="M30 50 l-3 6 M44 50 l4 6" stroke="#7c4a1e" stroke-width="3" stroke-linecap="round"/>'
+};
+function GymBadgeSvg({ gym, className }) {
+  return el("svg", { viewBox: "0 0 64 64", className: className || "gym-badge-svg",
+    "aria-hidden": "true",
+    dangerouslySetInnerHTML: { __html: GYM_BADGE_ART[gym.type] || "" } });
+}
+/* 防守快選剋制：key 被 value 們剋 */
+var GYM_COUNTERS = {
+  "岩石": ["水", "草", "格鬥", "地面", "鋼"], "草": ["火", "冰", "毒", "飛行", "蟲"],
+  "水": ["草", "電"], "電": ["地面"], "火": ["水", "地面", "岩石"],
+  "超能力": ["蟲", "幽靈", "惡"], "毒": ["地面", "超能力"], "地面": ["水", "草", "冰"]
+};
+var GYM_LETTER_LOOKALIKES = {
+  B: ["D", "P", "Q"], D: ["B", "P", "Q"], P: ["Q", "B", "D"], Q: ["P", "B", "D"],
+  M: ["N"], N: ["M"], E: ["F"], F: ["E"], O: ["Q", "C", "G"], C: ["G", "O"],
+  G: ["C", "O", "Q"], I: ["L", "T"], L: ["I"], U: ["V"], V: ["U", "Y"],
+  S: ["Z"], Z: ["S"], K: ["X"], X: ["K"], R: ["P", "B"]
+};
+var GYM_LETTER_TRICKY = ["B", "D", "P", "Q", "M", "N"];
+var GYM_LETTER_WORDS = [
+  ["A", "Apple", "🍎"], ["B", "Banana", "🍌"], ["B", "Bear", "🐻"], ["C", "Cat", "🐱"],
+  ["D", "Dog", "🐶"], ["E", "Elephant", "🐘"], ["F", "Fish", "🐟"], ["G", "Grapes", "🍇"],
+  ["H", "Hat", "🎩"], ["I", "Ice cream", "🍦"], ["J", "Juice", "🧃"], ["K", "Kite", "🪁"],
+  ["L", "Lion", "🦁"], ["M", "Monkey", "🐵"], ["M", "Milk", "🥛"], ["N", "Nose", "👃"],
+  ["O", "Orange", "🍊"], ["P", "Pig", "🐷"], ["P", "Panda", "🐼"], ["Q", "Queen", "👸"],
+  ["R", "Rabbit", "🐰"], ["S", "Sun", "☀️"], ["T", "Tiger", "🐯"], ["U", "Umbrella", "☂️"],
+  ["V", "Violin", "🎻"], ["W", "Whale", "🐳"], ["Y", "Yo-yo", "🪀"], ["Z", "Zebra", "🦓"]
+];
+function gymPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function gymLetterOptions(target, n, lowercase) {
+  var all = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  var distractors = [];
+  (GYM_LETTER_LOOKALIKES[target] || []).forEach(function (s) {
+    if (distractors.length < n - 1) distractors.push(s);
+  });
+  shuffle(all.filter(function (s) { return s !== target && distractors.indexOf(s) === -1; }))
+    .forEach(function (s) { if (distractors.length < n - 1) distractors.push(s); });
+  return shuffle([target].concat(distractors)).map(function (s) {
+    return { label: lowercase ? s.toLowerCase() : s, correct: s === target };
+  });
+}
+function gymNumOptions(answer, n, min, max) {
+  var set = new Set([answer]);
+  var guard = 0;
+  while (set.size < n && guard++ < 200) {
+    var v = answer + gymPick([-3, -2, -1, 1, 2, 3]);
+    if (v >= min && v <= max) set.add(v);
+  }
+  return shuffle(Array.from(set)).map(function (v) {
+    return { label: String(v), correct: v === answer };
+  });
+}
+/* 攻擊題型：初級數學/顏色/記憶，中級起加注音/英文（高級英文分級） */
+function gymAtkKinds(diff) {
+  return diff === "age_3" ? ["math", "color", "memory"]
+    : ["math", "color", "memory", "zhuyin", "letter"];
+}
+var GYM_DEF_KINDS = ["odd", "counter", "direction", "flash"];
+/* 洗牌袋：一輪內每類只出一次，輪完重新洗牌；
+   新一輪第一題避開上一輪最後一題，保證不連續同類型 */
+function gymDrawKind(battle, mode, diff) {
+  var isAtk = mode === "attack";
+  var pool = isAtk ? gymAtkKinds(diff) : GYM_DEF_KINDS;
+  var bagKey = isAtk ? "atkBag" : "defBag";
+  var lastKey = isAtk ? "lastAtk" : "lastDef";
+  if (!battle[bagKey].length) {
+    var bag = shuffle(pool);
+    if (bag.length > 1 && bag[0] === battle[lastKey]) {
+      var j = 1 + Math.floor(Math.random() * (bag.length - 1));
+      var tmp = bag[0]; bag[0] = bag[j]; bag[j] = tmp;
+    }
+    battle[bagKey] = bag;
+  }
+  var kind = battle[bagKey].shift();
+  battle[lastKey] = kind;
+  return kind;
+}
+function buildGymQuestion(mode, kind, diff, gym, battle) {
+  var d = GYM_DIFF[diff];
+  if (mode === "attack") {
+    if (kind === "math") {
+      if (diff === "age_3") {
+        var n = 1 + Math.floor(Math.random() * 5);
+        var fruit = gymPick(["🍎", "🍓", "🍊", "🍌"]);
+        return { prompt: "數一數，有幾個？", stage: fruit.repeat(n),
+          options: gymNumOptions(n, d.optN, 1, 8), voice: "數一數，有幾個？" };
+      }
+      var max = diff === "age_5" ? 10 : 20;
+      var a = 1 + Math.floor(Math.random() * (max - 1));
+      var c = 1 + Math.floor(Math.random() * (max - 1));
+      var op = gymPick(["+", "-"]);
+      if (op === "-" && c > a) { var t = a; a = c; c = t; }
+      if (op === "+" && a + c > max) c = max - a;
+      var ans = op === "+" ? a + c : a - c;
+      return { prompt: a + " " + op + " " + c + " = ?", stage: "🧮",
+        options: gymNumOptions(ans, d.optN, 0, max),
+        voice: a + (op === "+" ? "加" : "減") + c + "等於多少？" };
+    }
+    if (kind === "color") {
+      var colors = [["紅", "#ef4444"], ["藍", "#3b82f6"], ["黃", "#facc15"], ["綠", "#22c55e"],
+        ["紫", "#a855f7"], ["橘", "#f97316"], ["粉紅", "#ec4899"], ["黑", "#1f2937"]];
+      var chosenC = shuffle(colors).slice(0, d.optN);
+      var targetC = gymPick(chosenC);
+      return { prompt: "👂 聽聲音，點出顏色！", stage: "🎨", voice: "點" + targetC[0] + "色",
+        showSubAfter: true,
+        options: chosenC.map(function (pair) {
+          return { label: "", dot: pair[1], sub: pair[0] + "色", correct: pair[0] === targetC[0] };
+        }) };
+    }
+    if (kind === "memory") {
+      var icons = ["🍎", "🚗", "🐶", "⭐", "🎈", "🐟", "🌸", "⚽", "🍦", "🦋"];
+      var shown = shuffle(icons).slice(0, 3);
+      var rest = icons.filter(function (i) { return shown.indexOf(i) === -1; });
+      var targetM = gymPick(shown);
+      var optsM = shuffle([targetM].concat(shuffle(rest).slice(0, d.optN - 1)));
+      return { prompt: "👀 記住這三個！", promptAfter: "🧠 哪個剛剛有出現？",
+        stage: shown.join(" "), stageAfter: "❓ 哪個剛剛有出現？",
+        hideOptionsMs: d.memMs, voice: "記住這三個",
+        options: optsM.map(function (i) { return { label: i, correct: i === targetM }; }) };
+    }
+    if (kind === "letter") {
+      var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      if (diff === "age_6_plus") {
+        /* 高級兩型輪替：大小寫配對 → 開頭音 → … */
+        var subtype = (battle.hardLetterAlt++ % 2 === 0) ? "case" : "initial";
+        if (subtype === "case") {
+          var targetL = Math.random() < 0.55 ? gymPick(GYM_LETTER_TRICKY) : gymPick(letters);
+          return { prompt: "👂 看大寫，選出小寫！", stage: targetL + " → ?",
+            voice: "Letter " + targetL, voiceLang: "en-US",
+            options: gymLetterOptions(targetL, d.optN, true) };
+        }
+        var trickyWords = GYM_LETTER_WORDS.filter(function (w) {
+          return GYM_LETTER_TRICKY.indexOf(w[0]) !== -1;
+        });
+        var word = Math.random() < 0.45 ? gymPick(trickyWords) : gymPick(GYM_LETTER_WORDS);
+        return { prompt: "👂 聽單字，開頭是哪個字母？", stage: word[2],
+          voice: word[1], voiceLang: "en-US",
+          options: gymLetterOptions(word[0], d.optN, false) };
+      }
+      /* 中級：語音唸字母，選大寫，三選一 */
+      var chosenL = shuffle(letters).slice(0, 3);
+      var targetL2 = gymPick(chosenL);
+      return { prompt: "👂 聽聲音，點出英文字母！", stage: "🔠",
+        voice: "Letter " + targetL2, voiceLang: "en-US",
+        options: chosenL.map(function (s) { return { label: s, correct: s === targetL2 }; }) };
+    }
+    /* zhuyin */
+    var symbols = ["ㄅ", "ㄆ", "ㄇ", "ㄈ", "ㄉ", "ㄊ", "ㄋ", "ㄌ", "ㄍ", "ㄎ", "ㄏ", "ㄐ", "ㄑ", "ㄒ"];
+    var chosenZ = shuffle(symbols).slice(0, d.optN);
+    var targetZ = gymPick(chosenZ);
+    return { prompt: "👂 聽聲音，點出注音！", stage: "🔤", voice: targetZ,
+      options: chosenZ.map(function (s) { return { label: s, correct: s === targetZ }; }) };
+  }
+  /* ----- 防守題 ----- */
+  if (kind === "odd") {
+    var pairs = [["🍎", "🍐"], ["⭐", "🌙"], ["🐶", "🐱"], ["🚗", "🚌"],
+      ["🌸", "🌻"], ["⚽", "🏀"], ["🍓", "🍒"], ["🐟", "🐠"]];
+    var pair = gymPick(pairs);
+    var tiles = shuffle([pair[0], pair[0], pair[0], pair[1]]);
+    return { prompt: "👀 哪一個不一樣？快點它！", stage: "🛡️", voice: "哪一個不一樣？",
+      options: tiles.map(function (t2) { return { label: t2, correct: t2 === pair[1] }; }) };
+  }
+  if (kind === "counter") {
+    var counters = GYM_COUNTERS[gym.type] || ["一般"];
+    var correctType = gymPick(counters);
+    var others = Object.keys(TYPE_STYLE).filter(function (t3) {
+      return t3 !== gym.type && counters.indexOf(t3) === -1;
+    });
+    var chosenT = shuffle([correctType].concat(shuffle(others).slice(0, d.optN - 1)));
+    return { prompt: (TYPE_STYLE[gym.type] || {}).icon + " " + gym.type + "招式來了！選剋它的屬性！",
+      stage: (TYPE_STYLE[gym.type] || {}).icon || "💥",
+      voice: gym.type + "招式來了，選剋它的屬性！",
+      options: chosenT.map(function (t3) {
+        return { label: (TYPE_STYLE[t3] || {}).icon || "⭐", sub: t3 + "屬性",
+          correct: t3 === correctType };
+      }) };
+  }
+  if (kind === "direction") {
+    var dirs = [["左邊", "⬅️"], ["中間", "⏺️"], ["右邊", "➡️"]];
+    var targetD = gymPick(dirs);
+    return { prompt: "👂 聽聲音，往那邊閃！", stage: "💨", voice: "往" + targetD[0] + "閃",
+      options: dirs.map(function (pair2) {
+        return { label: pair2[1], sub: pair2[0], correct: pair2[0] === targetD[0] };
+      }) };
+  }
+  /* flash 記憶閃現 */
+  var iconsF = ["🍎", "🚗", "🐶", "⭐", "🎈", "🐟", "🌸", "⚽", "🍦", "🦋", "🚀", "🍕"];
+  var targetF = gymPick(iconsF);
+  var restF = iconsF.filter(function (i) { return i !== targetF; });
+  var optsF = shuffle([targetF].concat(shuffle(restF).slice(0, d.optN - 1)));
+  return { prompt: "👀 看好，一閃就消失！", promptAfter: "🧠 剛剛看到什麼？",
+    stage: targetF, stageAfter: "❓ 剛剛看到什麼？",
+    hideOptionsMs: d.flashMs, voice: "看好喔",
+    options: optsF.map(function (i) { return { label: i, correct: i === targetF }; }) };
+}
+
+function GymView({ state, setState, switchTrainer, burst, showToast, goDex, goScan, onGymWin }) {
+  const trainerId = state.activeTrainer;
+  const trainer = TRAINERS[trainerId];
+  const tState = state.trainers[trainerId];
+  const badges = tState.gymBadges || [];
+  const camp = tState.camp;
+  const [screen, setScreen] = useState("map"); /* map / team / battle */
+  const [gymIdx, setGymIdx] = useState(0);
+  const [picked, setPicked] = useState([]); /* uids，出場順序 */
+  const [diff, setDiff] = useState(trainerId === "younger" ? "age_3" : "age_5");
+  const [matchKey, setMatchKey] = useState(0);
+  const [dexVersion, setDexVersion] = useState(0);
+  const gym = GYMS[gymIdx];
+  /* 館主寶可夢官方圖背景補抓（沒網路先用佔位圖） */
+  useEffect(() => {
+    const ids = [];
+    GYMS.forEach((g) => g.chain.forEach((id) => ids.push(id)));
+    fetchDexDetails(ids, () => setDexVersion((v) => v + 1));
+  }, []);
+  /* BGM：道館對戰切訓練家戰，地圖/選隊回真新鎮；離開分頁由 App 的 view 效果接手 */
+  useEffect(() => { bgmSetScene(screen === "battle" ? "battle" : "camp"); }, [screen]);
+  const unlocked = (i) => state.gymUnlockAll || i === 0 || badges.indexOf(i - 1) !== -1;
+  const openTeam = (i) => { setGymIdx(i); setPicked([]); setScreen("team"); };
+  const toggleUnlockAll = () => {
+    sfx.tap();
+    setState((s) => ({ ...s, gymUnlockAll: !s.gymUnlockAll }));
+    showToast(state.gymUnlockAll ? "🔒 回到依序解鎖" : "🔓 8 座道館全部開啟");
+  };
+  const teamTarget = Math.min(TEAM_SIZE, camp.length);
+  const validPicked = picked.filter((uid) => camp.some((p) => p.uid === uid));
+  const playerTeam = validPicked.map((uid) => camp.find((p) => p.uid === uid));
+
+  if (screen === "battle" && playerTeam.length === teamTarget && teamTarget > 0) {
+    return el(GymBattle, {
+      key: matchKey + "-" + gymIdx + "-" + validPicked.join(","),
+      gym, gymIdx, trainer, playerTeam, diff, burst,
+      onWin: () => onGymWin(trainerId, gymIdx),
+      onExit: () => setScreen("map"),
+      onRematch: () => setMatchKey((k) => k + 1)
+    });
+  }
+
+  if (screen === "team") {
+    const togglePick = (uid) => {
+      sfx.tap();
+      setPicked((prev) => {
+        if (prev.indexOf(uid) !== -1) return prev.filter((u) => u !== uid);
+        if (prev.length >= teamTarget) {
+          showToast("已經選滿 " + teamTarget + " 隻了，先取消一隻");
+          return prev;
+        }
+        return prev.concat([uid]);
+      });
+    };
+    return el("div", { className: "gym-view" },
+      el("div", { className: "gym-panel gym-team-top" },
+        el("button", { className: "gym-chunky gym-back-btn",
+          onClick: () => { sfx.tap(); setScreen("map"); } }, "⬅ 回地圖"),
+        el("div", { className: "gym-team-title" },
+          `${(TYPE_STYLE[gym.type] || {}).icon || ""} ${gym.type}道館・館主 ${gym.leader}`),
+        el("div", { className: "gym-leader-preview" },
+          gym.team.map((m) => {
+            const mv = moveForMon(m, gym.type);
+            return el("div", { key: m.uid, className: "gym-lp" },
+              el(FacingMon, { side: "right", dexId: m.currentDexId, stage: m.stage, size: 72 }),
+              el("span", { className: "gym-lp-name" }, POKEMON_DB[m.currentDexId].name),
+              el("span", { className: "gym-lp-sub" },
+                el(HpHearts, { hp: hpForMon(m), maxHp: hpForMon(m), size: 13 })),
+              el("span", { className: "gym-lp-sub" }, `招式 ${mv.move}・⚔️${atkForMon(m)}`));
+          }))),
+      camp.length === 0
+        ? el("div", { className: "gym-empty" },
+            el("div", { className: "gym-empty-icon" }, "🥚"),
+            el("h2", null, `${trainer.icon} ${trainer.name}的營地還沒有寶可夢`),
+            el("p", null, "先掃描卡匣、或從圖鑑加入寶可夢，再來挑戰道館吧！"),
+            el("button", { className: "gym-chunky gym-cta-green", onClick: goScan }, "📷 去掃描卡匣"),
+            el("button", { className: "gym-chunky gym-cta-sky", onClick: goDex }, "📖 從圖鑑加入"))
+        : el("div", { className: "gym-pool-grid" },
+            camp.map((m) => {
+              const order = validPicked.indexOf(m.uid);
+              const info = typeInfoForMon(m);
+              return el("button", { key: m.uid,
+                  className: "gym-pool-card" + (order >= 0 ? " picked" : ""),
+                  onClick: () => togglePick(m.uid),
+                  "aria-label": `${POKEMON_DB[m.currentDexId].name}${order >= 0 ? "，第 " + (order + 1) + " 隻出戰" : ""}` },
+                order >= 0 && el("span", { className: "gym-order-badge" }, order + 1),
+                el(FacingMon, { side: "left", dexId: m.currentDexId, stage: m.stage, size: 88 }),
+                el("span", { className: "gym-pc-name" }, POKEMON_DB[m.currentDexId].name),
+                el("span", { className: "gym-pc-sub" },
+                  el("span", { className: "type-badge small", style: { background: info.color } },
+                    `${info.icon}${info.full}`),
+                  ` ${monStageLabel(m)}・⚔️${atkForMon(m)}`),
+                el(HpHearts, { hp: hpForMon(m), maxHp: hpForMon(m), size: 14 }));
+            })),
+      el("div", { className: "gym-panel gym-team-bottom" },
+        el("span", { className: "gym-pick-hint" },
+          camp.length === 0 ? "先加入寶可夢才能挑戰喔"
+            : validPicked.length === teamTarget ? "✅ 選好了，準備出發！"
+            : `選 ${teamTarget} 隻出戰（已選 ${validPicked.length}/${teamTarget}，點選順序＝出場順序）`),
+        el("div", { className: "gym-seg", role: "group", "aria-label": "選擇難度" },
+          Object.keys(GYM_DIFF).map((key) =>
+            el("button", { key, className: diff === key ? "on" : "",
+              onClick: () => { sfx.tap(); setDiff(key); } }, GYM_DIFF[key].label))),
+        el("button", { className: "gym-chunky gym-start-btn",
+            disabled: camp.length === 0 || validPicked.length !== teamTarget,
+            onClick: () => { sfx.lamp(); setMatchKey((k) => k + 1); setScreen("battle"); } },
+          "⚔️ 開始對戰")));
+  }
+
+  /* 地圖 */
+  return el("div", { className: "gym-view" },
+    el("div", { className: "gym-map-top" },
+      el(TrainerToggle, { state, onSwitch: switchTrainer }),
+      el("button", { className: "gym-chunky gym-unlock-btn" + (state.gymUnlockAll ? " on" : ""),
+          onClick: toggleUnlockAll },
+        state.gymUnlockAll ? "🔓 已全開（點我關閉）" : "🔓 家長一鍵全開")),
+    el("div", { className: "gym-badge-wall", "aria-label": `${trainer.name}的徽章牆，已拿到 ${badges.length} / 8 枚` },
+      el("span", { className: "gym-bw-label" }, `🏅 ${trainer.name}徽章牆`),
+      GYMS.map((g, i) => {
+        const earned = badges.indexOf(i) !== -1;
+        return el("div", { key: i, className: "gym-badge-slot" + (earned ? " earned" : ""),
+            title: `${g.type}道館・${g.badge}${earned ? "（已取得）" : "（未取得）"}` },
+          el("div", { className: "gym-badge-medal",
+              style: { "--bc": (TYPE_STYLE[g.type] || {}).color || "#fbbf24" } },
+            el(GymBadgeSvg, { gym: g })),
+          el("div", { className: "gym-bw-name" }, g.badge));
+      })),
+    el("div", { className: "gym-grid" },
+      GYMS.map((g, i) => {
+        const isUnlocked = unlocked(i);
+        const earned = badges.indexOf(i) !== -1;
+        return el("button", { key: i,
+            className: "gym-card" + (isUnlocked ? "" : " locked"),
+            style: { background: `linear-gradient(180deg, ${g.color}dd, ${g.color})` },
+            onClick: () => {
+              if (!isUnlocked) {
+                sfx.wrong();
+                showToast("🔒 先打贏前一座道館，或請家長一鍵全開");
+                return;
+              }
+              sfx.tap(); openTeam(i);
+            },
+            "aria-label": `${g.type}道館，館主${g.leader}${earned ? "，已拿到" + g.badge : isUnlocked ? "，挑戰" : "，未解鎖"}` },
+          el("div", null,
+            el("div", { className: "gym-head" },
+              `${(TYPE_STYLE[g.type] || {}).icon || ""} ${g.type}道館`),
+            el("div", { className: "gym-leader-name" }, `館主 ${g.leader}`)),
+          el("div", { className: "gym-card-team" },
+            g.team.map((m) =>
+              el(FacingMon, { key: m.uid, side: "right", dexId: m.currentDexId,
+                stage: m.stage, size: 96 }))),
+          el("div", { className: "gym-state" },
+            earned ? "🏅 已拿到徽章" : isUnlocked ? "⚔️ 挑戰！" : "🔒 先打贏前一座"),
+          !isUnlocked && el("div", { className: "gym-lock-ico", "aria-hidden": "true" }, "🔒"));
+      })));
+}
+
+function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExit, onRematch }) {
+  const leaderTeam = gym.team;
+  const battleRef = useRef(null);
+  if (!battleRef.current) {
+    battleRef.current = {
+      pHp: playerTeam.map((m) => hpForMon(m)),
+      lHp: leaderTeam.map((m) => hpForMon(m)),
+      pIdx: 0, lIdx: 0,
+      atkBag: [], defBag: [], lastAtk: null, lastDef: null, hardLetterAlt: 0
+    };
+  }
+  const B = battleRef.current;
+  const [phase, setPhase] = useState("rps"); /* rps/reveal/chooseType/question/fx/switch/win/lose */
+  const [banner, setBannerState] = useState({ text: `🏟️ ${gym.type}道館・館主 ${gym.leader} 出戰！`, cls: "" });
+  const [hands, setHands] = useState(null);
+  const [question, setQuestion] = useState(null); /* { mode, q, revealed } */
+  const [pickedOpt, setPickedOpt] = useState(null);
+  const [timerPct, setTimerPct] = useState(100);
+  const [attackFx, setAttackFx] = useState(null);
+  const [reward, setReward] = useState(null);
+  const [, setTick] = useState(0);
+  const rerender = () => setTick((v) => v + 1);
+  const aliveRef = useRef(true);
+  const timersRef = useRef([]);
+  const answerRef = useRef(null);
+  const typeRef = useRef(null);
+  const monRefs = useRef({});
+  const pMon = playerTeam[B.pIdx];
+  const lMon = leaderTeam[B.lIdx];
+  const wait = (ms) => new Promise((resolve) => {
+    const t = setTimeout(resolve, ms);
+    timersRef.current.push(t);
+  });
+  useEffect(() => {
+    playerTeam.concat(leaderTeam).forEach((m) => {
+      preloadCry(m.currentDexId);
+      preloadMovesForMon(m);
+    });
+    preloadMove(moveForMon(leaderTeam[2], gym.type));
+    speakText(`${gym.type}道館，館主${gym.leader}。猜拳決定攻守！`, "zh-TW", 0.88);
+    return () => {
+      aliveRef.current = false;
+      timersRef.current.forEach(clearTimeout);
+      stopSpeaking();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const setBanner = (text, cls) => setBannerState({ text, cls: cls || "" });
+  const speakQ = (q) => {
+    if (q.voice) speakText(q.voice, q.voiceLang, q.voiceLang === "en-US" ? 0.8 : 0.88);
+  };
+
+  /* 出招演出：沿用雙人對戰攻擊動畫（叫聲→招式音效＋特效，命中才扣血；
+     missed＝防守方閃過、不扣血）。回傳是否有人倒下到整隊結束。 */
+  const strike = async (attackerSide, typeName, missed) => {
+    const atkMon = attackerSide === "left" ? playerTeam[B.pIdx] : leaderTeam[B.lIdx];
+    const defSide = attackerSide === "left" ? "right" : "left";
+    const move = moveForMon(atkMon, typeName);
+    const timing = moveTiming(move);
+    const dmg = missed ? 0 : atkForMon(atkMon);
+    setPhase("fx");
+    setAttackFx({ attackerSide, defSide, typeName, move, timing, missed, dmg, key: Date.now() });
+    playCry(atkMon.currentDexId);
+    const soundT = setTimeout(() => playMoveSound(move), timing.delayMs);
+    timersRef.current.push(soundT);
+    await wait(timing.hitMs);
+    if (!aliveRef.current) return true;
+    if (!missed) {
+      if (defSide === "right") B.lHp[B.lIdx] = Math.max(0, B.lHp[B.lIdx] - dmg);
+      else B.pHp[B.pIdx] = Math.max(0, B.pHp[B.pIdx] - dmg);
+      rerender();
+    } else {
+      sfx.dodge();
+    }
+    await wait(Math.max(0, timing.totalMs - timing.hitMs));
+    if (!aliveRef.current) return true;
+    setAttackFx(null);
+    return false;
+  };
+  /* 倒下換下一隻；整隊倒下回傳 "win"/"lose"，否則 null */
+  const checkFaint = async () => {
+    if (B.lHp[B.lIdx] <= 0) {
+      const fallen = leaderTeam[B.lIdx];
+      sfx.wrong();
+      setPhase("switch");
+      setBanner(`💫 ${POKEMON_DB[fallen.currentDexId].name} 倒下了！`, "bad");
+      speakText(`${POKEMON_DB[fallen.currentDexId].name}倒下了`, "zh-TW", 0.88);
+      await wait(1100);
+      if (!aliveRef.current) return "win";
+      B.lIdx++;
+      if (B.lIdx >= leaderTeam.length) return "win";
+      setBanner(`🏟️ 館主派出 ${POKEMON_DB[leaderTeam[B.lIdx].currentDexId].name}！`, "def");
+      speakText(`館主派出${POKEMON_DB[leaderTeam[B.lIdx].currentDexId].name}`, "zh-TW", 0.88);
+      rerender();
+      await wait(950);
+      return null;
+    }
+    if (B.pHp[B.pIdx] <= 0) {
+      const fallen = playerTeam[B.pIdx];
+      sfx.wrong();
+      setPhase("switch");
+      setBanner(`💫 ${POKEMON_DB[fallen.currentDexId].name} 倒下了！`, "bad");
+      speakText(`${POKEMON_DB[fallen.currentDexId].name}倒下了`, "zh-TW", 0.88);
+      await wait(1100);
+      if (!aliveRef.current) return "lose";
+      B.pIdx++;
+      if (B.pIdx >= playerTeam.length) return "lose";
+      setBanner(`🧒 換 ${POKEMON_DB[playerTeam[B.pIdx].currentDexId].name} 上場！`, "atk");
+      speakText(`換${POKEMON_DB[playerTeam[B.pIdx].currentDexId].name}上場`, "zh-TW", 0.88);
+      rerender();
+      await wait(950);
+      return null;
+    }
+    return null;
+  };
+  const finishWin = () => {
+    setPhase("win");
+    sfx.evolve();
+    burst();
+    const r = onWin();
+    setReward(r);
+    speakText(`太棒了！拿到${gym.badge}，還得到一次進化挑戰機會`, "zh-TW", 0.88);
+  };
+  const finishLose = () => {
+    setPhase("lose");
+    sfx.wrong();
+    speakText("差一點點，再挑戰一次吧", "zh-TW", 0.88);
+  };
+  /* 問一題，回傳答對與否；防守題帶倒數，逾時算答錯 */
+  const askQuestion = (mode) => new Promise((resolve) => {
+    const kind = gymDrawKind(B, mode, diff);
+    const q = buildGymQuestion(mode, kind, diff, gym, B);
+    setPickedOpt(null);
+    setTimerPct(100);
+    setQuestion({ mode, q, revealed: !q.hideOptionsMs });
+    setPhase("question");
+    const voiceT = setTimeout(() => { if (aliveRef.current) speakQ(q); }, 250);
+    timersRef.current.push(voiceT);
+    if (q.hideOptionsMs) {
+      const revealT = setTimeout(() => {
+        if (aliveRef.current)
+          setQuestion((cur) => (cur && cur.q === q ? { ...cur, revealed: true } : cur));
+      }, q.hideOptionsMs);
+      timersRef.current.push(revealT);
+    }
+    let done = false;
+    let interval = null;
+    const finish = (correct, timedOut) => {
+      if (done) return;
+      done = true;
+      if (interval) clearInterval(interval);
+      answerRef.current = null;
+      if (timedOut) {
+        setPickedOpt(-1);
+        setBanner("⏰ 時間到！", "bad");
+        sfx.wrong();
+      }
+      const holdT = setTimeout(() => {
+        if (!aliveRef.current) { resolve(correct); return; }
+        setQuestion(null);
+        resolve(correct);
+      }, correct ? 600 : 900);
+      timersRef.current.push(holdT);
+    };
+    answerRef.current = (optIdx) => {
+      if (done || pickedOpt !== null) return;
+      const correct = !!(q.options[optIdx] && q.options[optIdx].correct);
+      setPickedOpt(optIdx);
+      if (correct) sfx.correct(); else sfx.wrong();
+      finish(correct, false);
+    };
+    if (mode === "defense") {
+      const total = GYM_DIFF[diff].defSec * 1000;
+      const startAt = Date.now();
+      interval = setInterval(() => {
+        const left = total - (Date.now() - startAt);
+        if (aliveRef.current) setTimerPct(Math.max(0, (left / total) * 100));
+        if (left <= 0) finish(false, true);
+      }, 50);
+      timersRef.current.push(interval);
+    }
+  });
+  /* 雙屬性先選攻擊屬性（跟雙人對戰一樣） */
+  const chooseAttackType = (mon) => new Promise((resolve) => {
+    const types = typesForMon(mon);
+    if (types.length <= 1) { resolve(types[0]); return; }
+    setPhase("chooseType");
+    setBanner(`${POKEMON_DB[mon.currentDexId].name}有兩種屬性，要用哪一種攻擊呢？`, "atk");
+    typeRef.current = (name) => { typeRef.current = null; resolve(name); };
+  });
+  /* 一次攻/守行動；回傳 true＝對戰結束 */
+  const runAction = async (kind) => {
+    if (kind === "attack") {
+      const mon = playerTeam[B.pIdx];
+      const typeName = await chooseAttackType(mon);
+      if (!aliveRef.current) return true;
+      const move = moveForMon(mon, typeName);
+      setBanner(`⚔️ 攻擊模式・答對就用「${move.move}」攻擊！`, "atk");
+      const correct = await askQuestion("attack");
+      if (!aliveRef.current) return true;
+      if (correct) {
+        setBanner(`⚔️ ${POKEMON_DB[mon.currentDexId].name} 使出 ${move.move}！`, "atk");
+        if (await strike("left", typeName, false)) return true;
+      } else {
+        setBanner("💨 答錯了…被館主閃過了！", "bad");
+        if (await strike("left", typeName, true)) return true;
+        return false;
+      }
+    } else {
+      const mon = leaderTeam[B.lIdx];
+      const move = moveForMon(mon, gym.type);
+      setBanner(`🛡️ 防守模式・答對就閃躲「${move.move}」！`, "def");
+      const correct = await askQuestion("defense");
+      if (!aliveRef.current) return true;
+      if (correct) {
+        setBanner("🛡️ 閃躲成功！", "good");
+        sfx.correct();
+        if (await strike("right", gym.type, true)) return true;
+        return false;
+      }
+      setBanner(`💥 被 ${POKEMON_DB[mon.currentDexId].name} 的 ${move.move} 打中了！`, "bad");
+      if (await strike("right", gym.type, false)) return true;
+    }
+    const outcome = await checkFaint();
+    if (!aliveRef.current) return true;
+    if (outcome === "win") { finishWin(); return true; }
+    if (outcome === "lose") { finishLose(); return true; }
+    return false;
+  };
+  const pickRps = async (hand) => {
+    if (phase !== "rps") return;
+    sfx.tap();
+    const leaderHand = gymPick(RPS).id;
+    setHands({ player: hand, leader: leaderHand });
+    setPhase("reveal");
+    let actions, msg, cls;
+    if (hand === leaderHand) { actions = ["attack", "defense"]; msg = "🤝 平手！雙方各攻一次"; cls = ""; }
+    else if (RPS.find((r) => r.id === hand).beats === leaderHand) {
+      actions = ["attack"]; msg = "⚔️ 猜贏了！攻擊模式"; cls = "atk";
+    } else { actions = ["defense"]; msg = "🛡️ 館主猜贏！防守模式"; cls = "def"; }
+    setBanner(msg, cls);
+    speakText(msg.replace(/[⚔️🛡️🤝]/g, ""), "zh-TW", 0.88);
+    await wait(1250);
+    if (!aliveRef.current) return;
+    setHands(null);
+    for (const act of actions) {
+      const ended = await runAction(act);
+      if (ended || !aliveRef.current) return;
+    }
+    setPhase("rps");
+    setBanner("✊✋✌️ 再猜一次拳！", "");
+  };
+
+  const renderFighter = (side) => {
+    const isPlayer = side === "left";
+    const team = isPlayer ? playerTeam : leaderTeam;
+    const idx = isPlayer ? B.pIdx : B.lIdx;
+    const hpArr = isPlayer ? B.pHp : B.lHp;
+    const mon = team[Math.min(idx, team.length - 1)];
+    const info = typeInfoForMon(mon);
+    return el("div", { className: "gym-fighter " + (isPlayer ? "gym-fighter-left" : "gym-fighter-right") },
+      el("div", { className: "gym-f-name" },
+        `${isPlayer ? trainer.icon + " " + trainer.name : "🏟️ " + gym.leader}・${POKEMON_DB[mon.currentDexId].name} `,
+        el("span", { className: "type-badge small", style: { background: info.color } },
+          `${info.icon}${info.full}`)),
+      el("div", { className: "gym-f-hearts" },
+        el(HpHearts, { hp: hpArr[Math.min(idx, team.length - 1)], maxHp: hpForMon(mon), size: 20 }),
+        el("span", { className: "gym-f-atk" }, `⚔️${atkForMon(mon)}`)),
+      el("div", { className: "gym-f-team" },
+        team.map((m, i) =>
+          el("span", { key: m.uid,
+              className: "gym-f-dot" + (hpArr[i] <= 0 ? " ko" : i === idx ? " now" : "") },
+            el(FacingMon, { side, dexId: m.currentDexId, stage: m.stage, size: 34 })))),
+      el("div", { className: "gym-f-body creature-bob" + (hpArr[Math.min(idx, team.length - 1)] <= 0 ? " gym-faint" : "") },
+        el(FacingMon, { side, dexId: mon.currentDexId, stage: mon.stage, size: 190 })),
+      el("div", { className: "gym-f-shadow" }));
+  };
+
+  const questionCard = question && phase === "question"
+    ? el("div", { className: "gym-question-box" },
+        el("div", { className: "gym-q-card" + (question.mode === "defense" ? " def" : "") },
+          el("span", { className: "gym-q-mode" },
+            question.mode === "attack" ? "⚔️ 攻擊模式・答對就攻擊！" : "🛡️ 防守模式・答對就閃躲！"),
+          el("div", { className: "gym-q-prompt" },
+            question.revealed && question.q.promptAfter ? question.q.promptAfter : question.q.prompt,
+            question.q.voice && el("button", { className: "gym-chunky gym-replay-btn",
+              onClick: () => speakQ(question.q), "aria-label": "再聽一次題目" }, "🔊 再聽一次")),
+          el("div", { className: "gym-q-stage" },
+            question.revealed && question.q.stageAfter ? question.q.stageAfter : question.q.stage),
+          el("div", { className: "gym-q-options",
+              style: { visibility: question.revealed ? "visible" : "hidden" } },
+            question.q.options.map((o, i) => {
+              const isAnswer = pickedOpt !== null && o.correct;
+              const isWrong = pickedOpt === i && !o.correct;
+              return el("button", { key: i,
+                  className: "gym-opt-btn" + (isAnswer ? " right" : isWrong ? " wrong" : ""),
+                  disabled: pickedOpt !== null,
+                  onClick: () => { if (answerRef.current) answerRef.current(i); },
+                  "aria-label": o.sub || o.label },
+                o.dot
+                  ? el("span", { className: "gym-color-dot", style: { background: o.dot } })
+                  : el("span", null, o.label),
+                o.sub && (!question.q.showSubAfter || pickedOpt !== null) &&
+                  el("small", null, o.sub));
+            })),
+          question.mode === "defense" && el("div", { className: "gym-q-timer-wrap" },
+            el("div", { className: "gym-q-timer-bar", style: { width: timerPct + "%" } }))))
+    : null;
+
+  const dualTypeOverlay = phase === "chooseType"
+    ? el("div", { className: "rps-cover", role: "dialog", "aria-modal": "true",
+        "aria-label": "選擇攻擊屬性" },
+        el("div", { className: "rps-cover-card pop-in" },
+          el(FacingMon, { side: "left", dexId: pMon.currentDexId, stage: pMon.stage, size: 110 }),
+          el("h3", { className: "text-3xl sm:text-4xl font-black text-slate-800 mt-1" },
+            "⚔️ 猜贏了！"),
+          el("p", { className: "text-xl font-bold text-slate-500 mt-1" },
+            `${POKEMON_DB[pMon.currentDexId].name}有兩種屬性，要用哪一種攻擊呢？`),
+          el("div", { className: "flex gap-3 mt-5" },
+            typesForMon(pMon).map((name) => {
+              const mv = moveForMon(pMon, name);
+              return el("button", { key: name,
+                  onClick: () => { sfx.tap(); if (typeRef.current) typeRef.current(name); },
+                  className: "dual-type-btn", style: { background: typeFxForName(name).color },
+                  "aria-label": `用${name}屬性招式「${mv.move}」攻擊` },
+                el(TypeBadge, { name, size: 64 }),
+                el("span", null, `${name}屬性・${mv.move}`));
+            }))))
+    : null;
+
+  const attackOverlay = attackFx
+    ? (() => {
+        const atkSide = attackFx.attackerSide, defSide = attackFx.defSide;
+        const atkMon = atkSide === "left" ? pMon : lMon;
+        const defMon = defSide === "left" ? pMon : lMon;
+        const tInfo = typeFxForName(attackFx.typeName);
+        const renderAttackMon = (side, mon, isAttacker) =>
+          el("div", { className: `attack-mon pos-${side}`,
+              ref: (node) => { monRefs.current[side] = node; } },
+            el("div", { className: isAttacker ? "attack-attacker-inner"
+                : attackFx.missed ? `attack-defender-dodge-${side === "left" ? "l" : "r"}`
+                : "attack-defender-inner" },
+              el(FacingMon, { side, dexId: mon.currentDexId, stage: mon.stage, size: 190 })),
+            el("div", { className: "attack-name" },
+              `${side === "left" ? trainer.icon + " " + trainer.name : "🏟️ " + gym.leader}的${POKEMON_DB[mon.currentDexId].name}`));
+        return el("div", { className: "attack-overlay", role: "status",
+            "aria-label": attackFx.missed
+              ? `${POKEMON_DB[defMon.currentDexId].name}閃過了${POKEMON_DB[atkMon.currentDexId].name}的${tInfo.name}屬性招式「${attackFx.move.move}」，沒有扣血`
+              : `${POKEMON_DB[atkMon.currentDexId].name}用${tInfo.name}屬性招式「${attackFx.move.move}」攻擊${POKEMON_DB[defMon.currentDexId].name}` },
+          el("div", { className: `attack-card pop-in${attackFx.missed ? " is-missed" : ""}`,
+              key: attackFx.key, style: { "--hit-delay": `${attackFx.timing.hitMs / 1000}s` } },
+            el(TypeAttackFx, { move: attackFx.move, missed: attackFx.missed,
+              attackerSide: atkSide, delayMs: attackFx.timing.delayMs,
+              durationMs: attackFx.timing.durationMs, monRefs }),
+            el("div", { className: "attack-title" },
+              el(TypeBadge, { name: tInfo.name, size: 44 }),
+              el("span", null, attackFx.missed
+                ? `💨 ${POKEMON_DB[defMon.currentDexId].name}閃過了「${attackFx.move.move}」！`
+                : `${POKEMON_DB[atkMon.currentDexId].name}的「${attackFx.move.move}」！`)),
+            renderAttackMon("left", pMon, atkSide === "left"),
+            renderAttackMon("right", lMon, atkSide === "right"),
+            attackFx.missed
+              ? el(React.Fragment, null,
+                  el("div", { className: `attack-miss pos-${defSide}` }, "💨 閃過了！"),
+                  el("div", { className: `attack-puff pos-${defSide}` }, "💨"),
+                  el("div", { className: "attack-subtitle" }, "沒有扣血"))
+              : el(React.Fragment, null,
+                  el("div", { className: `attack-hit pos-${defSide}` }, "💥"),
+                  el("div", { className: `attack-dmg pos-${defSide}` }, `−${attackFx.dmg}`))));
+      })()
+    : null;
+
+  const resultOverlay = phase === "win" || phase === "lose"
+    ? el("div", { className: "gym-result-overlay", role: "dialog", "aria-modal": "true",
+        "aria-label": phase === "win" ? `打贏${gym.type}道館` : "挑戰失敗" },
+        el("div", { className: "gym-result-card pop-in" },
+          phase === "win"
+            ? el(React.Fragment, null,
+                el("div", { className: "gym-big-badge",
+                    style: { "--bc": (TYPE_STYLE[gym.type] || {}).color || "#fbbf24" } },
+                  el(GymBadgeSvg, { gym })),
+                el("h2", null, `🎉 打贏${gym.type}道館！`),
+                el("p", null,
+                  `${trainer.name}拿到「${gym.badge}」${reward ? `（${reward.total}/8）` : ""}`,
+                  reward && reward.total === 8 &&
+                    el("span", { className: "gym-result-all" }, "🏆 八枚徽章全部集滿，太厲害了！")),
+                reward && el("div", { className: "gym-reward" },
+                  reward.awarded
+                    ? `🎁 獎勵：+${reward.rewardAttempts} 次${reward.challengeLabel}機會（現在有 ${reward.attemptsLeft} 次，今日獎勵 ${reward.bonusToday}/${reward.maxBonusAttempts}）`
+                    : `🎁 今日對戰獎勵已拿滿（+${reward.maxBonusAttempts} 次），明天再來拿！現在有 ${reward.attemptsLeft} 次${reward.challengeLabel}機會`))
+            : el(React.Fragment, null,
+                el("div", { className: "gym-big-emoji" }, "💪"),
+                el("h2", null, "差一點點！"),
+                el("p", null, `館主 ${gym.leader} 很強，再挑戰一次吧！`)),
+          el("div", { className: "gym-result-btns" },
+            el("button", { className: "gym-chunky gym-btn-sky",
+              onClick: () => { sfx.tap(); onExit(); } }, "🏟️ 回道館地圖"),
+            el("button", { className: "gym-chunky gym-btn-rose",
+              onClick: () => { sfx.tap(); onRematch(); } },
+              phase === "win" ? "⚔️ 再打一次" : "⚔️ 再挑戰"))))
+    : null;
+
+  return el("div", { className: "gym-view" },
+    el("div", { className: "gym-arena" },
+      el("div", { className: "gym-banner" },
+        el("span", { className: "gym-banner-text " + banner.cls }, banner.text)),
+      renderFighter("left"),
+      renderFighter("right"),
+      hands && el("div", { className: "gym-hand gym-hand-left", "aria-hidden": "true" },
+        rpsIcon(hands.player)),
+      hands && el("div", { className: "gym-hand gym-hand-right", "aria-hidden": "true" },
+        rpsIcon(hands.leader)),
+      questionCard),
+    el("div", { className: "gym-battle-bar" },
+      el("span", { className: "gym-rps-hint" }, phase === "rps" ? "✊✋✌️ 出拳！" : "…"),
+      RPS.map((r) =>
+        el("button", { key: r.id, className: "gym-rps-btn", disabled: phase !== "rps",
+            onClick: () => pickRps(r.id), "aria-label": "出" + r.label }, r.icon)),
+      el("button", { className: "gym-chunky gym-quit-btn",
+          onClick: () => { sfx.tap(); onExit(); } }, "離開")),
+    dualTypeOverlay,
+    attackOverlay,
+    resultOverlay);
+}
+
 ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(App, null));
+</script>
+<script>
+/* 載入畫面淡出：等 React 把營地畫進 #root（出現子元素）才淡出移除；
+   若程式出錯一直沒掛載，20 秒後顯示檢查網路提示，不無聲卡住。 */
+(function () {
+  var boot = document.getElementById("boot-loading");
+  var root = document.getElementById("root");
+  if (!boot || !root) return;
+  var done = false;
+  function dismiss() {
+    if (done) return;
+    done = true;
+    boot.classList.add("boot-done");
+    setTimeout(function () { boot.remove(); }, 500);
+  }
+  function check() {
+    if (root.firstChild) { dismiss(); return true; }
+    return false;
+  }
+  if (!check()) {
+    var obs = new MutationObserver(function () { if (check()) obs.disconnect(); });
+    obs.observe(root, { childList: true });
+    setTimeout(function () {
+      if (!done) {
+        var hint = document.getElementById("boot-hint");
+        if (hint) hint.style.display = "block";
+      }
+    }, 20000);
+  }
+})();
 </script>
 </body>
 </html>

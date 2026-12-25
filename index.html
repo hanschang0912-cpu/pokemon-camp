@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="寶可夢營地" />
 <meta name="color-scheme" content="light" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <link rel="icon" href="data:," />
 <title>親子寶可夢養成與對戰</title>
 <style>
@@ -1836,6 +1839,8 @@
     padding: 5px clamp(10px, calc(var(--uw) * 2), 18px);
     font-size: clamp(13px, calc(var(--uh) * 2.6), 17px); white-space: nowrap; }
   .gym-unlock-btn.on { background: #22c55e; color: #fff; }
+  .gym-build { flex: none; align-self: center; font-size: 11px; font-weight: 700;
+    color: rgba(7,89,133,.55); white-space: nowrap; }
   .gym-badge-wall { flex: none; display: flex; align-items: center;
     gap: clamp(4px, calc(var(--uw) * 1.2), 12px);
     background: rgba(255,255,255,.75); border: 3px solid rgba(255,255,255,.9);
@@ -15290,7 +15295,8 @@ function GymView({ state, setState, switchTrainer, burst, showToast, goDex, goSc
       el(TrainerToggle, { state, onSwitch: switchTrainer }),
       el("button", { className: "gym-chunky gym-unlock-btn" + (state.gymUnlockAll ? " on" : ""),
           onClick: toggleUnlockAll },
-        state.gymUnlockAll ? "🔓 已全開（點我關閉）" : "🔓 家長一鍵全開")),
+        state.gymUnlockAll ? "🔓 已全開（點我關閉）" : "🔓 家長一鍵全開"),
+      el("span", { className: "gym-build" }, "版本 2026-12-26")),
     el("div", { className: "gym-badge-wall", "aria-label": `${trainer.name}的徽章牆，已拿到 ${badges.length} / 8 枚` },
       el("span", { className: "gym-bw-label" }, `🏅 ${trainer.name}徽章牆`),
       GYMS.map((g, i) => {
@@ -15340,14 +15346,16 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
       pHp: playerTeam.map((m) => hpForMon(m)),
       lHp: leaderTeam.map((m) => hpForMon(m)),
       pIdx: 0, lIdx: 0,
-      atkBag: [], defBag: [], lastAtk: null, lastDef: null, hardLetterAlt: 0
+      atkBag: [], defBag: [], lastAtk: null, lastDef: null, hardLetterAlt: 0, qSeq: 0
     };
   }
   const B = battleRef.current;
   const [phase, setPhase] = useState("rps"); /* rps/reveal/chooseType/question/fx/switch/win/lose */
   const [banner, setBannerState] = useState({ text: `🏟️ ${gym.type}道館・館主 ${gym.leader} 出戰！`, cls: "" });
   const [hands, setHands] = useState(null);
-  const [question, setQuestion] = useState(null); /* { mode, q, revealed } */
+  const [question, setQuestion] = useState(null); /* { mode, q, qid, revealed } */
+  /* pickedOpt 綁題目 id（{ qid, idx }）：上一題的選擇永遠擋不了下一題，
+     不再靠「出題時記得重置裸 index」——第二題起按了沒反應就是這樣來的。 */
   const [pickedOpt, setPickedOpt] = useState(null);
   const [timerPct, setTimerPct] = useState(100);
   const [attackFx, setAttackFx] = useState(null);
@@ -15464,9 +15472,10 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
   const askQuestion = (mode) => new Promise((resolve) => {
     const kind = gymDrawKind(B, mode, diff);
     const q = buildGymQuestion(mode, kind, diff, gym, B);
+    const qid = ++B.qSeq; /* 每題唯一 id，答題狀態與按鈕節點都綁它 */
     setPickedOpt(null);
     setTimerPct(100);
-    setQuestion({ mode, q, revealed: !q.hideOptionsMs });
+    setQuestion({ mode, q, qid, revealed: !q.hideOptionsMs });
     setPhase("question");
     const voiceT = setTimeout(() => { if (aliveRef.current) speakQ(q); }, 250);
     timersRef.current.push(voiceT);
@@ -15485,13 +15494,14 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
       if (interval) clearInterval(interval);
       answerRef.current = null;
       if (timedOut) {
-        setPickedOpt(-1);
+        setPickedOpt({ qid, idx: -1 });
         setBanner("⏰ 時間到！", "bad");
         sfx.wrong();
       }
       const holdT = setTimeout(() => {
         if (!aliveRef.current) { resolve(correct); return; }
         setQuestion(null);
+        setPickedOpt(null);
         resolve(correct);
       }, correct ? 600 : 900);
       timersRef.current.push(holdT);
@@ -15503,7 +15513,7 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
          防重複點選由 done 旗標負責，finish 時也會把 answerRef 清掉。 */
       if (done) return;
       const correct = !!(q.options[optIdx] && q.options[optIdx].correct);
-      setPickedOpt(optIdx);
+      setPickedOpt({ qid, idx: optIdx });
       if (correct) sfx.correct(); else sfx.wrong();
       finish(correct, false);
     };
@@ -15614,8 +15624,10 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
       el("div", { className: "gym-f-shadow" }));
   };
 
+  const pickedIdx = pickedOpt && question && pickedOpt.qid === question.qid
+    ? pickedOpt.idx : null;
   const questionCard = question && phase === "question"
-    ? el("div", { className: "gym-question-box" },
+    ? el("div", { key: "q" + question.qid, className: "gym-question-box" },
         el("div", { className: "gym-q-card" + (question.mode === "defense" ? " def" : "") },
           el("span", { className: "gym-q-mode" },
             question.mode === "attack" ? "⚔️ 攻擊模式・答對就攻擊！" : "🛡️ 防守模式・答對就閃躲！"),
@@ -15628,17 +15640,17 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
           el("div", { className: "gym-q-options",
               style: { visibility: question.revealed ? "visible" : "hidden" } },
             question.q.options.map((o, i) => {
-              const isAnswer = pickedOpt !== null && o.correct;
-              const isWrong = pickedOpt === i && !o.correct;
-              return el("button", { key: i,
+              const isAnswer = pickedIdx !== null && o.correct;
+              const isWrong = pickedIdx === i && !o.correct;
+              return el("button", { key: question.qid + "-" + i,
                   className: "gym-opt-btn" + (isAnswer ? " right" : isWrong ? " wrong" : ""),
-                  disabled: pickedOpt !== null,
+                  disabled: pickedIdx !== null,
                   onClick: () => { if (answerRef.current) answerRef.current(i); },
                   "aria-label": o.sub || o.label },
                 o.dot
                   ? el("span", { className: "gym-color-dot", style: { background: o.dot } })
                   : el("span", null, o.label),
-                o.sub && (!question.q.showSubAfter || pickedOpt !== null) &&
+                o.sub && (!question.q.showSubAfter || pickedIdx !== null) &&
                   el("small", null, o.sub));
             })),
           question.mode === "defense" && el("div", { className: "gym-q-timer-wrap" },

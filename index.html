@@ -3,8 +3,20 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#38bdf8" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="寶可夢營地" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>親子寶可夢養成與對戰</title>
 <style>
-  /* 載入畫面：放 head 最前面，檔案還在下載/解析時先亮天空底＋跳動精靈球，
+  /* 載入畫面必須是檔案最先畫出來的東西：boot CSS＋boot div 排在所有大 CSS/script 之前，
+     只用前幾 KB 就先亮天空底＋跳動精靈球。之前 boot div 排在 200KB head CSS 之後、
+     後面緊接 8MB parser-blocking app script（上傳版內嵌音檔），Safari 沒機會先畫載入畫面，
+     開啟就白屏（主畫面版黑屏）。大 CSS 改放 boot div 之後（body 內 style 照常生效，
+     App 掛載前就解析完，不會閃爍）；匯出上傳檔時不要把 CSS 搬回 head。 */
      避免主畫面版開啟一片黑；App 掛載完成後由 body 結尾 script 淡出移除。 */
   html { background: #7dd3fc; }
   #boot-loading { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column;
@@ -34,67 +46,48 @@
   .boot-hint { display: none; font-size: 1rem; font-weight: 700; color: #075985;
     background: rgba(255,255,255,.88); padding: .45rem 1rem; border-radius: 999px; }
   @media (prefers-reduced-motion: reduce) { .boot-ball, .boot-shadow, .boot-dots span { animation: none; } }
+  body { margin: 0; background: #7dd3fc; }
+  .boot-reload { display: none; font-size: 1.15rem; font-weight: 800; color: #fff;
+    background: #0284c7; border: 0; border-radius: 999px; padding: .7rem 1.8rem; cursor: pointer;
+    box-shadow: 0 4px 0 #075985; font-family: inherit; }
+  .boot-error { display: none; max-width: 86vw; font-size: .8rem; color: #075985;
+    background: rgba(255,255,255,.75); padding: .4rem .8rem; border-radius: .8rem; word-break: break-all; }
 </style>
 <script>
-/* 實測可視高度寫入 CSS 變數，取代不可靠的 100dvh（切分頁回來會停在舊值）。
-   切回分頁（visibilitychange/pageshow/focus）、轉向、工具列伸縮
-   （visualViewport resize）都重測，並在 60/250/600ms 後再補測，
-   等 Safari 工具列動畫結束拿到正確高度；不用再靠轉向恢復。 */
+/* 開機看門狗：放在 head，App script 還沒下載/解析完就先掛上。
+   12 秒還沒掛載、或中途出錯，就在載入畫面顯示提示＋重新開啟鈕＋錯誤訊息，
+   不再無聲白屏/黑屏；家長截圖錯誤訊息就能回報。App 正常掛載後由 body 結尾 script 淡出。 */
 (function () {
-  var root = document.documentElement, lastH = 0, lastW = 0;
-  function measure() {
-    var vv = window.visualViewport;
-    var zoomed = vv && vv.scale && Math.abs(vv.scale - 1) > 0.01;
-    var h = (!zoomed && vv) ? vv.height : window.innerHeight;
-    var w = (!zoomed && vv) ? vv.width : window.innerWidth;
-    if (!h || !w) return false;
-    var ae = document.activeElement;
-    var typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName || "");
-    if (typing && lastH && h < lastH - 80) return false; /* 鍵盤彈出不縮版面 */
-    if (Math.abs(h - lastH) < 0.6 && Math.abs(w - lastW) < 0.6) return false;
-    lastH = h; lastW = w;
-    root.style.setProperty("--app-h", h + "px");
-    root.style.setProperty("--app-w", w + "px");
-    root.style.setProperty("--uh", (h / 100) + "px");
-    root.style.setProperty("--uw", (w / 100) + "px");
-    return true;
+  function showBootHelp(msg) {
+    var hint = document.getElementById("boot-hint");
+    var btn = document.getElementById("boot-reload");
+    var err = document.getElementById("boot-error");
+    if (hint) hint.style.display = "block";
+    if (btn) btn.style.display = "block";
+    if (msg && err) { err.textContent = msg; err.style.display = "block"; }
   }
-  function relayout(fromResize) {
-    var run = function () {
-      if (measure() && !fromResize) window.dispatchEvent(new Event("resize"));
-    };
-    run();
-    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
-    [60, 250, 600].forEach(function (ms) { setTimeout(run, ms); });
-  }
-  measure();
-  window.addEventListener("resize", function () { relayout(true); });
-  window.addEventListener("orientationchange", function () { relayout(false); });
-  window.addEventListener("pageshow", function () { relayout(false); });
-  window.addEventListener("focus", function () { relayout(false); });
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) relayout(false);
+  window.addEventListener("error", function (e) {
+    var root = document.getElementById("root");
+    if (root && root.firstChild) return; /* 已掛載的錯誤交給 App 錯誤邊界 */
+    showBootHelp(e && e.message ? String(e.message).slice(0, 200) : "");
   });
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", function () { relayout(false); });
-  }
-  document.addEventListener("focusout", function () { setTimeout(measure, 80); });
-  document.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest(".tab-btn")) {
-      requestAnimationFrame(function () { relayout(false); });
-    }
-  }, true);
+  setTimeout(function () {
+    var root = document.getElementById("root");
+    if (!root || !root.firstChild) showBootHelp("");
+  }, 12000);
 })();
 </script>
-
-<meta name="theme-color" content="#38bdf8" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="寶可夢營地" />
-<meta name="color-scheme" content="light" />
-<link rel="icon" href="data:," />
-<title>親子寶可夢養成與對戰</title>
+</head>
+<body>
+<div id="boot-loading" role="status" aria-label="寶可夢營地載入中">
+  <div class="boot-ball-wrap"><div class="boot-ball"></div><div class="boot-shadow"></div></div>
+  <div class="boot-text">寶可夢營地載入中<span class="boot-dots"><span>.</span><span>.</span><span>.</span></span></div>
+  <div class="boot-hint" id="boot-hint">載入比較久，請檢查網路後重新開啟</div>
+  <button class="boot-reload" id="boot-reload" type="button" onclick="location.reload()">重新開啟</button>
+  <div class="boot-error" id="boot-error"></div>
+</div>
+<div id="root"></div>
+<noscript><p style="padding:2rem;font-size:1.25rem">這個遊戲需要開啟 JavaScript 才能玩喔！</p></noscript>
 <!-- React 18 + Tailwind CSS 3 單檔原型：函式庫與 CSS 已打包進本檔案，平板離線也能開啟。
      資料結構 POKEMON_DB / INITIAL_STATE 在下方 app script 最上方；
      鏡頭掃描已接上 getUserMedia 預覽＋可拖曳裁切框＋拍照擷取：Mezastar 塑膠卡匣卡面沒有條碼/圖鑑編號，
@@ -157,7 +150,7 @@
      全新開始／重置存檔後哥哥與弟弟營地都是空的（沒有預設寶可夢），空營地引導掃描卡匣
      或從圖鑑加入第一隻，對戰選隊與進化挑戰在空營地顯示友善提示；既有存檔的營地
      原樣保留，不會被自動清空、也不會被自動補上寶可夢；
-     開啟先顯示載入畫面（head 最前面 inline CSS 先亮天空底，body 開頭跳動精靈球＋「寶可夢營地載入中」，App 掛載後淡出移除，20 秒未掛載顯示檢查網路提示），避免大檔案下載解析期間主畫面版一片黑；背景音樂定案：營地等非對戰分頁播紅藍版真新鎮循環、雙人對戰切紅藍版訓練家戰（開場後主旋律循環）、離開切回，首次點按後才播（iOS 限制），預設音量 70%，家長區可開關與調音量並存 localStorage；道館對戰（正式整合自道館預覽）：8 座關都屬性道館依序解鎖、家長一鍵全開，哥哥/弟弟徽章進度分開存檔，徽章牆圖示比照各道館屬性＋屬性色；館主 3 隻初階→中階→最高階，玩家從自己營地選 3 隻＋選難度（初級 3 歲/中級 5 歲/高級 6 歲+）；猜拳玩家贏答攻擊題（數學/顏色/記憶，中級起加注音/英文，高級英文大小寫配對＋開頭音輪替，干擾優先 b/d、p/q、m/n）、館主贏答防守題（找不同/快選剋制屬性/聽聲辨方向/記憶閃現，倒數 10/7/5 秒），平手雙方各攻一次，題型洗牌袋一輪不重複、跨輪不連續同類；招式沿用 54 招音效/特效/面向（玩家左、館主右，館主固定道館屬性招式、玩家雙屬性先選），HP 愛心與攻擊力依進化階段，對戰 BGM 切訓練家戰，打贏給徽章＋慶祝＋1 次進化挑戰機會（與雙人對戰獎勵同池每日上限共用）；版面以橫放（iPad／手機 landscape）為主，分成營地／掃描／進化挑戰／雙人對戰／道館／圖鑑／家長區七個分頁，每一頁都在一個螢幕內顯示完、不需要滑動（圖鑑一條進化鏈一頁、搜尋結果分頁；圖鑑進化鏈再多也不撐爆頁面：下方換頁列固定一列，只顯示目前位置附近的幾條鏈標籤（依螢幕寬度 3/5/7 個）＋上一條/下一條循環換頁＋第幾條/共幾條，找特定寶可夢用搜尋分頁；卡片本身已顯示名字/進化階段/血量，右上不再重複列進化鏈與血量；選隊與對戰依螢幕高度自動縮放）；
+     開啟先顯示載入畫面（boot CSS＋boot div 排在檔案最前面、大 CSS 與 script 之前，前幾 KB 就先亮天空底＋跳動精靈球＋「寶可夢營地載入中」，App 掛載後淡出移除；12 秒未掛載或開機出錯顯示檢查網路提示＋重新開啟鈕＋錯誤訊息，App 渲染出錯有錯誤邊界救援畫面，不無聲白屏/黑屏；匯出上傳檔內嵌音檔後約 8.5MB，務必保留這個順序，不要把大 CSS 搬回 head）；背景音樂定案：營地等非對戰分頁播紅藍版真新鎮循環、雙人對戰切紅藍版訓練家戰（開場後主旋律循環）、離開切回，首次點按後才播（iOS 限制），預設音量 70%，家長區可開關與調音量並存 localStorage；道館對戰（正式整合自道館預覽）：8 座關都屬性道館依序解鎖、家長一鍵全開，哥哥/弟弟徽章進度分開存檔，徽章牆圖示比照各道館屬性＋屬性色；館主 3 隻初階→中階→最高階，玩家從自己營地選 3 隻＋選難度（初級 3 歲/中級 5 歲/高級 6 歲+）；猜拳玩家贏答攻擊題（數學/顏色/記憶，中級起加注音/英文，高級英文大小寫配對＋開頭音輪替，干擾優先 b/d、p/q、m/n）、館主贏答防守題（找不同/快選剋制屬性/聽聲辨方向/記憶閃現，倒數 10/7/5 秒），平手雙方各攻一次，題型洗牌袋一輪不重複、跨輪不連續同類；招式沿用 54 招音效/特效/面向（玩家左、館主右，館主固定道館屬性招式、玩家雙屬性先選），HP 愛心與攻擊力依進化階段，對戰 BGM 切訓練家戰，打贏給徽章＋慶祝＋1 次進化挑戰機會（與雙人對戰獎勵同池每日上限共用）；版面以橫放（iPad／手機 landscape）為主，分成營地／掃描／進化挑戰／雙人對戰／道館／圖鑑／家長區七個分頁，每一頁都在一個螢幕內顯示完、不需要滑動（圖鑑一條進化鏈一頁、搜尋結果分頁；圖鑑進化鏈再多也不撐爆頁面：下方換頁列固定一列，只顯示目前位置附近的幾條鏈標籤（依螢幕寬度 3/5/7 個）＋上一條/下一條循環換頁＋第幾條/共幾條，找特定寶可夢用搜尋分頁；卡片本身已顯示名字/進化階段/血量，右上不再重複列進化鏈與血量；選隊與對戰依螢幕高度自動縮放）；
      存檔匯出/匯入（家長區，需解鎖）：匯出優先用 Web Share API 分享 JSON 存檔檔
      （含 saveVersion/匯出日期，可存到檔案 App 或 AirDrop；App 內 webview 下載常存不進裝置），
      不支援分享時複製存檔文字＋顯示內容供手動複製，下載 JSON 保留為備選；
@@ -2109,15 +2102,57 @@
     .gym-hand, .gym-q-card { animation: none; }
   }
 </style>
-</head>
-<body>
-<div id="boot-loading" role="status" aria-label="寶可夢營地載入中">
-  <div class="boot-ball-wrap"><div class="boot-ball"></div><div class="boot-shadow"></div></div>
-  <div class="boot-text">寶可夢營地載入中<span class="boot-dots"><span>.</span><span>.</span><span>.</span></span></div>
-  <div class="boot-hint" id="boot-hint">載入比較久，請檢查網路後重新開啟</div>
-</div>
-<div id="root"></div>
-<noscript><p style="padding:2rem;font-size:1.25rem">這個遊戲需要開啟 JavaScript 才能玩喔！</p></noscript>
+<script>
+/* 實測可視高度寫入 CSS 變數，取代不可靠的 100dvh（切分頁回來會停在舊值）。
+   切回分頁（visibilitychange/pageshow/focus）、轉向、工具列伸縮
+   （visualViewport resize）都重測，並在 60/250/600ms 後再補測，
+   等 Safari 工具列動畫結束拿到正確高度；不用再靠轉向恢復。 */
+(function () {
+  var root = document.documentElement, lastH = 0, lastW = 0;
+  function measure() {
+    var vv = window.visualViewport;
+    var zoomed = vv && vv.scale && Math.abs(vv.scale - 1) > 0.01;
+    var h = (!zoomed && vv) ? vv.height : window.innerHeight;
+    var w = (!zoomed && vv) ? vv.width : window.innerWidth;
+    if (!h || !w) return false;
+    var ae = document.activeElement;
+    var typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName || "");
+    if (typing && lastH && h < lastH - 80) return false; /* 鍵盤彈出不縮版面 */
+    if (Math.abs(h - lastH) < 0.6 && Math.abs(w - lastW) < 0.6) return false;
+    lastH = h; lastW = w;
+    root.style.setProperty("--app-h", h + "px");
+    root.style.setProperty("--app-w", w + "px");
+    root.style.setProperty("--uh", (h / 100) + "px");
+    root.style.setProperty("--uw", (w / 100) + "px");
+    return true;
+  }
+  function relayout(fromResize) {
+    var run = function () {
+      if (measure() && !fromResize) window.dispatchEvent(new Event("resize"));
+    };
+    run();
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    [60, 250, 600].forEach(function (ms) { setTimeout(run, ms); });
+  }
+  measure();
+  window.addEventListener("resize", function () { relayout(true); });
+  window.addEventListener("orientationchange", function () { relayout(false); });
+  window.addEventListener("pageshow", function () { relayout(false); });
+  window.addEventListener("focus", function () { relayout(false); });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) relayout(false);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () { relayout(false); });
+  }
+  document.addEventListener("focusout", function () { setTimeout(measure, 80); });
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".tab-btn")) {
+      requestAnimationFrame(function () { relayout(false); });
+    }
+  }, true);
+})();
+</script>
 <script>/**
  * @license React
  * react.production.min.js
@@ -15462,7 +15497,11 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
       timersRef.current.push(holdT);
     };
     answerRef.current = (optIdx) => {
-      if (done || pickedOpt !== null) return;
+      /* 不能用 pickedOpt 擋重複點選：這個 closure 抓到的是出題當下 render 的
+         pickedOpt（上一題選過的 index），setPickedOpt(null) 只更新之後的 render，
+         檢查會永遠成立、第二題起點選項全沒反應（攻擊題無倒數直接卡死）。
+         防重複點選由 done 旗標負責，finish 時也會把 answerRef 清掉。 */
+      if (done) return;
       const correct = !!(q.options[optIdx] && q.options[optIdx].correct);
       setPickedOpt(optIdx);
       if (correct) sfx.correct(); else sfx.wrong();
@@ -15722,11 +15761,37 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
     resultOverlay);
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(App, null));
+/* 錯誤邊界：App 渲染出錯（例如舊存檔形狀異常）時顯示救援畫面＋重新開啟鈕，
+   不讓整個畫面變白屏；錯誤訊息小字附上，家長可截圖回報，存檔不動。 */
+class AppErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { err: null }; }
+  static getDerivedStateFromError(err) { return { err: err }; }
+  render() {
+    if (!this.state.err) return this.props.children;
+    var msg = String((this.state.err && this.state.err.message) || this.state.err).slice(0, 200);
+    return el("div", { style: { position: "fixed", inset: 0, display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center", gap: "1rem", textAlign: "center", padding: "1.5rem",
+        background: "linear-gradient(180deg,#38bdf8 0%,#7dd3fc 38%,#bae6fd 62%,#86efac 62.2%,#4ade80 100%)",
+        fontFamily: "\"Noto Sans TC\", system-ui, sans-serif" } },
+      el("div", { style: { fontSize: "3.2rem" } }, "😢"),
+      el("h2", { style: { margin: 0, fontSize: "1.6rem", fontWeight: 800, color: "#fff",
+        textShadow: "0 2px 10px rgba(2,132,199,.55)" } }, "營地出了點問題"),
+      el("p", { style: { margin: 0, fontWeight: 700, color: "#075985" } },
+        "請按下面按鈕重新開啟，存檔不會不見。"),
+      el("button", { type: "button", onClick: function () { location.reload(); },
+        style: { fontSize: "1.15rem", fontWeight: 800, color: "#fff", background: "#0284c7",
+          border: 0, borderRadius: "999px", padding: ".7rem 1.8rem", cursor: "pointer",
+          boxShadow: "0 4px 0 #075985", fontFamily: "inherit" } }, "重新開啟"),
+      el("p", { style: { margin: 0, maxWidth: "86vw", fontSize: ".8rem", color: "#075985",
+        wordBreak: "break-all" } }, msg));
+  }
+}
+ReactDOM.createRoot(document.getElementById("root")).render(
+  el(AppErrorBoundary, null, el(App, null)));
 </script>
 <script>
 /* 載入畫面淡出：等 React 把營地畫進 #root（出現子元素）才淡出移除；
-   若程式出錯一直沒掛載，20 秒後顯示檢查網路提示，不無聲卡住。 */
+   一直沒掛載或開機出錯的提示由 head 的開機看門狗處理（12 秒顯示提示＋重新開啟鈕）。 */
 (function () {
   var boot = document.getElementById("boot-loading");
   var root = document.getElementById("root");
@@ -15745,12 +15810,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ Reac
   if (!check()) {
     var obs = new MutationObserver(function () { if (check()) obs.disconnect(); });
     obs.observe(root, { childList: true });
-    setTimeout(function () {
-      if (!done) {
-        var hint = document.getElementById("boot-hint");
-        if (hint) hint.style.display = "block";
-      }
-    }, 20000);
   }
 })();
 </script>

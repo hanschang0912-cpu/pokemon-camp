@@ -106,6 +106,9 @@
      血量表（每顆心 20 HP）：三階段 5→7→10 顆心、二階段 6→9 顆心、無法進化（chain 長度 1）8 顆心
      （比三階段的二階型態強、比二階段的二階型態弱）；攻擊力表（答對一次的傷害，COMBO 再 +10）：
      三階段 20→30→40、二階段 20→40、無法進化 30，進化後攻擊明顯變強（CHAIN_ATK）；
+     傳說／幻之寶可夢（LEGENDARY_DEX_IDS 官方名單）最終型態例外：10 顆心（血量封頂不變）、
+     攻擊力 50（比一般三階最終型態 40 強，COMBO 60）、招式用最高階，標示「👑 傳說」；
+     會進化的傳說（科斯莫古、熊徒弟、美錄坦、屬性：空）進化前照一般表，進化到最終型態才啟動；
      寶可夢叫聲（遊戲原聲）：攻擊動畫先播攻擊方叫聲再接招式音效，進化開始播原先的、
      揭曉播進化後的；叫聲依英文名線上載入 mp3（Pokémon Showdown 叫聲庫，iPad Safari 可播，
      PokéAPI ogg 作備援），不塞進 index.html，沒網路就安靜跳過；
@@ -159,7 +162,12 @@
      不支援分享時複製存檔文字＋顯示內容供手動複製，下載 JSON 保留為備選；
      匯入可選檔案或貼上存檔文字，驗證格式後走 normalizeSaveData 同一條 migration
      （舊版自動升級補預設、新版未知欄位保留並提示），先顯示哥哥/弟弟營地摘要，
-     家長確認才覆蓋，匯入失敗顯示溫和錯誤且不動現有存檔；版面四邊以 safe-area-inset 留白避開 iPad 全螢幕狀態列模糊區與 iPhone 橫放瀏海/圓角（iPad 主畫面全螢幕另有頂部保底留白，背景漸層仍滿版延伸到狀態列下），並依長寬比分級動態調整：iPad 橫放約 4:3 用較高分頁列與營地格、iPhone 橫放約 19.5:9 矮螢幕壓縮高度，字級同時受 dvw/dvh 夾限，兩種比例都一屏顯示不被遮。 -->
+     家長確認才覆蓋，匯入失敗顯示溫和錯誤且不動現有存檔；
+     存檔保護（2026-12-26）：主存檔＋備份槽＋救援槽、saveRev 序號＋savedAt，
+     圖鑑圖片快取有容量預算（1.8MB）永遠讓位給存檔，存檔寫入失敗先清快取圖片
+     再重試、仍失敗跳警告橫幅不靜默；別的畫面（Safari 分頁/主畫面）寫了較新
+     紀錄時同步進來，舊畫面不得覆蓋新進度（storage 事件＋寫入前比對）；
+     存檔視窗顯示最後存檔時間並提醒 Safari/主畫面紀錄分開；版面四邊以 safe-area-inset 留白避開 iPad 全螢幕狀態列模糊區與 iPhone 橫放瀏海/圓角（iPad 主畫面全螢幕另有頂部保底留白，背景漸層仍滿版延伸到狀態列下），並依長寬比分級動態調整：iPad 橫放約 4:3 用較高分頁列與營地格、iPhone 橫放約 19.5:9 矮螢幕壓縮高度，字級同時受 dvw/dvh 夾限，兩種比例都一屏顯示不被遮。 -->
 <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Noto Sans TC,system-ui,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.inset-x-3{left:.75rem;right:.75rem}.-top-1{top:-.25rem}.bottom-0{bottom:0}.bottom-6{bottom:1.5rem}.bottom-\[30\%\]{bottom:30%}.bottom-\[31\%\]{bottom:31%}.left-0{left:0}.left-1\/2{left:50%}.left-\[3\%\]{left:3%}.right-0{right:0}.right-\[2\%\]{right:2%}.right-\[6\%\]{right:6%}.top-2{top:.5rem}.top-3{top:.75rem}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.order-1{order:1}.order-2{order:2}.col-span-2{grid-column:span 2/span 2}.-my-1{margin-top:-.25rem;margin-bottom:-.25rem}.mx-auto{margin-left:auto;margin-right:auto}.my-4{margin-top:1rem;margin-bottom:1rem}.-mt-3{margin-top:-.75rem}.mb-1{margin-bottom:.25rem}.ml-1{margin-left:.25rem}.ml-2{margin-left:.5rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-20{height:5rem}.h-24{height:6rem}.h-28{height:7rem}.h-7{height:1.75rem}.h-\[72px\]{height:72px}.h-\[76px\]{height:76px}.h-full{height:100%}.max-h-full{max-height:100%}.min-h-0{min-height:0}.min-h-\[100dvh\]{min-height:100dvh}.min-h-\[104px\]{min-height:104px}.min-h-\[128px\]{min-height:128px}.min-h-\[150px\]{min-height:150px}.min-h-\[36px\]{min-height:36px}.min-h-\[500px\]{min-height:500px}.min-h-\[52px\]{min-height:52px}.min-h-\[56px\]{min-height:56px}.min-h-\[64px\]{min-height:64px}.min-h-\[92px\]{min-height:92px}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-4xl{max-width:56rem}.max-w-\[130px\]{max-width:130px}.max-w-\[190px\]{max-width:190px}.max-w-\[240px\]{max-width:240px}.max-w-\[640px\]{max-width:640px}.max-w-\[96\%\]{max-width:96%}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.grow{flex-grow:1}.origin-bottom{transform-origin:bottom}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.rotate-3{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-3{--tw-rotate:3deg}.rotate-\[-6deg\]{--tw-rotate:-6deg}.rotate-\[-6deg\],.scale-110{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1}.scale-90{--tw-scale-x:.9;--tw-scale-y:.9}.scale-90,.scale-\[0\.72\]{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-\[0\.72\]{--tw-scale-x:0.72;--tw-scale-y:0.72}.scale-\[0\.74\]{--tw-scale-x:0.74;--tw-scale-y:0.74}.scale-\[0\.74\],.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-start{justify-content:flex-start}.justify-center{justify-content:center}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.self-center{align-self:center}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-\[1\.6rem\]{border-radius:1.6rem}.rounded-\[1\.75rem\]{border-radius:1.75rem}.rounded-\[2\.5rem\]{border-radius:2.5rem}.rounded-\[2rem\]{border-radius:2rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-4{border-width:4px}.border-\[3px\]{border-width:3px}.border-b-4{border-bottom-width:4px}.border-b-8{border-bottom-width:8px}.border-b-\[6px\]{border-bottom-width:6px}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.border-green-300{--tw-border-opacity:1;border-color:rgb(134 239 172/var(--tw-border-opacity,1))}.border-green-500{--tw-border-opacity:1;border-color:rgb(34 197 94/var(--tw-border-opacity,1))}.border-green-600{--tw-border-opacity:1;border-color:rgb(22 163 74/var(--tw-border-opacity,1))}.border-indigo-700{--tw-border-opacity:1;border-color:rgb(67 56 202/var(--tw-border-opacity,1))}.border-orange-400{--tw-border-opacity:1;border-color:rgb(251 146 60/var(--tw-border-opacity,1))}.border-orange-600{--tw-border-opacity:1;border-color:rgb(234 88 12/var(--tw-border-opacity,1))}.border-pink-300{--tw-border-opacity:1;border-color:rgb(249 168 212/var(--tw-border-opacity,1))}.border-pink-600{--tw-border-opacity:1;border-color:rgb(219 39 119/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248/var(--tw-border-opacity,1))}.border-sky-600{--tw-border-opacity:1;border-color:rgb(2 132 199/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184/var(--tw-border-opacity,1))}.border-slate-400\/60{border-color:rgba(148,163,184,.6)}.border-slate-500\/70{border-color:rgba(100,116,139,.7)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105/var(--tw-border-opacity,1))}.border-violet-300{--tw-border-opacity:1;border-color:rgb(196 181 253/var(--tw-border-opacity,1))}.border-violet-400{--tw-border-opacity:1;border-color:rgb(167 139 250/var(--tw-border-opacity,1))}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255/var(--tw-border-opacity,1))}.border-white\/30{border-color:hsla(0,0%,100%,.3)}.border-white\/70{border-color:hsla(0,0%,100%,.7)}.border-white\/80{border-color:hsla(0,0%,100%,.8)}.border-yellow-500{--tw-border-opacity:1;border-color:rgb(234 179 8/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-green-400{--tw-bg-opacity:1;background-color:rgb(74 222 128/var(--tw-bg-opacity,1))}.bg-green-50{--tw-bg-opacity:1;background-color:rgb(240 253 244/var(--tw-bg-opacity,1))}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241/var(--tw-bg-opacity,1))}.bg-orange-400{--tw-bg-opacity:1;background-color:rgb(251 146 60/var(--tw-bg-opacity,1))}.bg-pink-400{--tw-bg-opacity:1;background-color:rgb(244 114 182/var(--tw-bg-opacity,1))}.bg-rose-300{--tw-bg-opacity:1;background-color:rgb(253 164 175/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-500\/60{background-color:rgba(100,116,139,.6)}.bg-slate-700\/70{background-color:rgba(51,65,85,.7)}.bg-slate-800\/85{background-color:rgba(30,41,59,.85)}.bg-slate-900\/25{background-color:rgba(15,23,42,.25)}.bg-slate-900\/50{background-color:rgba(15,23,42,.5)}.bg-slate-900\/55{background-color:rgba(15,23,42,.55)}.bg-slate-900\/70{background-color:rgba(15,23,42,.7)}.bg-slate-900\/80{background-color:rgba(15,23,42,.8)}.bg-slate-900\/90{background-color:rgba(15,23,42,.9)}.bg-violet-100{--tw-bg-opacity:1;background-color:rgb(237 233 254/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/60{background-color:hsla(0,0%,100%,.6)}.bg-white\/80{background-color:hsla(0,0%,100%,.8)}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-yellow-300{--tw-bg-opacity:1;background-color:rgb(253 224 71/var(--tw-bg-opacity,1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-stops))}.from-amber-100{--tw-gradient-from:#fef3c7 var(--tw-gradient-from-position);--tw-gradient-to:hsla(48,96%,89%,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-amber-300{--tw-gradient-from:#fcd34d var(--tw-gradient-from-position);--tw-gradient-to:rgba(252,211,77,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-orange-300{--tw-gradient-from:#fdba74 var(--tw-gradient-from-position);--tw-gradient-to:hsla(31,97%,72%,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-300{--tw-gradient-from:#7dd3fc var(--tw-gradient-from-position);--tw-gradient-to:rgba(125,211,252,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-yellow-300{--tw-gradient-from:#fde047 var(--tw-gradient-from-position);--tw-gradient-to:rgba(253,224,71,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-amber-100{--tw-gradient-to:#fef3c7 var(--tw-gradient-to-position)}.to-orange-400{--tw-gradient-to:#fb923c var(--tw-gradient-to-position)}.to-sky-100{--tw-gradient-to:#e0f2fe var(--tw-gradient-to-position)}.to-white{--tw-gradient-to:#fff var(--tw-gradient-to-position)}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-7{padding-top:1.75rem;padding-bottom:1.75rem}.pb-10{padding-bottom:2.5rem}.pb-2{padding-bottom:.5rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pt-3{padding-top:.75rem}.text-center{text-align:center}.font-sans{font-family:Noto Sans TC,system-ui,sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-6xl{font-size:3.75rem;line-height:1}.text-7xl{font-size:4.5rem;line-height:1}.text-8xl{font-size:6rem;line-height:1}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-\[0\.3em\]{letter-spacing:.3em}.tracking-normal{letter-spacing:0}.tracking-wide{letter-spacing:.025em}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-blue-100{--tw-text-opacity:1;color:rgb(219 234 254/var(--tw-text-opacity,1))}.text-green-600{--tw-text-opacity:1;color:rgb(22 163 74/var(--tw-text-opacity,1))}.text-green-950\/80{color:rgba(5,46,22,.8)}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-700\/80{color:rgba(51,65,85,.8)}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-violet-700{--tw-text-opacity:1;color:rgb(109 40 217/var(--tw-text-opacity,1))}.text-violet-900{--tw-text-opacity:1;color:rgb(76 29 149/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/70{color:hsla(0,0%,100%,.7)}.underline{text-decoration-line:underline}.decoration-4{text-decoration-thickness:4px}.underline-offset-4{text-underline-offset:4px}.opacity-60{opacity:.6}.opacity-80{opacity:.8}.opacity-90{opacity:.9}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_5px_0_\#bae6fd\]{--tw-shadow:0 5px 0 #bae6fd;--tw-shadow-colored:0 5px 0 var(--tw-shadow-color)}.shadow-\[0_5px_0_\#bae6fd\],.shadow-\[0_5px_0_\#d97706\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_5px_0_\#d97706\]{--tw-shadow:0 5px 0 #d97706;--tw-shadow-colored:0 5px 0 var(--tw-shadow-color)}.shadow-\[0_6px_0_\#d97706\]{--tw-shadow:0 6px 0 #d97706;--tw-shadow-colored:0 6px 0 var(--tw-shadow-color)}.shadow-\[0_6px_0_\#d97706\],.shadow-\[0_6px_0_rgba\(0\2c 0\2c 0\2c 0\.15\)\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_6px_0_rgba\(0\2c 0\2c 0\2c 0\.15\)\]{--tw-shadow:0 6px 0 rgba(0,0,0,.15);--tw-shadow-colored:0 6px 0 var(--tw-shadow-color)}.shadow-\[0_8px_0_\#16a34a\]{--tw-shadow:0 8px 0 #16a34a;--tw-shadow-colored:0 8px 0 var(--tw-shadow-color)}.shadow-\[0_8px_0_\#16a34a\],.shadow-\[0_8px_0_\#38bdf8\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_8px_0_\#38bdf8\]{--tw-shadow:0 8px 0 #38bdf8;--tw-shadow-colored:0 8px 0 var(--tw-shadow-color)}.shadow-\[0_8px_0_\#cbd5e1\]{--tw-shadow:0 8px 0 #cbd5e1;--tw-shadow-colored:0 8px 0 var(--tw-shadow-color)}.shadow-\[0_8px_0_\#cbd5e1\],.shadow-\[0_8px_0_\#f43f5e\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_8px_0_\#f43f5e\]{--tw-shadow:0 8px 0 #f43f5e;--tw-shadow-colored:0 8px 0 var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.drop-shadow-\[0_3px_0_\#fff\]{--tw-drop-shadow:drop-shadow(0 3px 0 #fff)}.drop-shadow-\[0_3px_0_\#fff\],.grayscale{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.grayscale{--tw-grayscale:grayscale(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.disabled\:border-orange-300:disabled{--tw-border-opacity:1;border-color:rgb(253 186 116/var(--tw-border-opacity,1))}.disabled\:opacity-40:disabled{opacity:.4}.disabled\:opacity-45:disabled{opacity:.45}@media (min-width:560px){.min-\[560px\]\:my-0{margin-top:0;margin-bottom:0}.min-\[560px\]\:flex-row{flex-direction:row}}@media (min-width:640px){.sm\:bottom-\[24\%\]{bottom:24%}.sm\:bottom-\[25\%\]{bottom:25%}.sm\:left-\[14\%\]{left:14%}.sm\:right-\[10\%\]{right:10%}.sm\:ml-3{margin-left:.75rem}.sm\:inline{display:inline}.sm\:h-24{height:6rem}.sm\:h-28{height:7rem}.sm\:h-32{height:8rem}.sm\:h-9{height:2.25rem}.sm\:h-\[72px\]{height:72px}.sm\:min-h-\[118px\]{min-height:118px}.sm\:min-h-\[150px\]{min-height:150px}.sm\:min-h-\[170px\]{min-height:170px}.sm\:w-24{width:6rem}.sm\:w-\[72px\]{width:72px}.sm\:flex-none{flex:none}.sm\:scale-100{--tw-scale-x:1;--tw-scale-y:1;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.sm\:flex-row{flex-direction:row}.sm\:gap-1{gap:.25rem}.sm\:gap-2{gap:.5rem}.sm\:gap-3{gap:.75rem}.sm\:gap-4{gap:1rem}.sm\:gap-5{gap:1.25rem}.sm\:gap-6{gap:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:px-10{padding-left:2.5rem;padding-right:2.5rem}.sm\:px-2{padding-left:.5rem;padding-right:.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:py-7{padding-top:1.75rem;padding-bottom:1.75rem}.sm\:pb-4{padding-bottom:1rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-7xl{font-size:4.5rem;line-height:1}.sm\:text-8xl{font-size:6rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:768px){.md\:flex{display:flex}}@media (min-width:1024px){.lg\:order-1{order:1}.lg\:order-2{order:2}.lg\:min-h-0{min-height:0}.lg\:w-\[300px\]{width:300px}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}}</style>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -3600,25 +3608,69 @@ function officialArtworkUrl(dexId) {
    存在這台裝置的 localStorage，離線也能用；存檔匯出不含快取（換裝置再抓即可，
    營地寶可夢本身靠內建索引就能還原，不會遺失）。 */
 var DEX_CACHE_KEY = "poke_dex_cache_v1";
+/* 圖鑑快取容量上限（JSON 字元數）：iPad localStorage 總量約 5MB，
+   快取圖片絕不能擠掉遊戲存檔（存檔＋備份槽各一份，合計不到 100KB）。
+   2026-12-26 修復：道館一次抓 24 隻館主圖存快取曾把空間塞滿，
+   之後存檔寫入失敗被靜默吞掉、重開變回舊紀錄。快取永遠讓位給存檔。 */
+var DEX_CACHE_BUDGET = 1800000;
 function loadDexCache() {
   try {
     var c = JSON.parse(localStorage.getItem(DEX_CACHE_KEY) || "{}");
     return { details: c.details || {}, cardNos: c.cardNos || {}, qrCodes: c.qrCodes || {} };
   } catch (e) { return { details: {}, cardNos: {}, qrCodes: {} }; }
 }
+/* 把快取修剪到預算內：先丟最舊的圖片（imgData），文字資料與學到的卡號對照保留；
+   回傳修剪後的 JSON 字串。 */
+function trimDexCache(cache) {
+  var raw = JSON.stringify(cache);
+  if (raw.length <= DEX_CACHE_BUDGET) return raw;
+  var ids = Object.keys(cache.details || {})
+    .filter(function (id) { return cache.details[id] && cache.details[id].imgData; })
+    .sort(function (a, b) { return (cache.details[a].fetchedAt || 0) - (cache.details[b].fetchedAt || 0); });
+  for (var i = 0; i < ids.length && raw.length > DEX_CACHE_BUDGET; i++) {
+    delete cache.details[ids[i]].imgData;
+    raw = JSON.stringify(cache);
+  }
+  return raw;
+}
 function saveDexCache(cache) {
-  try { localStorage.setItem(DEX_CACHE_KEY, JSON.stringify(cache)); }
+  try { localStorage.setItem(DEX_CACHE_KEY, trimDexCache(cache)); }
   catch (e) {
-    /* 空間不足：丟掉最舊的圖片資料再試一次，名稱/屬性等文字資料保留 */
+    /* 空間不足：圖片全丟、只留文字與卡號對照再試；還不行就整包快取放棄，
+       絕不佔著空間擋遊戲存檔（圖片下次連網再抓即可）。 */
     try {
-      var ids = Object.keys(cache.details)
-        .sort(function (a, b) { return (cache.details[a].fetchedAt || 0) - (cache.details[b].fetchedAt || 0); });
-      ids.slice(0, Math.ceil(ids.length / 2)).forEach(function (id) {
-        delete cache.details[id].imgData;
+      Object.keys(cache.details || {}).forEach(function (id) {
+        if (cache.details[id]) delete cache.details[id].imgData;
       });
       localStorage.setItem(DEX_CACHE_KEY, JSON.stringify(cache));
-    } catch (e2) {}
+    } catch (e2) {
+      try { localStorage.removeItem(DEX_CACHE_KEY); } catch (e3) {}
+    }
   }
+}
+/* 存檔寫入失敗時騰空間：清掉快取裡所有圖片（保留文字/卡號），回傳是否清過 */
+function evictDexCacheImages() {
+  try {
+    var cache = loadDexCache();
+    var had = false;
+    Object.keys(cache.details).forEach(function (id) {
+      if (cache.details[id] && cache.details[id].imgData) {
+        delete cache.details[id].imgData;
+        had = true;
+      }
+    });
+    if (had) localStorage.setItem(DEX_CACHE_KEY, JSON.stringify(cache));
+    return had;
+  } catch (e) {
+    try { localStorage.removeItem(DEX_CACHE_KEY); return true; } catch (e2) { return false; }
+  }
+}
+/* 開機時若舊快取已超過預算（修復前的版本塞的），先修剪再玩，存檔才有空間 */
+function trimDexCacheStorage() {
+  try {
+    var raw = localStorage.getItem(DEX_CACHE_KEY);
+    if (raw && raw.length > DEX_CACHE_BUDGET) saveDexCache(loadDexCache());
+  } catch (e) {}
 }
 /* 把索引裡的寶可夢註冊進 POKEMON_DB（已註冊/精選圖鑑的直接回傳）：
    先用內建索引資料（名稱/屬性/分類/身高體重/進化鏈）＋官方圖網址，
@@ -3722,7 +3774,7 @@ function fetchDexDetails(dexIds, onDone) {
       var imgUrl = art || officialArtworkUrl(dexId);
       return fetch(imgUrl).then(function (r) { return r.blob(); }).then(function (blob) {
         return new Promise(function (resolve) {
-          if (blob.size > 900000) { resolve(null); return; }
+          if (blob.size > 450000) { resolve(null); return; } /* 太大的圖不進快取，免得一張吃掉預算（畫面仍用網址顯示） */
           var reader = new FileReader();
           reader.onload = function () { resolve(reader.result); };
           reader.onerror = function () { resolve(null); };
@@ -3758,35 +3810,62 @@ function fetchDexDetails(dexIds, onDone) {
    二階段（如卡蒂狗→風速狗、利歐路→路卡利歐）：6 顆心 120 HP → 9 顆心 180 HP；
    無法進化（chain 長度 1，圖鑑新增這類寶可夢時 chain 只填自己即可）：
    8 顆心 160 HP——比三階段的二階型態（7 顆）強、比二階段的二階型態（9 顆）弱。
+   傳說／幻之最終型態覆寫為 10 顆心 200 HP（見 LEGENDARY_DEX_IDS）。
    營地、圖鑑、掃描、對戰血條、進化畫面全部讀這張表，改表就全部同步。 */
 var CHAIN_HP = { 1: { 1: 160 }, 2: { 1: 120, 2: 180 }, 3: { 1: 100, 2: 140, 3: 200 } };
-function hpForChain(chain, stage) {
+/* 傳說／幻之寶可夢名單（官方分類，第一～九世代，含幻之；究極異獸與悖論寶可夢不算，
+   風速狗分類雖叫「傳說寶可夢」也不是傳說，不在此列）：
+   2026-12-26 定案：傳說最終型態 10 顆心（200 HP，血量封頂、跟三階最終型態一樣）、
+   攻擊力 50（比三階最終型態 40 強，COMBO 60）、招式用最高階。
+   會進化的傳說（屬性：空→銀伴戰獸、科斯莫古→科斯莫姆→索爾迦雷歐/露奈雅拉、
+   美錄坦→美錄梅塔、熊徒弟→武道熊師）進化前照一般表，進化到最終型態才啟動傳說強度。 */
+var LEGENDARY_DEX_IDS = {};
+[144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,
+ 480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,
+ 644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,
+ 792,800,801,802,807,808,809,888,889,890,891,892,893,894,895,896,897,898,1001,1002,
+ 1003,1004,1007,1008,1014,1015,1016,1017,1024,1025]
+  .forEach(function (id) { LEGENDARY_DEX_IDS[id] = true; });
+var LEGENDARY_HP = 200; /* 10 顆心 */
+var LEGENDARY_ATK = 50;
+function isLegendaryDex(dexId) { return !!LEGENDARY_DEX_IDS[Number(dexId)]; }
+/* 這一階是不是「傳說最終型態」（單階段傳說 stage 1 即最終；dexId 省略時由 chain 推） */
+function isLegendaryFinalForm(chain, stage, dexId) {
+  if (!chain || !chain.length) return false;
+  var s = Math.max(1, Math.min(stage, chain.length));
+  if (s < chain.length) return false;
+  return isLegendaryDex(dexId != null ? dexId : chain[s - 1]);
+}
+function hpForChain(chain, stage, dexId) {
+  if (isLegendaryFinalForm(chain, stage, dexId)) return LEGENDARY_HP;
   var table = CHAIN_HP[chain.length] || CHAIN_HP[3];
   return table[Math.max(1, Math.min(stage, chain.length))];
 }
-function heartsForChain(chain, stage) { return hpForChain(chain, stage) / 20; }
+function heartsForChain(chain, stage, dexId) { return hpForChain(chain, stage, dexId) / 20; }
 function hpForMon(mon) {
-  return hpForChain(mon.chain || POKEMON_DB[mon.currentDexId].chain, mon.stage);
+  return hpForChain(mon.chain || POKEMON_DB[mon.currentDexId].chain, mon.stage, mon.currentDexId);
 }
 function hpForDexStage(dexId, stage) {
-  return hpForChain(POKEMON_DB[dexId].chain, stage);
+  return hpForChain(POKEMON_DB[dexId].chain, stage, dexId);
 }
 /* 攻擊力表（答對一次打多少 HP，跟血量表同一套邏輯：進化就變強）：
    三階段：20 → 30 → 40（一階打一顆心、最終型態打兩顆心）；
    二階段：20 → 40（最終型態攻擊力跟三階段最終型態一樣，血量略少）；
    無法進化：30（比三階段二階型態強、比二階段最終型態弱，跟血量定位一致）。
+   傳說／幻之最終型態覆寫為 50（血量封頂 10 顆心，攻擊比三階最終型態 40 強）。
    同階對打約 5 下分勝負；進化後打未進化的明顯更快，養成有感。
    COMBO 連續答對再 +10（finishQuestion）。 */
 var CHAIN_ATK = { 1: { 1: 30 }, 2: { 1: 20, 2: 40 }, 3: { 1: 20, 2: 30, 3: 40 } };
-function atkForChain(chain, stage) {
+function atkForChain(chain, stage, dexId) {
+  if (isLegendaryFinalForm(chain, stage, dexId)) return LEGENDARY_ATK;
   var table = CHAIN_ATK[chain.length] || CHAIN_ATK[3];
   return table[Math.max(1, Math.min(stage, chain.length))];
 }
 function atkForMon(mon) {
-  return atkForChain(mon.chain || POKEMON_DB[mon.currentDexId].chain, mon.stage);
+  return atkForChain(mon.chain || POKEMON_DB[mon.currentDexId].chain, mon.stage, mon.currentDexId);
 }
 function atkForDexStage(dexId, stage) {
-  return atkForChain(POKEMON_DB[dexId].chain, stage);
+  return atkForChain(POKEMON_DB[dexId].chain, stage, dexId);
 }
 function chainKindLabel(chain) {
   return !chain || chain.length <= 1 ? "無法進化" : chain.length === 2 ? "二階段" : "三階段";
@@ -3797,6 +3876,7 @@ function hpTableLabel(chain) {
 }
 function monStageLabel(mon) {
   var chain = mon.chain || POKEMON_DB[mon.currentDexId].chain;
+  if (isLegendaryFinalForm(chain, mon.stage, mon.currentDexId)) return "👑 傳說";
   return chain.length <= 1 ? "無法進化" : `第 ${mon.stage} 階`;
 }
 /* 進化挑戰難度依進化階段固定（不手選年齡級別）：
@@ -3870,6 +3950,8 @@ var TRAINERS = {
    第一隻靠掃描卡匣或從圖鑑加入。既有存檔載入時營地原樣保留（見 normalizeSaveData）。 */
 var INITIAL_STATE = {
   saveVersion: 3, // 存檔版本（3 = 道館徽章 gymBadges/gymUnlockAll；2 = challenges registry，舊版載入時自動 migration）
+  saveRev: 0, // 存檔序號：每次成功寫入 +1，用來分辨哪一份比較新（舊分頁不得覆蓋新紀錄）
+  savedAt: null, // 最後成功寫入的時間（ms），家長區顯示用
   gymUnlockAll: false, // 家長一鍵全開道館（關閉回到依序解鎖，徽章進度不受影響）
   campMode: "day", // "day" | "night"
   lastResetDate: "2026-12-20",
@@ -4138,12 +4220,103 @@ function normalizeSaveData(saved) {
   s.lastResetDate = todayStr();
   return s;
 }
-function loadState() {
+/* ============================================================
+   存檔保護（2026-12-26，修「昨晚紀錄不見、變成更舊的紀錄」）：
+   - 主存檔＋備份槽（上一份成功存檔）＋救援槽（讀不懂的原始內容先留著，不直接洗掉）
+   - 每次寫入帶 saveRev 序號與 savedAt；載入時主/備份取序號較新的那份
+   - 寫入前先看裝置上的存檔有沒有被別的畫面（Safari 分頁/主畫面 App）更新過：
+     有的話同步較新的那份進來，絕不用舊狀態覆蓋新紀錄
+   - 寫入失敗（多半是圖鑑圖片快取塞滿空間）先清快取圖片再重試，
+     仍失敗要跳警告給家長，不再靜默吞掉
+   ============================================================ */
+var SAVE_BACKUP_KEY = STORAGE_KEY + "_backup";
+var SAVE_RESCUE_KEY = STORAGE_KEY + "_rescue";
+var SAVE_BOOT_RAW = null;   /* 開機時主存檔的原始字串（App 用來偵測別的畫面寫過） */
+var SAVE_BOOT_FORCE = false; /* 開機採用的是備份槽時，第一次寫入要強制修復主存檔 */
+function readRawSave(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function parseRawSave(raw) {
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return normalizeSaveData(JSON.parse(raw));
-  } catch (e) {}
+    var p = JSON.parse(raw);
+    return (p && typeof p === "object" && !Array.isArray(p)) ? p : null;
+  } catch (e) { return null; }
+}
+function saveRevOf(obj) {
+  return Math.max(0, Math.floor(Number(obj && obj.saveRev) || 0));
+}
+function loadState() {
+  trimDexCacheStorage();
+  var mainRaw = readRawSave(STORAGE_KEY);
+  var backupRaw = readRawSave(SAVE_BACKUP_KEY);
+  var main = parseRawSave(mainRaw);
+  var backup = parseRawSave(backupRaw);
+  SAVE_BOOT_RAW = mainRaw;
+  SAVE_BOOT_FORCE = false;
+  if (mainRaw && !main) {
+    /* 主存檔讀不懂：原始內容先搬去救援槽留著，不要等下被新存檔直接洗掉 */
+    try { localStorage.setItem(SAVE_RESCUE_KEY, mainRaw); } catch (e) {}
+  }
+  if (backup && (!main || saveRevOf(backup) > saveRevOf(main))) {
+    SAVE_BOOT_FORCE = true; /* 採用備份，第一次寫入把主存檔修回來 */
+    return normalizeSaveData(backup);
+  }
+  if (main) return normalizeSaveData(main);
+  if (mainRaw) SAVE_BOOT_FORCE = true;
   return normalizeSaveData(null);
+}
+/* 把 state 寫進裝置。baseRaw = 這個畫面目前狀態所根據的存檔原始字串
+   （載入時或上次自己寫入的那份）；force = 家長匯入/重置，明確覆蓋。
+   回傳 { ok:true, raw, rev, savedAt }；
+   { ok:false, conflict:true, storedState, storedRaw } = 別的畫面有較新紀錄，呼叫端同步它；
+   { ok:false, error:true } = 真的寫不進去，呼叫端要警告家長。 */
+function persistGameState(state, baseRaw, force) {
+  var storedRaw = readRawSave(STORAGE_KEY);
+  var stored = parseRawSave(storedRaw);
+  if (!force && storedRaw && storedRaw !== baseRaw) {
+    if (stored) {
+      return { ok: false, conflict: true, storedRaw: storedRaw,
+        storedState: normalizeSaveData(stored) };
+    }
+    /* 別的畫面留下的內容讀不懂：留一份到救援槽，再用目前狀態覆蓋修復 */
+    try { localStorage.setItem(SAVE_RESCUE_KEY, storedRaw); } catch (e) {}
+  }
+  /* 序號同時參考備份槽：主存檔損壞/被清掉時，新寫入的序號也要比備份高，
+     下次載入才不會又被備份槽的舊紀錄蓋回來 */
+  var rev = Math.max(saveRevOf(stored),
+    saveRevOf(parseRawSave(readRawSave(SAVE_BACKUP_KEY))), saveRevOf(state)) + 1;
+  var savedAt = Date.now();
+  var raw = JSON.stringify({ ...state, saveRev: rev, savedAt: savedAt });
+  var writeMain = function () {
+    localStorage.setItem(STORAGE_KEY, raw);
+    return readRawSave(STORAGE_KEY) === raw;
+  };
+  try {
+    if (!writeMain()) throw new Error("verify failed");
+  } catch (e) {
+    /* 多半是圖鑑圖片快取塞滿：清掉快取圖片騰空間再試，存檔永遠優先 */
+    evictDexCacheImages();
+    try {
+      if (!writeMain()) throw new Error("verify failed");
+    } catch (e2) {
+      try { localStorage.removeItem(DEX_CACHE_KEY); } catch (e3) {}
+      try {
+        if (!writeMain()) throw new Error("verify failed");
+      } catch (e4) {
+        return { ok: false, error: true };
+      }
+    }
+  }
+  /* 主存檔寫好後，把上一份成功存檔留進備份槽（失敗不影響主存檔） */
+  if (storedRaw && storedRaw !== raw) {
+    try { localStorage.setItem(SAVE_BACKUP_KEY, storedRaw); }
+    catch (e) {
+      evictDexCacheImages();
+      try { localStorage.setItem(SAVE_BACKUP_KEY, storedRaw); } catch (e2) {}
+    }
+  }
+  return { ok: true, raw: raw, rev: rev, savedAt: savedAt };
 }
 /* ============================================================
    存檔匯出／匯入（像以前的存讀卡片，換裝置或新版接續玩）：
@@ -5759,7 +5932,7 @@ function SaveSummaryBlock({ title, state, imported = false, meta = null }) {
       r.bonusToday ? el("span", { className: "nb" }, `（含對戰獎勵 +${r.bonusToday}）`) : "",
       el("span", { className: "nb" }, `・🏅道館徽章 ${r.badges || 0}/8`))));
 }
-function SaveTransfer({ state, onImport, onClose, showToast }) {
+function SaveTransfer({ state, onImport, onClose, showToast, lastSavedAt }) {
   const [pending, setPending] = useState(null); // { state, meta, warnings, fileName }
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
@@ -5884,7 +6057,12 @@ function SaveTransfer({ state, onImport, onClose, showToast }) {
         el("div", null,
           el("h2", { className: "text-2xl sm:text-3xl font-black text-slate-800 leading-tight" }, "存檔匯出／匯入"),
           el("p", { className: "font-bold text-slate-500 leading-snug" },
-            "像以前的存讀卡片：把這台裝置的進度匯出，到新裝置匯入，就能接著培養哥哥和弟弟的寶可夢。"))),
+            "像以前的存讀卡片：把這台裝置的進度匯出，到新裝置匯入，就能接著培養哥哥和弟弟的寶可夢。"),
+          el("p", { className: "font-bold text-slate-400 text-sm leading-snug mt-1" },
+            (lastSavedAt
+              ? `這台裝置最後存檔：${new Date(lastSavedAt).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}。`
+              : "這台裝置還沒有存檔紀錄。") +
+            "提醒：Safari 分頁和主畫面圖示的紀錄是分開的——如果進度看起來變舊，先到另一邊看看，較新的那份還在那邊，匯出再匯入這裡即可，先不要刪除。"))),
       el("div", { className: "save-current mt-2" },
         el(SaveSummaryBlock, { title: "📍 這台裝置目前的存檔", state })),
       error && el("div", { className: "save-error mt-2", role: "alert" }, `😢 ${error}`),
@@ -6031,7 +6209,7 @@ function DexView({ state, onScanPokemon, switchTrainer }) {
         el("p", { className: "dex-intro text-center font-bold text-slate-500 mt-1" },
           "內建全圖鑑 1025 隻名稱索引，掃描任何卡匣都會自動建檔；精選寶可夢圖片與資料來自台灣寶可夢官方網站 Pokédex，",
           "掃描新增的第一次會即時抓官方美術圖與 PokéAPI 資料並存裝置快取。點「官方圖鑑」可以連到正版圖鑑頁看完整資料；",
-          `點「加入營地」會把寶可夢（還原成 1 階；無法進化的直接以 8 顆心加入）放進${trainer.name}的營地（目前 ${campCount}/${MAX_CAMP} 隻）。`),
+          `點「加入營地」會把寶可夢（還原成 1 階；無法進化的直接加入，傳說寶可夢 10 顆心、攻擊力 50）放進${trainer.name}的營地（目前 ${campCount}/${MAX_CAMP} 隻）。`),
         el("div", { className: "mt-2" }, el(TrainerToggle, { state, onSwitch: switchTrainer })),
         campCount === 0 && el("p", { className: "dex-empty-banner mt-2 text-center font-black text-sky-800 bg-sky-50 border-4 border-sky-300 rounded-3xl px-4 py-2" },
           `🥚 ${trainer.name}的營地還沒有寶可夢，點下面任何一隻的「加入${trainer.name}營地」，就是第一隻囉！`),
@@ -6096,7 +6274,8 @@ function DexView({ state, onScanPokemon, switchTrainer }) {
                     el("div", { className: "mt-1" }, el(HpHearts, { hp: hpForChain(chain, stage), maxHp: hpForChain(chain, stage), size: 17 }),
                       el("span", { className: "font-black text-rose-500 ml-1" }, `${hpForChain(chain, stage)} HP`)),
                     el("div", { className: "font-black text-violet-700 text-sm mt-0.5" },
-                      chain.length === 1 ? "💪 無法進化・不用進化挑戰"
+                      isLegendaryFinalForm(chain, stage, dexId) ? `👑 傳說寶可夢・攻擊力 ${LEGENDARY_ATK}`
+                        : chain.length === 1 ? "💪 無法進化・不用進化挑戰"
                         : stage < chain.length ? `⭐ 進化挑戰：${evolutionTierLabel(evolutionTierForChain(chain, stage))}（${stage}階→${stage + 1}階）`
                         : "🏆 最終型態"),
                     el("p", { className: "dex-desc font-bold text-slate-500 text-sm leading-relaxed mt-1 flex-1" }, e.desc),
@@ -7240,7 +7419,7 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
       rank ? el("span", { className: "cam-pick-rank" }, rank === 1 ? "最接近" : "接近 " + rank) : null,
       el(CreatureSVG, { dexId, stage, size: 56 }),
       el("span", null, e.name),
-      el("span", { className: "cam-pick-sub" }, `#${dexId} ${"⭐".repeat(stage)}${chain.length === 1 ? " 無法進化" : ""} ❤️${hpForChain(chain, 1)}${e.cardNos && e.cardNos.length ? "・" + e.cardNos.join("、") : ""}`));
+      el("span", { className: "cam-pick-sub" }, `#${dexId} ${"⭐".repeat(stage)}${chain.length === 1 ? (isLegendaryDex(dexId) ? " 👑傳說" : " 無法進化") : ""} ❤️${hpForChain(chain, 1)}${e.cardNos && e.cardNos.length ? "・" + e.cardNos.join("、") : ""}`));
   };
   const hint = phase === "starting" ? "正在打開鏡頭…請允許相機權限 📷"
     : phase === "captured" ? (detecting ? (ocrStatus || "🔍 正在辨識卡匣…") : found ? "掃到了！🎉" : "這張卡匣是誰？點一下就加入營地 👇")
@@ -7250,7 +7429,7 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
       el("div", null,
         el("div", { className: "cam-title" }, "📷 掃描卡匣"),
         el("div", { className: "cam-subtitle" },
-          `掃到的寶可夢會加入${trainer.icon} ${trainer.name}營地（${campCount}/${MAX_CAMP} 隻），高星自動還原成 1 階；無法進化的直接以 8 顆心加入`)),
+          `掃到的寶可夢會加入${trainer.icon} ${trainer.name}營地（${campCount}/${MAX_CAMP} 隻），高星自動還原成 1 階；無法進化的直接加入（傳說 10 顆心）`)),
       el("button", { className: "cam-close", onClick: () => { sfx.tap(); stopStream(); onClose(); },
         "aria-label": "關閉掃描" }, "✕")),
     el("div", { className: "cam-stage", ref: stageRef },
@@ -7299,7 +7478,7 @@ function CameraScanner({ trainer, campCount, onClose, onDetected }) {
             (foundInfo.confidence === "fuzzy" ? "（有點像，請確認是不是它）" : "") +
             (foundInfo.cardNo && foundInfo.via !== "卡號" ? `・卡號 ${foundInfo.cardNo}` : "")),
           el("p", null, displayChain.length === 1
-            ? `無法進化，天生 ❤️ ${hpForChain(displayChain, 1)} HP（8顆心），不用進化挑戰，加入${trainer.name}營地一起對戰吧！`
+            ? `${isLegendaryDex(found) ? "👑 傳說寶可夢！" : "無法進化，"}天生 ❤️ ${hpForChain(displayChain, 1)} HP（${heartsForChain(displayChain, 1)}顆心）${isLegendaryDex(found) ? "、攻擊力 50" : ""}，不用進化挑戰，加入${trainer.name}營地一起對戰吧！`
             : found === baseEntry.dex_id
             ? `加入${trainer.name}營地一起培養吧！進化挑戰是${evolutionTierLabel(evolutionTierForChain(displayChain, 1))}喔！`
             : `記憶還原成 1 階的 ${baseEntry.name}，加入${trainer.name}營地一起培養！`),
@@ -7509,17 +7688,57 @@ function App() {
   const [cameraOpen, setCameraOpen] = useState(false);
   const [dexVersion, setDexVersion] = useState(0); // 詳細資料/官方圖抓到後觸發重繪
   const [saveOpen, setSaveOpen] = useState(false);
+  const [saveError, setSaveError] = useState(false); // 存檔寫不進裝置時顯示警告橫幅
+  const [lastSavedAt, setLastSavedAt] = useState(state.savedAt || null);
   const toastTimer = useRef(null);
-  useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-  }, [state]);
-  /* 背景音樂跟著分頁走：雙人對戰播訓練家戰，其餘分頁播真新鎮 */
-  useEffect(() => { bgmSetScene(view === "battle" ? "battle" : "camp"); }, [view]);
   const showToast = useCallback((msg) => {
     setToast(msg);
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(""), 4600);
   }, []);
+  /* 存檔保護：baseRawRef = 目前狀態根據的存檔原始字串；
+     寫入前發現別的畫面（Safari 分頁/主畫面 App）已寫了較新紀錄，
+     就同步那份進來，不用舊狀態覆蓋；匯入/重置走 force 明確覆蓋。 */
+  const baseRawRef = useRef(SAVE_BOOT_RAW);
+  const forceSaveRef = useRef(SAVE_BOOT_FORCE);
+  const suppressSaveRef = useRef(false); // 剛同步別人的紀錄進來時，不要馬上寫回去（避免兩邊互寫）
+  useEffect(() => {
+    if (suppressSaveRef.current) { suppressSaveRef.current = false; return; }
+    const force = forceSaveRef.current;
+    forceSaveRef.current = false;
+    const result = persistGameState(state, baseRawRef.current, force);
+    if (result.ok) {
+      baseRawRef.current = result.raw;
+      setLastSavedAt(result.savedAt);
+      if (saveError) setSaveError(false);
+    } else if (result.conflict) {
+      baseRawRef.current = result.storedRaw;
+      suppressSaveRef.current = true;
+      setState(result.storedState);
+      setLastSavedAt(result.storedState.savedAt || null);
+      showToast("🔄 另一邊有較新的紀錄，已經同步過來了（舊畫面不會覆蓋新進度）");
+    } else {
+      setSaveError(true);
+      showToast("⚠️ 存檔沒有存進裝置！先不要關閉，請家長到家長區匯出存檔備份");
+    }
+  }, [state]);
+  /* 別的畫面寫了新存檔：即時同步進來（storage 事件只在其他畫面觸發） */
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key !== STORAGE_KEY || !e.newValue || e.newValue === baseRawRef.current) return;
+      const stored = parseRawSave(e.newValue);
+      if (!stored) return;
+      baseRawRef.current = e.newValue;
+      suppressSaveRef.current = true;
+      setState(normalizeSaveData(stored));
+      setLastSavedAt(stored.savedAt || null);
+      showToast("🔄 另一邊有較新的紀錄，已經同步過來了");
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [showToast]);
+  /* 背景音樂跟著分頁走：雙人對戰播訓練家戰，其餘分頁播真新鎮 */
+  useEffect(() => { bgmSetScene(view === "battle" ? "battle" : "camp"); }, [view]);
   const burst = () => setConfettiKey(Date.now());
   const trainerId = state.activeTrainer;
   const trainer = TRAINERS[trainerId];
@@ -7574,7 +7793,7 @@ function App() {
     sfx.lamp();
     burst();
     showToast(chain.length === 1
-      ? `✨ 掃描成功！${entry.name} 無法進化，天生 ❤️ ${hpForChain(chain, 1)} HP（8顆心），加入${trainer.name}的營地了（${tState.camp.length + 1}/${MAX_CAMP} 隻）！`
+      ? `✨ 掃描成功！${entry.name} ${isLegendaryDex(dexId) ? "👑 傳說寶可夢" : "無法進化"}，天生 ❤️ ${hpForChain(chain, 1)} HP（${heartsForChain(chain, 1)}顆心）${isLegendaryDex(dexId) ? "、攻擊力 50" : ""}，加入${trainer.name}的營地了（${tState.camp.length + 1}/${MAX_CAMP} 隻）！`
       : dexId === baseId
       ? `✨ 掃描成功！${entry.name} 加入${trainer.name}的營地了（${tState.camp.length + 1}/${MAX_CAMP} 隻，❤️ ${hpForChain(chain, 1)} HP）！`
       : `✨ 掃到 ${entry.name}！記憶還原成 1 階的 ${POKEMON_DB[baseId].name}，加入${trainer.name}的營地一起培養吧（${tState.camp.length + 1}/${MAX_CAMP} 隻）！`);
@@ -7638,6 +7857,7 @@ function App() {
       fresh.lastResetDate = todayStr();
       fresh.trainers.brother.lastResetDate = todayStr();
       fresh.trainers.younger.lastResetDate = todayStr();
+      forceSaveRef.current = true; /* 家長明確重置：覆蓋裝置上的存檔 */
       setState(fresh);
       setView("camp");
       showToast("🔄 已全部清空！哥哥和弟弟的營地都沒有寶可夢了，掃描卡匣或從圖鑑加入第一隻吧！");
@@ -7711,6 +7931,9 @@ function App() {
   return el("div", { className: "app-shell flex flex-col font-sans select-none",
       style: { background: night && view === "camp" ? "linear-gradient(180deg,#0b1026,#1e3a8a)" : "linear-gradient(180deg,#38bdf8,#bae6fd 55%,#bbf7d0)" } },
     el(Confetti, { burstKey: confettiKey }),
+    saveError && el("div", { role: "alert",
+        className: "mx-3 sm:mx-5 mt-3 rounded-3xl border-4 border-red-300 bg-red-600 text-white font-black text-base sm:text-xl px-4 py-3 text-center shadow-xl" },
+      "⚠️ 存檔沒有存進這台裝置（空間可能滿了）。先不要關閉遊戲，請家長到「家長區 → 存檔匯出」先備份一份！"),
     el("header", { className: "app-header flex items-center gap-2 sm:gap-3 px-3 sm:px-5 pt-3 pb-2" },
       el("nav", { className: "flex gap-2 sm:gap-3 flex-1", "aria-label": "主要功能" },
         tabs.map((t) => el("button", { key: t.id,
@@ -7745,9 +7968,10 @@ function App() {
     toast && el("div", { className: "fixed inset-x-3 bottom-6 z-40 flex justify-center pointer-events-none", role: "status" },
       el("div", { className: "toast-msg pop-in max-w-[640px] bg-slate-900/90 text-white text-center text-lg sm:text-2xl font-black rounded-3xl px-5 py-4 shadow-2xl border-4 border-white/30" }, toast)),
     parentAction && el(ParentLock, { actionLabel: parentAction.label, onSuccess: doParentAction, onCancel: () => setParentAction(null) }),
-    saveOpen && el(SaveTransfer, { state, showToast,
+    saveOpen && el(SaveTransfer, { state, showToast, lastSavedAt,
       onClose: () => setSaveOpen(false),
       onImport: (imported) => {
+        forceSaveRef.current = true; /* 家長確認匯入：覆蓋裝置上的存檔 */
         setState(imported);
         setSaveOpen(false);
         setView("camp");
@@ -7775,7 +7999,7 @@ function ScanView({ state, current, onScanPokemon, switchTrainer, openCamera }) 
         el("h2", { className: "text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2" },
           el("span", { className: "text-3xl" }, "📷"), " 掃描卡匣"),
         el("p", { className: "scan-desc text-slate-500 font-bold text-sm mt-0.5" },
-          `把塑膠卡匣對準鏡頭掃描，中文或日文卡面都可以，任何一隻寶可夢都會自動建檔加入${trainer.name}的營地（${tState.camp.length}/${MAX_CAMP} 隻，高星會還原成 1 階培養；無法進化的直接以 8 顆心加入）`),
+          `把塑膠卡匣對準鏡頭掃描，中文或日文卡面都可以，任何一隻寶可夢都會自動建檔加入${trainer.name}的營地（${tState.camp.length}/${MAX_CAMP} 隻，高星會還原成 1 階培養；無法進化的直接加入，傳說 10 顆心）`),
         el("button", { className: "cam-open-btn", onClick: () => { sfx.tap(); openCamera(); },
             "aria-label": `開鏡頭掃描卡匣，加入${trainer.name}營地` },
           el("span", { style: { fontSize: 34 } }, "📷"), "開鏡頭掃卡匣"),
@@ -7979,10 +8203,10 @@ function CampView({ state, night, allLampsOn, isFinalStage, finalForm, current, 
             el("span", { className: "block text-rose-300 text-sm sm:text-base" },
               `最終型態 ❤️ ${hpForChain(active.chain, active.chain.length)} HP（${heartsForChain(active.chain, active.chain.length)}顆心）`))),
         active && isFinalStage && el("div", { className: "camp-final-badge absolute right-[6%] bottom-[30%] bg-amber-300 border-4 border-amber-500 rounded-3xl px-4 py-3 text-center shadow-xl rotate-3" },
-          el("div", { className: "text-5xl" }, active.chain.length === 1 ? "💪" : "🏆"),
+          el("div", { className: "text-5xl" }, isLegendaryDex(active.currentDexId) ? "👑" : active.chain.length === 1 ? "💪" : "🏆"),
           el("div", { className: "font-black text-amber-900 text-lg leading-tight" },
-            active.chain.length === 1 ? "無法進化" : "最終進化", el("br", null),
-            active.chain.length === 1 ? "天生強壯！" : "達成！",
+            isLegendaryDex(active.currentDexId) ? "傳說寶可夢" : active.chain.length === 1 ? "無法進化" : "最終進化", el("br", null),
+            isLegendaryDex(active.currentDexId) ? "攻擊力 50！" : active.chain.length === 1 ? "天生強壯！" : "達成！",
             el("span", { className: "block text-rose-600" }, `❤️ ${hpForMon(active)} HP`))),
         el("div", { className: "camp-lamp-bar absolute left-0 right-0 bottom-0 px-3 sm:px-5 pb-3 sm:pb-4" },
           el("div", { className: "flex items-end justify-center gap-1.5 sm:gap-5" },
@@ -8003,7 +8227,7 @@ function CampView({ state, night, allLampsOn, isFinalStage, finalForm, current, 
               isFinalStage ? "🏆 完成" : "✨ 進化！")),
           el("p", { className: `camp-hint text-center font-black mt-1.5 text-sm sm:text-base ${night ? "text-blue-100" : "text-green-950/80"}` },
             !active ? `先幫${trainer.name}掃描卡匣、或從圖鑑加入第一隻寶可夢吧 🎒`
-              : active.chain.length === 1 ? `這隻寶可夢無法進化，天生就有 ❤️ ${hpForMon(active)} HP（8顆心），不用做進化挑戰，可以直接去對戰囉！⚔️`
+              : active.chain.length === 1 ? `${isLegendaryDex(active.currentDexId) ? "👑 傳說寶可夢！" : "這隻寶可夢無法進化，"}天生就有 ❤️ ${hpForMon(active)} HP（${hpForMon(active) / 20}顆心）${isLegendaryDex(active.currentDexId) ? "、攻擊力 50" : ""}，不用做進化挑戰，可以直接去對戰囉！⚔️`
               : isFinalStage ? `已經是最終型態（❤️ ${hpForMon(active)} HP，${hpForMon(active) / 20}顆心）囉！可以掃描新的卡匣培養下一隻 🎴`
               : allLampsOn ? `三顆燈都亮了！快按進化，血量會變成 ❤️ ${hpForChain(active.chain, active.stage + 1)} HP（${hpForChain(active.chain, active.stage + 1) / 20}顆心）！🌟`
               : lampNeed > 1
@@ -8111,7 +8335,7 @@ function ChallengeView({ state, setState, setTier, burst, goCamp, goBattle, goDe
   /* @__PURE__ */ React.createElement("p", {
     className: "text-lg sm:text-xl font-bold text-slate-500 mt-1"
   }, evoTier ? `${type.totalQuestions} 題裡答對 ${evoRequiredCorrect} 題，${type.lampLabel}就會亮起來！`
-      : activeMon ? (activeMon.chain.length === 1 ? "這隻寶可夢無法進化，不用做進化挑戰喔！" : "已經是最終型態，不用再做進化挑戰囉！")
+      : activeMon ? (isLegendaryDex(activeMon.currentDexId) && activeMon.stage >= activeMon.chain.length ? "👑 傳說寶可夢不用做進化挑戰，10 顆心、攻擊力 50 直接對戰！" : activeMon.chain.length === 1 ? "這隻寶可夢無法進化，不用做進化挑戰喔！" : "已經是最終型態，不用再做進化挑戰囉！")
       : "先掃描卡匣、或從圖鑑加入一隻寶可夢吧！"),
   !activeMon ? null : evoTier
     ? el("div", { className: "max-w-xl mx-auto mt-4" },
@@ -8121,7 +8345,7 @@ function ChallengeView({ state, setState, setTier, burst, goCamp, goBattle, goDe
             "難度依進化階段固定：三階段 1→2階中級、2→3階高級；二階段 1→2階高級")))
     : el("div", { className: "max-w-xl mx-auto mt-4" },
         el("div", { className: "rounded-2xl border-4 border-slate-300 bg-slate-100 text-slate-500 px-4 py-3 font-black text-xl" },
-          activeMon.chain.length === 1 ? "💪 無法進化・沒有進化挑戰" : "🏆 最終型態・沒有進化挑戰")), /* @__PURE__ */ React.createElement("div", {
+          isLegendaryDex(activeMon.currentDexId) && activeMon.stage >= activeMon.chain.length ? "👑 傳說寶可夢・沒有進化挑戰" : activeMon.chain.length === 1 ? "💪 無法進化・沒有進化挑戰" : "🏆 最終型態・沒有進化挑戰")), /* @__PURE__ */ React.createElement("div", {
     className: "challenge-attempts flex items-center justify-center gap-2 mt-4 text-2xl font-black text-slate-700"
   }, /* @__PURE__ */ React.createElement("span", null, "今天還可以挑戰"), /* @__PURE__ */ React.createElement("span", {
     className: "text-4xl"
@@ -8140,7 +8364,7 @@ function ChallengeView({ state, setState, setTier, burst, goCamp, goBattle, goDe
   : (!evoTier && activeMon) ? el("div", { className: "mt-5" },
       el("div", { className: "text-2xl sm:text-3xl font-black text-violet-700 bg-violet-100 border-4 border-violet-300 rounded-3xl px-5 py-5 leading-relaxed" },
         activeMon.chain.length === 1
-          ? `💪 ${POKEMON_DB[activeMon.currentDexId].name}無法進化，天生 ❤️ ${hpForMon(activeMon)} HP（8顆心），不用做進化挑戰！`
+          ? `${isLegendaryDex(activeMon.currentDexId) ? "👑" : "💪"} ${POKEMON_DB[activeMon.currentDexId].name}${isLegendaryDex(activeMon.currentDexId) ? "是傳說寶可夢" : "無法進化"}，天生 ❤️ ${hpForMon(activeMon)} HP（${hpForMon(activeMon) / 20}顆心）${isLegendaryDex(activeMon.currentDexId) ? "、攻擊力 50" : ""}，不用做進化挑戰！`
           : `🏆 ${POKEMON_DB[activeMon.currentDexId].name}已經是最終型態（❤️ ${hpForMon(activeMon)} HP，${hpForMon(activeMon) / 20}顆心），不用再做進化挑戰囉！`),
       el("button", { onClick: goBattle,
         className: "challenge-cta-btn mt-3 w-full max-w-md h-20 rounded-full bg-pink-400 border-b-8 border-pink-600 text-white text-3xl font-black" }, "⚔️ 去對戰"),
@@ -8723,7 +8947,7 @@ function TypeBadge({ name, size }) {
    屬性三階段招式（54 招，音效＋特效匯入自「屬性攻擊音效預覽」定案版）：
    18 屬性 × 初階/中階/最高階，依攻擊者進化階段選招——
    三階段 1階=初階、2階=中階、3階=最高階；二階段 1階=初階、進化後=最高階；
-   無法進化=中階。雙屬性先選屬性，再依階段決定招式。
+   無法進化=中階；傳說／幻之最終型態=最高階。雙屬性先選屬性，再依階段決定招式。
    龍屬性已互換：中階=龍爪、最高階=逆鱗（音效與特效整招互換）；
    幽靈中階=暗影球、最高階=禍不單行（預覽頁定案）。
    音檔在 assets/<屬性>-<階>.mp3 等（招式表 file 欄位），拳頭/老鷹/神龍圖
@@ -9588,6 +9812,7 @@ var MOVE_TABLE = {
 var MOVE_TIER_NAME = { low: "初階", mid: "中階", high: "最高階" };
 function moveTierForMon(mon) {
   var chain = mon.chain || POKEMON_DB[mon.currentDexId].chain;
+  if (isLegendaryFinalForm(chain, mon.stage, mon.currentDexId)) return "high"; /* 傳說用最高階招 */
   if (!chain || chain.length <= 1) return "mid"; /* 無法進化用中階 */
   if (mon.stage <= 1) return "low";
   if (mon.stage >= chain.length) return "high"; /* 二階段進化後直接最高階 */
@@ -15296,7 +15521,7 @@ function GymView({ state, setState, switchTrainer, burst, showToast, goDex, goSc
       el("button", { className: "gym-chunky gym-unlock-btn" + (state.gymUnlockAll ? " on" : ""),
           onClick: toggleUnlockAll },
         state.gymUnlockAll ? "🔓 已全開（點我關閉）" : "🔓 家長一鍵全開"),
-      el("span", { className: "gym-build" }, "版本 2026-12-26")),
+      el("span", { className: "gym-build" }, "版本 2026-12-26・傳說強化")),
     el("div", { className: "gym-badge-wall", "aria-label": `${trainer.name}的徽章牆，已拿到 ${badges.length} / 8 枚` },
       el("span", { className: "gym-bw-label" }, `🏅 ${trainer.name}徽章牆`),
       GYMS.map((g, i) => {

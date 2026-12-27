@@ -421,7 +421,27 @@
   .attack-mon .attack-name { background: rgba(255,255,255,.92); border: 3px solid #fff; border-radius: 999px; padding: 1px 14px; font-weight: 900; font-size: 18px; color: #1e293b; margin-top: -8px; white-space: nowrap; }
   .attack-attacker-inner { animation: attackLunge 2.8s ease both; }
   @keyframes attackLunge { 0%,100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-16px) scale(1.07); } 55% { transform: translateY(0) scale(1.02); } }
-  .attack-defender-inner { animation: shake .9s ease var(--hit-delay, 2.65s) both; }
+  /* 打擊感（階段2整合）：受擊閃白＋往後彈跳，方向由 --hf-dir 決定 */
+  .attack-defender-inner { animation: hfDefenderHit .55s cubic-bezier(.2,.9,.3,1.15) var(--hit-delay, 2.65s) both; }
+  @keyframes hfDefenderHit {
+    0% { transform: translate(0,0) rotate(0deg); filter: brightness(3.2) saturate(.2); }
+    32% { transform: translate(calc(var(--hf-dir, 1) * 34px), -16px) rotate(calc(var(--hf-dir, 1) * 7deg)); filter: brightness(1.7); }
+    62% { transform: translate(calc(var(--hf-dir, 1) * 14px), 2px) rotate(calc(var(--hf-dir, 1) * 3deg)); filter: brightness(1); }
+    100% { transform: translate(0,0) rotate(0deg); filter: brightness(1); }
+  }
+  /* 命中瞬間整個攻擊卡微震（pop-in 之後接著震，--hit-delay 對齊命中時刻） */
+  .attack-card.hf-hit { animation: popIn .38s cubic-bezier(.2,1.6,.4,1), hfCardShake .26s ease-out var(--hit-delay, 2.65s) both; }
+  .attack-card.hf-hit.hf-combo { animation: popIn .38s cubic-bezier(.2,1.6,.4,1), hfCardShakeBig .32s ease-out var(--hit-delay, 2.65s) both; }
+  @keyframes hfCardShake {
+    0% { transform: translate(0,0); } 18% { transform: translate(-7px,3px) rotate(-.5deg); }
+    38% { transform: translate(6px,-3px) rotate(.45deg); } 58% { transform: translate(-4px,2px); }
+    78% { transform: translate(3px,-1px); } 100% { transform: translate(0,0); }
+  }
+  @keyframes hfCardShakeBig {
+    0% { transform: translate(0,0); } 16% { transform: translate(-12px,5px) rotate(-.9deg); }
+    36% { transform: translate(10px,-5px) rotate(.8deg); } 56% { transform: translate(-7px,3px); }
+    76% { transform: translate(4px,-2px); } 100% { transform: translate(0,0); }
+  }
   .type-projectile { position: absolute; z-index: 4; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; border: 5px solid #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-weight: 900; line-height: 1; pointer-events: none; }
   .type-projectile .proj-icon { font-size: 38px; line-height: 1; }
   .type-projectile .proj-label { font-size: 14px; margin-top: 1px; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
@@ -447,7 +467,15 @@
   .attack-hit.pos-left { left: 13%; }
   .attack-hit.pos-right { right: 13%; }
   @keyframes hitPop { 0% { transform: scale(.3) rotate(-16deg); opacity: 0; } 35% { transform: scale(1.35) rotate(8deg); opacity: 1; } 100% { transform: scale(1.05) rotate(0deg); opacity: 0; } }
-  .attack-dmg { position: absolute; top: 16%; z-index: 5; font-size: 54px; font-weight: 900; color: #e11d48; text-shadow: 0 3px 0 #fff; pointer-events: none; animation: dmgUp 1.6s ease calc(var(--hit-delay, 2.65s) + .1s) both; }
+  /* 漫畫風傷害數字：粗體描邊、彈跳放大後上飄；COMBO 更大＋金色發光 */
+  .attack-dmg { position: absolute; top: 16%; z-index: 5; font-size: 58px; font-weight: 900; color: #fff; -webkit-text-stroke: 2px rgba(90,20,0,.85); text-shadow: 0 3px 0 rgba(90,20,0,.55), 0 6px 16px rgba(0,0,0,.35); pointer-events: none; animation: dmgPop 1.15s cubic-bezier(.2,.9,.3,1) calc(var(--hit-delay, 2.65s) + .05s) both; }
+  .attack-dmg.combo { font-size: 76px; color: #ffe27a; text-shadow: 0 3px 0 rgba(120,50,0,.7), 0 0 26px rgba(255,170,0,.95), 0 8px 20px rgba(0,0,0,.4); }
+  @keyframes dmgPop {
+    0% { transform: translateY(10px) scale(.3) rotate(-8deg); opacity: 0; }
+    28% { transform: translateY(-8px) scale(1.25) rotate(2deg); opacity: 1; }
+    50% { transform: translateY(-18px) scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-72px) scale(.96); opacity: 0; }
+  }
   .attack-dmg.pos-left { left: 15%; }
   .attack-dmg.pos-right { right: 15%; }
   /* 答錯：攻擊失敗，防守方跳開閃避，屬性圖示飛過原本的位置落空（不扣血） */
@@ -1814,7 +1842,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .creature-bob,.creature-sleep,.cloud,.star,.zzz,.btn-evolve-ready,.evolve-glow,.cam-scanline,.evo-halo,.evo-rays,.evo-ring,.evo-before,.evo-old-out,.evo-ghost,.evo-after,.evo-star { animation: none !important; }
-    .proj-fly-r,.proj-fly-l,.proj-miss-r,.proj-miss-l,.attack-hit,.attack-dmg,.attack-miss,.attack-puff,.attack-attacker-inner,.attack-defender-inner,.attack-defender-dodge-l,.attack-defender-dodge-r { animation-duration: .01s !important; animation-delay: 0s !important; }
+    .proj-fly-r,.proj-fly-l,.proj-miss-r,.proj-miss-l,.attack-hit,.attack-dmg,.attack-miss,.attack-puff,.attack-attacker-inner,.attack-defender-inner,.attack-defender-dodge-l,.attack-defender-dodge-r,.attack-card.hf-hit,.attack-card.hf-hit.hf-combo { animation-duration: .01s !important; animation-delay: 0s !important; }
   }
   /* ============================================================
      高度穩定修正：iPad/iPhone Safari 切去其他分頁或 App 再回來時，
@@ -4504,6 +4532,82 @@ function beep(freq, dur = 0.14, delay = 0, type = "sine") {
     osc.stop(t + dur);
   } catch (e) {}
 }
+/* 打擊感合成音效（階段2）：疊在原招式音效上，蓄力上升／破風／命中重擊／COMBO 清脆音。
+   共用 audioCtx，失敗安靜跳過，不影響原音效與 BGM。 */
+function hfNoiseBuf() {
+  var b = audioCtx.createBuffer(1, audioCtx.sampleRate * .6, audioCtx.sampleRate);
+  var d = b.getChannelData(0);
+  for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+function hfCtx() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext);
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  } catch (e) { return null; }
+}
+var hitSfx = {
+  charge: function () {
+    var ac = hfCtx(); if (!ac) return;
+    try {
+      var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(170, t);
+      o.frequency.exponentialRampToValueAtTime(760, t + .24);
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.06, t + .2);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .27);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .3);
+    } catch (e) {}
+  },
+  whoosh: function () {
+    var ac = hfCtx(); if (!ac) return;
+    try {
+      var t = ac.currentTime, src = ac.createBufferSource(); src.buffer = hfNoiseBuf();
+      var f = ac.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.1;
+      f.frequency.setValueAtTime(420, t);
+      f.frequency.exponentialRampToValueAtTime(2600, t + .22);
+      var g = ac.createGain();
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.13, t + .1);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+      src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t); src.stop(t + .32);
+    } catch (e) {}
+  },
+  impact: function (big) {
+    var ac = hfCtx(); if (!ac) return;
+    try {
+      var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(big ? 190 : 150, t);
+      o.frequency.exponentialRampToValueAtTime(42, t + .2);
+      g.gain.setValueAtTime(big ? .42 : .3, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .26);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .28);
+      var src = ac.createBufferSource(); src.buffer = hfNoiseBuf();
+      var f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+      var ng = ac.createGain();
+      ng.gain.setValueAtTime(.18, t);
+      ng.gain.exponentialRampToValueAtTime(.0001, t + .14);
+      src.connect(f); f.connect(ng); ng.connect(ac.destination); src.start(t); src.stop(t + .16);
+    } catch (e) {}
+  },
+  combo: function () {
+    var ac = hfCtx(); if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      [1318.5, 1760].forEach(function (fr, i) {
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.value = fr;
+        g.gain.setValueAtTime(.0001, t + i * .07);
+        g.gain.exponentialRampToValueAtTime(.12, t + i * .07 + .02);
+        g.gain.exponentialRampToValueAtTime(.0001, t + i * .07 + .3);
+        o.connect(g).connect(ac.destination); o.start(t + i * .07); o.stop(t + i * .07 + .32);
+      });
+    } catch (e) {}
+  }
+};
 var sfx = {
   tap: () => beep(660, 0.08),
   correct: () => {
@@ -9883,7 +9987,7 @@ function moveTiming(entry) {
 }
 /* 特效引擎：預覽頁的繪製程式原樣搬入（招式本體獵人墨線、🔥飄逸尾巴火焰、
    短手臂屬性色拳頭、燕返三隻燕子、勇鳥附圖老鷹＋螺旋氣流、逆鱗神龍後方
-   出現消失＋尾巴迴旋鞭擊、大字爆炎正楷「大」邊緣淡出、衝浪彎曲浪身等）。
+   出現消失＋尾巴迴旋鞭擊、大字爆炎火焰捏成「大」貼地劃過＋焦痕＋蕈狀雲（字心滑順版）、衝浪彎曲浪身等）。
    預覽頁假設攻擊者在左、防守者在右；遊戲右邊攻擊時整場水平鏡像，
    出招者/防守者本體是 DOM 圖片，依 attackerPos 的位移同步移動
    （衝撞類招式真的衝過去、泰山壓頂跳過去壓、精神強念防守者浮起）。 */
@@ -9970,6 +10074,11 @@ function attackerPos(entry, t, ax, ay, tx, ty, u) {
     var cx2 = lerp(lerp(ax, tx - 88 * u, dash), ax, retreat);
     var punchBob = t > 0.32 && t < 0.8 ? Math.abs(Math.sin(t * Math.PI * 9)) * 16 * u : 0;
     return { x: cx2 + punchBob, y: ay - (t > 0.32 && t < 0.8 ? Math.abs(Math.cos(t * Math.PI * 9)) * 7 * u : 0) };
+  }
+  if (entry.effect === "fireblast5") {
+    /* 大字爆炎：起手往前一躍，把火焰往地面推出去，之後留在原地看它劃過去 */
+    var fbLaunch = Math.sin(phase(t, 0.02, 0.34) * Math.PI);
+    return { x: ax + fbLaunch * 15 * u, y: ay - fbLaunch * 7 * u };
   }
   if (entry.effect === "surf2" || entry.effect === "surf3" || entry.effect === "surf4" || entry.effect === "surf5") {
     var ride = Math.sin(phase(t, 0.05, 0.85) * Math.PI);
@@ -10445,6 +10554,336 @@ function drawKaiDa(x, y, size, alpha, elapsed, mode) {
     ctx.shadowBlur = 0;
   }
   ctx.restore();
+}
+
+/* 大字爆炎（地面劃過版）的火「大」：本體就是把火焰圖案捏成一個「大」字——
+   每道筆劃都是一條火焰身體（外焰深橘、往內橘、黃、焰心，同一套火焰配色），
+   筆劃邊緣起伏成飄逸焰尾沿著外圍走，筆劃末端收成上捲的焰尾尖，
+   不另外貼小火焰、沒有字體外框。
+   baseY 是字腳（貼地面處）；squash 小＝壓扁貼地，lean 大＝字頂往後拖。 */
+function drawGroundFlameDa(cx, baseY, size, alpha, elapsed, squash, lean) {
+  if (alpha <= 0.01 || size <= 2) return;
+  function flick(seed, speed) {
+    return Math.sin((elapsed || 0) * (speed || 0.02) + seed * 2.39);
+  }
+  /* 筆劃骨架（正規化座標：字腳 y=0、字頂 y=-2、橫劃 y=-1.38；
+     豎劃只到字心就收進撇捺根部，不往下伸出突出的一根） */
+  var segs = [
+    [-0.92, -1.38, 0.92, -1.38],
+    [0, -2, 0, -1.34],
+    [0, -1.38, -1, 0],
+    [0, -1.38, 1, 0]
+  ];
+  function pt(nx, ny, seed) {
+    return [
+      cx + (nx + lean * ny) * size + flick(seed, 0.023) * size * 0.022,
+      baseY + ny * size * squash + flick(seed + 7, 0.019) * size * 0.018
+    ];
+  }
+  /* 腳下火光，貼著地面暈開 */
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  var glow = ctx.createRadialGradient(cx, baseY, size * 0.1, cx, baseY, size * 1.45);
+  glow.addColorStop(0, "rgba(255,150,40," + 0.34 * alpha + ")");
+  glow.addColorStop(0.55, "rgba(230,74,25," + 0.16 * alpha + ")");
+  glow.addColorStop(1, "rgba(230,74,25,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY, size * 1.45, size * 0.3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  /* 火焰本體捏成的「大」：每道筆劃是一條火焰帶，
+     中心線沿筆劃走、寬度像火焰一樣中段飽滿、末端收尖，
+     兩側邊緣被行進的波浪推成起伏的焰尾，外圍的波峰拉得更長 */
+  function segCenter(si, q) {
+    var nx, ny;
+    if (si === 0) { /* 橫劃：兩端上捲成焰尾尖 */
+      nx = lerp(-1.04, 1.04, q);
+      ny = -1.38 - 0.15 * Math.pow(Math.abs(q - 0.5) * 2, 2.5);
+    } else if (si === 1) { /* 豎劃：字頂往後拖出 S 形焰尾尖，末端收在字心（橫劃與撇捺交會處），不往下突出 */
+      nx = -0.13 * Math.pow(1 - q, 2.2) +
+           flick(21, 0.021) * 0.045 * Math.pow(1 - q, 2);
+      ny = lerp(-2.24, -1.34, q);
+    } else { /* 撇捺：字腳往外貼地舔出去收尖 */
+      var dir = si === 2 ? -1 : 1;
+      nx = lerp(-dir * 0.02, dir * 1.14, q);
+      ny = lerp(-1.42, 0.03, q) - Math.sin(q * Math.PI) * 0.05;
+    }
+    /* 越高處被風吹得越晃 */
+    nx += Math.sin((elapsed || 0) * 0.02 + ny * 2.1) * 0.02 * (-ny / 2);
+    return pt(nx, ny, si * 3 + 3);
+  }
+  function segHalfWidth(si, q) {
+    var base = size * 0.19;
+    var profile;
+    if (si === 0) {
+      /* 橫劃寬度做成平台形，中段不再鼓出一顆往下垂的肚子 */
+      profile = Math.min(1, Math.pow(Math.sin(Math.PI * clamp(q, 0.001, 0.999)), 0.55) * 1.18);
+    } else if (si === 1) {
+      /* 豎劃末端滑順收窄，融進字心，不留鈍頭往下凸 */
+      profile = Math.pow(clamp(q / 0.38, 0, 1), 0.6) * (1 - 0.62 * phase(q, 0.78, 1));
+    } else {
+      profile = (0.55 + 0.45 * Math.pow(Math.sin(Math.PI * clamp(q * 0.92, 0, 1)), 0.7)) *
+                (1 - phase(q, 0.86, 1) * 0.94);
+    }
+    return base * profile;
+  }
+  var daCenter = pt(0, -1.05, 99);
+  function flameRibbon(si, widthScale, dy, qShrink) {
+    var steps = 30;
+    var left = [], right = [];
+    for (var i = 0; i <= steps; i++) {
+      var q = lerp(qShrink, 1 - qShrink, i / steps);
+      var c = segCenter(si, q);
+      var cA = segCenter(si, clamp(q - 0.02, 0, 1));
+      var cB = segCenter(si, clamp(q + 0.02, 0, 1));
+      var dx = cB[0] - cA[0], dyv = cB[1] - cA[1];
+      var len = Math.hypot(dx, dyv) || 1;
+      dx /= len; dyv /= len;
+      var w = segHalfWidth(si, q) * widthScale;
+      [-1, 1].forEach(function (side) {
+        var ox = -dyv * side, oy = dx * side;
+        var dotN = ((c[0] - daCenter[0]) / size) * ox +
+                   ((c[1] - daCenter[1]) / size) * oy;
+        var outward = dotN > -0.12;
+        /* 邊緣波浪：波峰就是沿外圍走的焰尾，只長在外圍；
+           朝字心內側（橫劃下緣、撇捺內緣）不起焰刺，邊緣保持滑順，
+           放大後中間不會再往下凸出尖角 */
+        var wave = 1 + (outward ? 0.16 : 0.04) *
+                   Math.sin(q * 22 - (elapsed || 0) * 0.028 +
+                            si * 3.1 + (side > 0 ? 0 : 2.2));
+        var lick = (outward ? 0.7 : 0) *
+                   Math.pow(Math.max(0, Math.sin(q * 13 - (elapsed || 0) * 0.022 +
+                                                 si * 5.3 + (side > 0 ? 1.3 : 4.1))), 5);
+        var wSide = w * (wave + lick);
+        /* 橫劃下緣靠中間壓平：下緣是一條滑順的弧，不往下垂成肚子 */
+        if (si === 0 && oy > 0) {
+          wSide *= 0.58 + 0.42 * Math.pow(Math.abs(q - 0.5) * 2, 1.4);
+        }
+        var ex = c[0] + ox * wSide;
+        var ey = Math.min(c[1] + dy + oy * wSide, baseY + size * 0.05);
+        (side > 0 ? left : right).push([ex, ey]);
+      });
+    }
+    /* 用二次曲線過中點連邊，筆劃輪廓是滑順的曲線，沒有折角尖點 */
+    var outline = left.concat(right.slice().reverse());
+    var lastP = outline[outline.length - 1];
+    ctx.beginPath();
+    ctx.moveTo((lastP[0] + outline[0][0]) / 2, (lastP[1] + outline[0][1]) / 2);
+    for (var j = 0; j < outline.length; j++) {
+      var pnt = outline[j];
+      var nxt = outline[(j + 1) % outline.length];
+      ctx.quadraticCurveTo(pnt[0], pnt[1],
+                           (pnt[0] + nxt[0]) / 2, (pnt[1] + nxt[1]) / 2);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  /* 本體外的一層火光暈 */
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.fillStyle = "rgba(255,106,26," + (0.1 * alpha) + ")";
+  ctx.shadowColor = "#ff7a1a";
+  ctx.shadowBlur = size * 0.34;
+  segs.forEach(function (seg, si) { flameRibbon(si, 1.3, 0, 0); });
+  ctx.restore();
+  /* 火焰四層：外焰→中焰→內焰→焰心，內層往下沉、略縮短，
+     上緣留外焰色，就是火焰圖案的層次感 */
+  ctx.save();
+  ctx.lineJoin = "round";
+  [[1, "#e64a19", 0, 0, 0.96],
+   [0.78, "#ff8a24", 0.02, 0.04, 0.97],
+   [0.55, "#ffd23f", 0.04, 0.08, 0.97],
+   [0.34, "#fff3ae", 0.055, 0.13, 0.92]].forEach(function (layer, li) {
+    ctx.globalAlpha = alpha * layer[4];
+    ctx.fillStyle = layer[1];
+    ctx.shadowColor = "#ff7a1a";
+    ctx.shadowBlur = li === 0 ? size * 0.07 : 0;
+    segs.forEach(function (seg, si) {
+      flameRibbon(si, layer[0], layer[2] * size, layer[3]);
+    });
+  });
+  ctx.restore();
+  /* 往後上方飄的火星 */
+  for (var ei = 0; ei < 10; ei++) {
+    var eq = (rand(ei + 201) + (elapsed || 0) * 0.00042 * (0.7 + rand(ei + 231))) % 1;
+    star(cx + (rand(ei + 261) - 0.5) * size * 1.9 - eq * size * 0.4,
+         baseY - eq * size * 1.7 * squash,
+         size * (0.032 + rand(ei + 291) * 0.03),
+         ei + (elapsed || 0) * 0.004, "#ffd23f", alpha * (1 - eq) * 0.75);
+  }
+}
+
+function mixRgb(c1, c2, q) {
+  var a = hexRgb(c1), b = hexRgb(c2);
+  return [Math.round(lerp(a[0], b[0], q)),
+          Math.round(lerp(a[1], b[1], q)),
+          Math.round(lerp(a[2], b[2], q))];
+}
+function rgbCss(c, a) {
+  return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+}
+
+/* 爆炸後的蕈狀雲：火球先衝成雲柱，雲蓋在上方捲開擴大，
+   顏色由火橘慢慢冷卻成煙灰，底下塵環貼地擴散，最後整朵淡掉。
+   p = 命中後進度 0~1，baseY 是爆炸點的地面 */
+function drawMushroomCloud(cx, baseY, p, elapsed, u) {
+  if (p <= 0 || p >= 1) return;
+  var rise = easeOut(phase(p, 0, 0.5));
+  var spread = easeOut(phase(p, 0.04, 0.62));
+  var heat = 1 - phase(p, 0.04, 0.46);
+  var fade = 1 - phase(p, 0.62, 0.98);
+  var capY = baseY - lerp(30, 112, rise) * u - phase(p, 0.5, 1) * 14 * u;
+  var capW = lerp(28, 96, spread) * u;
+  var capH = capW * 0.5;
+  var stemTopY = capY + capH * 0.38;
+
+  function puff(x, y, r, alpha, heatBias) {
+    if (r <= 1 || alpha <= 0.01) return;
+    var h = clamp(heat + (heatBias || 0), 0, 1);
+    var a = clamp(alpha, 0, 1);
+    var mid = mixRgb("#7e8894", "#ff8a24", h);
+    var hi = mid.map(function (v) { return Math.round(lerp(v, 255, 0.36)); });
+    var lo = mid.map(function (v) { return Math.round(lerp(v, 18, 0.4)); });
+    var g = ctx.createRadialGradient(x - r * 0.18, y - r * 0.24, r * 0.1, x, y, r);
+    g.addColorStop(0, rgbCss(hi, a));
+    g.addColorStop(0.45, rgbCss(mid, a));
+    g.addColorStop(0.85, rgbCss(lo, a * 0.92));
+    g.addColorStop(1, rgbCss(lo, a * 0.78));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /* 底下塵環：貼地往兩邊捲出去，退得比雲快 */
+  var dustA = fade * (1 - phase(p, 0.45, 0.85));
+  if (dustA > 0.02) {
+    [-1, 1].forEach(function (side) {
+      for (var di = 0; di < 5; di++) {
+        var dq = di / 4;
+        var dx = cx + side * lerp(16, capW * 1.3, spread) * (0.3 + 0.7 * dq);
+        var dy = baseY - 3 * u - Math.sin(dq * Math.PI) * 7 * u;
+        ctx.save();
+        ctx.fillStyle = "rgba(196,170,132," + (0.3 * dustA * (1 - dq * 0.45)) + ")";
+        ctx.beginPath();
+        ctx.ellipse(dx, dy, (13 + dq * 20) * u * (0.55 + spread * 0.65),
+                    (5 + dq * 7) * u, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        puff(dx, dy - 5 * u, (8 + dq * 11) * u * (0.55 + spread * 0.6),
+             0.5 * dustA * (1 - dq * 0.4), -0.85);
+      }
+    });
+  }
+
+  /* 雲柱：由地面衝上雲蓋，腰部收窄、往上 flare 進雲蓋 */
+  var stemBaseR = lerp(15, 27, spread) * u;
+  for (var si = 0; si < 14; si++) {
+    var sq = si / 13;
+    var sy = lerp(baseY - 5 * u, stemTopY, sq);
+    var sx = cx + Math.sin(sq * 5 + (elapsed || 0) * 0.004) * 4 * u * (1 - sq * 0.5) +
+             (rand(si * 3 + 7) - 0.5) * 6 * u;
+    var sr = lerp(stemBaseR, capW * 0.36, Math.pow(sq, 1.6)) *
+             (1 - 0.22 * Math.sin(sq * Math.PI));
+    puff(sx, sy, sr, fade * (0.58 + 0.32 * sq), 0.18 * (1 - sq) - 0.08);
+  }
+  /* 雲柱中心的火光（冷卻後消失） */
+  if (heat > 0.03) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var stemGlow = ctx.createRadialGradient(cx, (baseY + stemTopY) / 2, 4,
+                                            cx, (baseY + stemTopY) / 2,
+                                            Math.max(20 * u, (baseY - stemTopY) * 0.62));
+    stemGlow.addColorStop(0, "rgba(255,190,70," + (0.5 * heat * fade) + ")");
+    stemGlow.addColorStop(0.55, "rgba(255,106,26," + (0.28 * heat * fade) + ")");
+    stemGlow.addColorStop(1, "rgba(255,106,26,0)");
+    ctx.fillStyle = stemGlow;
+    ctx.beginPath();
+    ctx.ellipse(cx, (baseY + stemTopY) / 2, stemBaseR * 1.5,
+                Math.max(16 * u, (baseY - stemTopY) * 0.58), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* 雲蓋下緣陰影＋餘熱（下緣最晚冷卻） */
+  ctx.save();
+  ctx.fillStyle = rgbCss(mixRgb("#3c434d", "#8a2b0e", heat), 0.5 * fade);
+  ctx.beginPath();
+  ctx.ellipse(cx, capY + capH * 0.44, capW * 0.84, capH * 0.34, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (heat > 0.03) {
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = "rgba(255,140,40," + (0.34 * heat * fade) + ")";
+    ctx.beginPath();
+    ctx.ellipse(cx, capY + capH * 0.4, capW * 0.62, capH * 0.26, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  /* 雲蓋內層填滿 */
+  for (var ci = 0; ci < 7; ci++) {
+    var cq = ci / 6;
+    puff(cx + (cq - 0.5) * capW * 1.15,
+         capY + capH * 0.08 + (rand(ci * 5 + 13) - 0.5) * capH * 0.3,
+         capW * (0.3 + rand(ci * 7 + 19) * 0.09), fade * 0.9, -0.05);
+  }
+  /* 雲蓋外圈捲雲：邊緣的雲團往外下方捲，是蕈狀雲的招牌形狀 */
+  var roll = phase(p, 0.25, 0.85);
+  for (var bi = 0; bi < 13; bi++) {
+    var ba = Math.PI * (bi / 12);
+    var bEdge = 1 - Math.sin(ba);
+    var bx = cx + Math.cos(ba) * capW * 0.72 +
+             Math.sign(Math.cos(ba)) * roll * capW * 0.09 * bEdge;
+    var by = capY - Math.sin(ba) * capH * 0.62 + capH * 0.2 +
+             roll * capH * 0.38 * bEdge;
+    var br = capW * (0.26 + rand(bi * 11 + 23) * 0.1) * (0.78 + 0.4 * Math.sin(ba));
+    puff(bx, by, br, fade * 0.94, -0.22 * Math.sin(ba) + 0.12 * bEdge);
+  }
+  /* 雲蓋頂往上飄的煙 */
+  var wispA = fade * phase(p, 0.35, 0.7);
+  if (wispA > 0.02) {
+    for (var wi = 0; wi < 5; wi++) {
+      var wq = (rand(wi * 13 + 31) + p * 0.7) % 1;
+      puff(cx + (rand(wi * 17 + 37) - 0.5) * capW * 0.9,
+           capY - capH * 0.55 - wq * 42 * u,
+           (9 + wq * 17) * u, 0.34 * wispA * (1 - wq), -1);
+    }
+  }
+
+  /* 命中瞬間的閃光 */
+  if (p < 0.22) {
+    var fp = p / 0.22;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var flash = ctx.createRadialGradient(cx, baseY - 34 * u, 2,
+                                         cx, baseY - 34 * u, lerp(24, 96, easeOut(fp)) * u);
+    flash.addColorStop(0, "rgba(255,250,220," + (0.9 * (1 - fp)) + ")");
+    flash.addColorStop(0.45, "rgba(255,190,70," + (0.55 * (1 - fp)) + ")");
+    flash.addColorStop(1, "rgba(255,106,26,0)");
+    ctx.fillStyle = flash;
+    ctx.beginPath();
+    ctx.arc(cx, baseY - 34 * u, lerp(24, 96, easeOut(fp)) * u, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* 噴飛的火星與碎屑，劃出弧線落下 */
+  for (var ei = 0; ei < 16; ei++) {
+    var ea = rand(ei * 7 + 43) * Math.PI * 2;
+    var ev = (0.4 + rand(ei * 11 + 47)) * 150 * u;
+    var ex = cx + Math.cos(ea) * ev * easeOut(p);
+    var ey = baseY - 26 * u + Math.sin(ea) * ev * 0.72 * easeOut(p) +
+             p * p * 120 * u;
+    ctx.save();
+    ctx.globalAlpha = (1 - p) * (0.35 + 0.65 * heat);
+    ctx.fillStyle = ei % 3 ? "#ffb02e" : "#5a4632";
+    ctx.beginPath();
+    ctx.arc(ex, Math.min(ey, baseY + 6 * u), (1.8 + rand(ei + 53) * 2.4) * u,
+            0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 function ring(x, y, rx, ry, color, alpha, width) {
@@ -12956,50 +13395,96 @@ function drawEffect(entry, t, elapsed, layer, ax, ay, tx, ty, u, groundY) {
       ctx.fill();
     }
   } else if (e === "fireblast5") {
-    /* 大字爆炎：正楷體「大」整字燃燒飛過去 */
-    var fb5Travel = easeInOut(phase(t, 0.1, 0.55));
-    var fb5X = lerp(ax + 58 * u, tx, fb5Travel);
-    var fb5Y = lerp(ay - 26 * u, ty - 6 * u, fb5Travel) - Math.sin(fb5Travel * Math.PI) * 22 * u;
-    var fb5S = (34 + fb5Travel * 56) * u;
-    if (t < 0.68) {
-      /* 尾隨小火焰（🔥 形，非長條） */
-      for (var fb5i = 0; fb5i < 5; fb5i++) {
-        flameEmoji(fb5X - fb5S * 0.95 - fb5i * 34 * u * fb5Travel,
-                   fb5Y + Math.sin(elapsed * 0.03 + fb5i * 2.2) * 20 * u,
-                   (26 - fb5i * 3.6) * u * (0.4 + fb5Travel * 0.6), -1.12,
-                   0.85 - fb5i * 0.15, elapsed, fb5i + 2);
-      }
-      /* 字邊火舌在字後方，不遮字形 */
-      [[-0.92, -0.62], [0.92, -0.62], [-1.02, 0.55], [1.02, 0.55], [0, -1.08]].forEach(function (fp5, fpi5) {
-        flameEmoji(fb5X + fp5[0] * fb5S, fb5Y + fp5[1] * fb5S, fb5S * 0.34,
-                   Math.sin(elapsed * 0.025 + fpi5 * 1.9) * 0.3, 0.92, elapsed, fpi5);
-      });
+    /* 大字爆炎（地面劃過版）：火焰從出招者腳邊貼著地面劃向對手，
+       隱約成「大」形、邊劃邊慢慢變大，整字外圍拖著微微焰尾；
+       劃過的地面留下燒焦痕跡，打到對手瞬間消失、炸成蕈狀雲 */
+    var fb5P = phase(t, 0.05, 0.55);
+    var fb5StartX = ax + 38 * u;
+    var fb5X = lerp(fb5StartX, tx, easeInOut(fb5P));
+    var fb5BaseY = groundY + 17 * u; /* 字腳全程貼著地面 */
+    var fb5S = (19 + 73 * Math.pow(fb5P, 0.85)) * u; /* 慢慢變大 */
+    var fb5Squash = lerp(0.56, 0.96, fb5P); /* 起手壓扁貼地，劃過去才立起來 */
+    var fb5Lean = lerp(0.32, 0.1, fb5P); /* 字頂往後拖，劃到對手前才回正 */
+    var fb5In = phase(t, 0.015, 0.13);
+    var fb5Boom = phase(t, 0.55, 1);
+    /* 地面燒焦痕跡：火頭劃到哪、焦痕留到哪，越劃越寬；
+       命中後整條留著不退，只有裂縫裡的餘燼慢慢冷卻 */
+    var fb5HeadX = t < 0.55 ? fb5X : tx;
+    if (fb5HeadX > fb5StartX + 4 * u) {
+      var fb5Cool = 1 - 0.6 * fb5Boom;
       ctx.save();
-      ctx.translate(fb5X, fb5Y);
-      ctx.rotate(Math.sin(elapsed * 0.011) * 0.035);
-      ctx.translate(-fb5X, -fb5Y);
-      drawKaiDa(fb5X, fb5Y, fb5S, 1, elapsed, entry.isOld ? "plain" : "fade");
+      for (var fb5i = 0; fb5i <= 30; fb5i++) {
+        var fb5q = fb5i / 30;
+        var fb5sx = lerp(fb5StartX, fb5HeadX, fb5q);
+        var fb5Along = (fb5sx - fb5StartX) / Math.max(1, tx - fb5StartX);
+        var fb5Half = lerp(5.5, 18, Math.pow(fb5Along, 0.8)) * u;
+        var fb5Jitter = (rand(fb5i * 3 + 17) - 0.5) * 3 * u;
+        ctx.fillStyle = "rgba(16,9,7," + (0.42 + 0.34 * fb5Along) + ")";
+        ctx.beginPath();
+        ctx.ellipse(fb5sx, fb5BaseY + 3 * u + fb5Jitter * 0.4,
+                    fb5Half * 1.5, fb5Half * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(5,3,3," + (0.36 + 0.36 * fb5Along) + ")";
+        ctx.beginPath();
+        ctx.ellipse(fb5sx, fb5BaseY + 3 * u + fb5Jitter * 0.3,
+                    fb5Half * 0.95, fb5Half * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      /* 焦痕裂縫裡的餘燼：越靠近火頭越亮 */
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+      for (var fb5c = 0; fb5c < 26; fb5c++) {
+        var fb5cx = lerp(fb5StartX + 6 * u, fb5HeadX, fb5c / 25);
+        var fb5cAlong = (fb5cx - fb5StartX) / Math.max(1, tx - fb5StartX);
+        var fb5Recent = clamp(1 - (fb5HeadX - fb5cx) / (260 * u), 0.15, 1);
+        var fb5Glow = fb5Recent * fb5Cool *
+                      (0.55 + 0.45 * Math.sin(elapsed * 0.02 + fb5c * 2.3));
+        if (fb5Glow <= 0.03) continue;
+        ctx.strokeStyle = "rgba(255," + Math.round(90 + 70 * fb5Glow) +
+                          ",26," + (0.5 * fb5Glow) + ")";
+        ctx.lineWidth = (1.6 + 2.2 * fb5cAlong) * u;
+        var fb5cy = fb5BaseY + 3 * u + (rand(fb5c * 5 + 29) - 0.5) * 7 * u;
+        ctx.beginPath();
+        ctx.moveTo(fb5cx - 7 * u, fb5cy);
+        ctx.lineTo(fb5cx + (rand(fb5c + 41) - 0.5) * 6 * u,
+                   fb5cy + (rand(fb5c + 53) - 0.5) * 5 * u);
+        ctx.lineTo(fb5cx + 8 * u, fb5cy + (rand(fb5c + 67) - 0.5) * 4 * u);
+        ctx.stroke();
+      }
+      /* 散落的灰燼與火星點 */
+      for (var fb5a2 = 0; fb5a2 < 22; fb5a2++) {
+        var fb5ax = lerp(fb5StartX, fb5HeadX, rand(fb5a2 * 7 + 71));
+        var fb5aAlong = (fb5ax - fb5StartX) / Math.max(1, tx - fb5StartX);
+        var fb5ay = fb5BaseY + 3 * u +
+                    (rand(fb5a2 * 11 + 83) - 0.5) * lerp(6, 20, fb5aAlong) * u;
+        ctx.fillStyle = fb5a2 % 3
+          ? "rgba(255,140,40," + (0.35 * fb5Cool * (0.5 + rand(fb5a2 + 97) * 0.5)) + ")"
+          : "rgba(200,190,175,0.4)";
+        ctx.beginPath();
+        ctx.arc(fb5ax, fb5ay, (1.3 + rand(fb5a2 + 103) * 1.8) * u, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
-    var fb5Boom = phase(t, 0.55, 1);
+    if (t < 0.55) {
+      drawGroundFlameDa(fb5X, fb5BaseY, fb5S, fb5In, elapsed, fb5Squash, fb5Lean);
+    }
     if (fb5Boom > 0) {
-      if (fb5Boom < 0.6) drawKaiDa(tx, ty - 6 * u, fb5S * (1 + fb5Boom * 1.1), Math.pow(1 - fb5Boom / 0.6, 1.4), elapsed, entry.isOld ? "plain" : "fade");
+      /* 打到瞬間「大」直接消失，只剩爆炸蕈狀雲 */
       concentrationLines(tx, ty, 86 * u, Math.max(W, H) * 0.66, 44,
-                         "rgba(255,190,90,0.95)", 0.5 * Math.sin(Math.min(fb5Boom / 0.6, 1) * Math.PI), 23);
-      impactBurst(tx, ty, (44 + fb5Boom * 84) * u, "#ffb02e", 0.92 * (1 - fb5Boom * 0.55), fb5Boom * 1.3);
-      ring(tx, ty, (28 + fb5Boom * 132) * u, (28 + fb5Boom * 132) * u, "#ffb02e", 0.85 * (1 - fb5Boom), 8 * u);
-      for (var fb5k = 0; fb5k < 12; fb5k++) {
-        var fb5a = rand(fb5k + 6) * Math.PI * 2;
-        var fb5d = easeOut(fb5Boom) * (48 + rand(fb5k + 26) * 104) * u;
-        flameEmoji(tx + Math.cos(fb5a) * fb5d, ty + Math.sin(fb5a) * fb5d * 0.8 - fb5Boom * 48 * u,
-                   (20 + rand(fb5k + 46) * 18) * u, Math.sin(elapsed * 0.014 + fb5k) * 0.4,
-                   (1 - fb5Boom) * 0.95, elapsed, fb5k);
-      }
-      burst(tx, ty, fb5Boom, "#ffd23f", 22, 134 * u, 10 * u, "star");
-      ctx.fillStyle = "rgba(60,32,18," + (0.5 * (1 - fb5Boom * 0.5)) + ")";
+                         "rgba(255,190,90,0.95)",
+                         0.3 * Math.sin(Math.min(fb5Boom / 0.45, 1) * Math.PI), 23);
+      /* 爆炸中心的焦坑，跟焦痕一樣留著 */
+      ctx.fillStyle = "rgba(10,6,5,0.55)";
       ctx.beginPath();
-      ctx.ellipse(tx, groundY + 20 * u, (36 + fb5Boom * 54) * u, (8 + fb5Boom * 11) * u, 0, 0, Math.PI * 2);
+      ctx.ellipse(tx, groundY + 20 * u, (34 + fb5Boom * 46) * u,
+                  (8 + fb5Boom * 10) * u, 0, 0, Math.PI * 2);
       ctx.fill();
+      /* 衝擊波貼著地面擴散成扁環 */
+      ring(tx, fb5BaseY, (30 + fb5Boom * 138) * u, (9 + fb5Boom * 38) * u,
+           "#ffb02e", 0.8 * (1 - phase(fb5Boom, 0, 0.55)), 8 * u);
+      drawMushroomCloud(tx, fb5BaseY + 4 * u, fb5Boom, elapsed, u);
+      burst(tx, ty, phase(fb5Boom, 0, 0.6), "#ffd23f", 18, 120 * u, 9 * u, "star");
     }
   } else if (e === "darkestlariat") {
     /* DD金勾臂：旋轉黑紅龍捲＋伸直雙臂橫掃 */
@@ -14517,7 +15002,61 @@ function drawFistVariant(kind, x, y, s, angle, color, alpha, elapsed, pop) {
     if (fistImg.complete && fistImg.naturalWidth && !Object.keys(fistTinted).length) buildFistTints();
     if (dragonImg.complete && dragonImg.naturalWidth && !dragonTop) buildDragonTop();
   }
-  function drawMoveScene(entry, t, elapsed, mode, onPos) {
+  /* 打擊感演出層（階段2整合，54 招共用，依屬性色 entry.color）：
+     蓄力聚氣光點往攻擊者收攏 → 命中瞬間星芒＋衝擊波光圈＋粒子爆發。
+     全部用確定性 rand(seed)，同一招每次演出一致、不閃爍。 */
+  function drawHitFeel(entry, t, imp, mode, combo, ax, ay, tx, ty, u) {
+    var color = entry.color || "#f59e0b";
+    if (t < imp) {
+      /* 聚氣：光點從四周往攻擊者身上收，越接近命中越密 */
+      var cp = phase(t, 0, imp), n = combo ? 34 : 26;
+      for (var i = 0; i < n; i++) {
+        var cyc = (cp * 1.7 + rand(i * 3.1)) % 1;
+        var ang = rand(i * 7.7) * Math.PI * 2;
+        var dist = (1 - cyc) * (120 + rand(i * 5.3) * 90) * u;
+        var px = ax + Math.cos(ang) * dist, py = ay - 14 * u + Math.sin(ang) * dist * 0.72;
+        ctx.globalAlpha = Math.sin(cyc * Math.PI) * (0.35 + 0.6 * cp);
+        ctx.fillStyle = i % 3 ? color : "#ffffff";
+        ctx.beginPath(); ctx.arc(px, py, (2 + rand(i * 9.1) * 3.4) * u, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
+    if (mode !== "hit") return;
+    var hp = phase(t, imp, imp + 0.3);
+    if (hp <= 0 || hp >= 1) return;
+    var big = combo ? 1.35 : 1, hx = tx, hy = ty - 6 * u;
+    /* 星芒（命中頭 40%） */
+    if (hp < 0.4) {
+      var sr = (86 * big * u) * (0.6 + hp), sa = 1 - hp / 0.4;
+      ctx.save(); ctx.translate(hx, hy); ctx.globalAlpha = sa;
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = color; ctx.lineWidth = 3 * u;
+      ctx.beginPath();
+      for (var j = 0; j < 12; j++) {
+        var a2 = j / 12 * Math.PI * 2, rad = j % 2 ? sr * 0.42 : sr;
+        if (j === 0) ctx.moveTo(Math.cos(a2) * rad, Math.sin(a2) * rad);
+        else ctx.lineTo(Math.cos(a2) * rad, Math.sin(a2) * rad);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    /* 衝擊波光圈 */
+    ctx.globalAlpha = (1 - hp) * 0.8;
+    ctx.strokeStyle = color; ctx.lineWidth = (combo ? 7 : 5) * u;
+    ctx.beginPath(); ctx.arc(hx, hy, (14 + hp * 150 * big) * u, 0, Math.PI * 2); ctx.stroke();
+    /* 粒子爆發：屬性色火花＋白點，帶重力下墜 */
+    var pn = combo ? 48 : 34;
+    for (var k = 0; k < pn; k++) {
+      var pa = rand(k * 4.3) * Math.PI * 2, pv = (0.35 + rand(k * 6.9)) * 190 * big * u;
+      var life = 0.55 + rand(k * 2.7) * 0.45, lt = Math.min(1, hp / life);
+      var gx = hx + Math.cos(pa) * pv * lt * (1 - lt * 0.35);
+      var gy = hy + Math.sin(pa) * pv * lt * (1 - lt * 0.35) + 90 * u * lt * lt;
+      ctx.globalAlpha = (1 - lt) * 0.95;
+      ctx.fillStyle = k % 3 ? color : "#ffffff";
+      ctx.beginPath(); ctx.arc(gx, gy, (2.4 + rand(k * 8.5) * 4.6) * u * (1 - lt * 0.5), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawMoveScene(entry, t, elapsed, mode, onPos, combo) {
     if (!W) return;
     fxElapsed = elapsed || 0;
     var groundY = H * 0.74;
@@ -14535,16 +15074,26 @@ function drawFistVariant(kind, x, y, s, angle, color, alpha, elapsed, pop) {
       ? Math.sin(elapsed * 0.075) * 5 * (1 - targetHit / 0.55) : 0;
     var levitate = mode === "hit" && entry.effect === "psychic"
       ? Math.sin(t * Math.PI) * -18 * u : 0;
+    /* 打擊感：命中後防守者被往後推（彈跳曲線，與 CSS 閃白同步） */
+    var imp = impactAt(entry);
+    var knock = mode === "hit"
+      ? Math.sin(clamp(phase(t, imp, imp + 0.3), 0, 1) * Math.PI) * (combo ? 34 : 26) * u : 0;
     if (onPos) onPos((pos.x - ax) * (flip ? -1 : 1), pos.y - ay,
-                     targetShake * (flip ? -1 : 1), levitate);
+                     (targetShake + knock) * (flip ? -1 : 1), levitate);
     [["back", ctxBack], ["front", ctxFront]].forEach(function (pair) {
       ctx = pair[1];
       ctx.clearRect(0, 0, W, H);
       ctx.save();
       if (flip) { ctx.translate(W, 0); ctx.scale(-1, 1); }
       ctx.translate(shake, shake * 0.45);
+      /* 打擊感蓄力：命中前背景壓暗（後層，寶可夢本體不被蓋住） */
+      if (pair[0] === "back" && t < imp) {
+        ctx.fillStyle = "rgba(10,20,32," + (0.3 * Math.sin(Math.PI * phase(t, 0, imp))).toFixed(3) + ")";
+        ctx.fillRect(-W, -H, W * 3, H * 3);
+      }
       if (pair[0] === "back") drawEffect(entry, t, elapsed, "back", ax, ay, tx, ty, u, groundY);
       else drawEffect(entry, t, elapsed, "front", ax, ay, tx + targetShake, ty + levitate, u, groundY);
+      if (pair[0] === "front") drawHitFeel(entry, t, imp, mode, combo, ax, ay, tx, ty, u);
       if (pair[0] === "front" && targetHit > 0 && targetHit < 0.62) {
         concentrationLines(tx, ty, 74 * u, Math.max(W, H) * 0.72, 52,
                            "rgba(255,255,255,0.9)", 0.34 * Math.sin(targetHit / 0.62 * Math.PI), 17);
@@ -14573,10 +15122,20 @@ function drawFistVariant(kind, x, y, s, angle, color, alpha, elapsed, pop) {
     window.addEventListener("resize", resize);
     var delay = opts.delayMs || 0, dur = opts.durationMs || 2400;
     var start = performance.now(), raf = null;
+    /* 頓幀 Hitstop：命中瞬間凍結 45ms（COMBO 70ms），之後時間軸整體後移補回 */
+    var hitAtMs = delay + impactAt(entry) * dur;
+    var freezeMs = opts.mode === "hit" && !reduceMotion ? (opts.combo ? 70 : 45) : 0;
+    var froze = false, lastNow = start;
     if (reduceMotion) {
-      drawMoveScene(entry, 0.68, dur * 0.68, opts.mode, opts.onPos);
+      drawMoveScene(entry, 0.68, dur * 0.68, opts.mode, opts.onPos, opts.combo);
     } else {
       var frame = function (now) {
+        if (freezeMs && !froze && now - start >= hitAtMs) froze = true;
+        if (froze && freezeMs > 0) {
+          var step = Math.min(freezeMs, now - lastNow);
+          start += step; freezeMs -= step;
+        }
+        lastNow = now;
         var elapsed = now - start;
         if (elapsed < delay) {
           ctxBack.clearRect(0, 0, W, H);
@@ -14584,7 +15143,7 @@ function drawFistVariant(kind, x, y, s, angle, color, alpha, elapsed, pop) {
           if (opts.onPos) opts.onPos(0, 0, 0, 0);
         } else {
           var t = clamp((elapsed - delay) / dur, 0, 1);
-          drawMoveScene(entry, t, elapsed - delay, opts.mode, opts.onPos);
+          drawMoveScene(entry, t, elapsed - delay, opts.mode, opts.onPos, opts.combo);
         }
         raf = requestAnimationFrame(frame);
       };
@@ -14600,12 +15159,12 @@ function drawFistVariant(kind, x, y, s, angle, color, alpha, elapsed, pop) {
 })();
 /* 攻擊動畫畫布：後層在寶可夢後面（神龍/浪/烏雲），前層在前面；
    monRefs 是攻擊卡裡左右兩隻寶可夢的外層元素，特效衝撞時同步位移。 */
-function TypeAttackFx({ move, missed, attackerSide, delayMs, durationMs, monRefs }) {
+function TypeAttackFx({ move, missed, combo, attackerSide, delayMs, durationMs, monRefs }) {
   const backRef = useRef(null), frontRef = useRef(null);
   useEffect(() => {
     if (!backRef.current || !frontRef.current || !move) return;
     const stop = moveFxEngine.play(backRef.current, frontRef.current, move, {
-      mode: missed ? "dodge" : "hit",
+      mode: missed ? "dodge" : "hit", combo: !!combo,
       flip: attackerSide === "right",
       delayMs: delayMs, durationMs: durationMs,
       onPos: (adx, ady, ddx, ddy) => {
@@ -14616,7 +15175,7 @@ function TypeAttackFx({ move, missed, attackerSide, delayMs, durationMs, monRefs
       }
     });
     return stop;
-  }, [move, missed, attackerSide, delayMs, durationMs]);
+  }, [move, missed, combo, attackerSide, delayMs, durationMs]);
   return el(React.Fragment, null,
     el("canvas", { ref: backRef, className: "type-fx-canvas back", "aria-hidden": "true" }),
     el("canvas", { ref: frontRef, className: "type-fx-canvas front", "aria-hidden": "true" }));
@@ -14830,7 +15389,10 @@ function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematc
         /* 招式攻擊動畫：先播叫聲，650ms 後招式音效＋特效一起開始，命中瞬間才扣血 */
         setAttackFx({ attacker, defender, dmg, combo, typeName: attackType, move, timing, key: Date.now() });
         playCry(mons[attacker].currentDexId); /* 先聽攻擊方的叫聲，再接招式音效 */
-        later(() => playMoveSound(move), timing.delayMs);
+        /* 打擊感合成音疊加：蓄力→破風→命中重擊（COMBO 再加清脆音） */
+        later(() => hitSfx.charge(), Math.max(0, timing.delayMs - 280));
+        later(() => { playMoveSound(move); hitSfx.whoosh(); }, timing.delayMs);
+        later(() => { hitSfx.impact(combo); if (combo) hitSfx.combo(); }, timing.hitMs);
         later(() => {
           setHpArr((h) => ({ ...h,
             [defender]: h[defender].map((v, i) => i === defIdx ? newHp : v) }));
@@ -14891,7 +15453,8 @@ function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematc
             : (question.answerLabel || question.answer),
           explain: question.explain, key: Date.now() });
         playCry(mons[attacker].currentDexId); /* 攻擊被閃過也先聽攻擊方的叫聲，再接招式音效 */
-        later(() => playMoveSound(move), timing.delayMs);
+        later(() => hitSfx.charge(), Math.max(0, timing.delayMs - 280));
+        later(() => { playMoveSound(move); hitSfx.whoosh(); }, timing.delayMs);
         later(() => sfx.dodge(), timing.hitMs);
         later(nextTurn, timing.totalMs);
       });
@@ -15096,9 +15659,10 @@ function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematc
             "aria-label": missed
               ? `${sideName[atkSide]}答錯，攻擊失敗，${POKEMON_DB[defMon.currentDexId].name}閃過了${POKEMON_DB[atkMon.currentDexId].name}的${tInfo.name}屬性招式「${move.move}」，沒有扣血。正確答案是${attackFx.answerLabel}`
               : `${POKEMON_DB[atkMon.currentDexId].name}用${tInfo.name}屬性招式「${move.move}」攻擊${POKEMON_DB[defMon.currentDexId].name}` },
-          el("div", { className: `attack-card pop-in${missed ? " is-missed" : ""}`, key: attackFx.key,
-              style: { "--hit-delay": `${timing.hitMs / 1000}s` } },
-            el(TypeAttackFx, { move, missed, attackerSide: atkSide,
+          el("div", { className: `attack-card pop-in${missed ? " is-missed" : " hf-hit"}${!missed && attackFx.combo ? " hf-combo" : ""}`, key: attackFx.key,
+              style: { "--hit-delay": `${timing.hitMs / 1000}s`,
+                       "--hf-dir": atkSide === "left" ? 1 : -1 } },
+            el(TypeAttackFx, { move, missed, combo: !missed && attackFx.combo, attackerSide: atkSide,
               delayMs: timing.delayMs, durationMs: timing.durationMs, monRefs: attackMonRefs }),
             el("div", { className: "attack-title" },
               el(TypeBadge, { name: tInfo.name, size: 44 }),
@@ -15115,7 +15679,7 @@ function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematc
                     `正確答案是 ${attackFx.answerLabel}・沒有扣血`))
               : el(React.Fragment, null,
                   el("div", { className: `attack-hit pos-${defSide}` }, "💥"),
-                  el("div", { className: `attack-dmg pos-${defSide}` },
+                  el("div", { className: `attack-dmg pos-${defSide}${attackFx.combo ? " combo" : ""}` },
                     `−${attackFx.dmg}${attackFx.combo ? " 🔥" : ""}`))));
       })()
     : null;
@@ -15521,7 +16085,7 @@ function GymView({ state, setState, switchTrainer, burst, showToast, goDex, goSc
       el("button", { className: "gym-chunky gym-unlock-btn" + (state.gymUnlockAll ? " on" : ""),
           onClick: toggleUnlockAll },
         state.gymUnlockAll ? "🔓 已全開（點我關閉）" : "🔓 家長一鍵全開"),
-      el("span", { className: "gym-build" }, "版本 2026-12-26・傳說強化")),
+      el("span", { className: "gym-build" }, "版本 2026-12-27・打擊感＋大字爆炎")),
     el("div", { className: "gym-badge-wall", "aria-label": `${trainer.name}的徽章牆，已拿到 ${badges.length} / 8 枚` },
       el("span", { className: "gym-bw-label" }, `🏅 ${trainer.name}徽章牆`),
       GYMS.map((g, i) => {
@@ -15628,8 +16192,11 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
     setPhase("fx");
     setAttackFx({ attackerSide, defSide, typeName, move, timing, missed, dmg, key: Date.now() });
     playCry(atkMon.currentDexId);
-    const soundT = setTimeout(() => playMoveSound(move), timing.delayMs);
+    /* 打擊感合成音疊加（道館無 COMBO，命中重擊用標準版） */
+    timersRef.current.push(setTimeout(() => hitSfx.charge(), Math.max(0, timing.delayMs - 280)));
+    const soundT = setTimeout(() => { playMoveSound(move); hitSfx.whoosh(); }, timing.delayMs);
     timersRef.current.push(soundT);
+    if (!missed) timersRef.current.push(setTimeout(() => hitSfx.impact(false), timing.hitMs));
     await wait(timing.hitMs);
     if (!aliveRef.current) return true;
     if (!missed) {
@@ -15922,8 +16489,9 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
             "aria-label": attackFx.missed
               ? `${POKEMON_DB[defMon.currentDexId].name}閃過了${POKEMON_DB[atkMon.currentDexId].name}的${tInfo.name}屬性招式「${attackFx.move.move}」，沒有扣血`
               : `${POKEMON_DB[atkMon.currentDexId].name}用${tInfo.name}屬性招式「${attackFx.move.move}」攻擊${POKEMON_DB[defMon.currentDexId].name}` },
-          el("div", { className: `attack-card pop-in${attackFx.missed ? " is-missed" : ""}`,
-              key: attackFx.key, style: { "--hit-delay": `${attackFx.timing.hitMs / 1000}s` } },
+          el("div", { className: `attack-card pop-in${attackFx.missed ? " is-missed" : " hf-hit"}`,
+              key: attackFx.key, style: { "--hit-delay": `${attackFx.timing.hitMs / 1000}s`,
+                "--hf-dir": atkSide === "left" ? 1 : -1 } },
             el(TypeAttackFx, { move: attackFx.move, missed: attackFx.missed,
               attackerSide: atkSide, delayMs: attackFx.timing.delayMs,
               durationMs: attackFx.timing.durationMs, monRefs }),

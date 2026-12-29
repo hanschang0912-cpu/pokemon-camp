@@ -156,7 +156,7 @@
      全新開始／重置存檔後哥哥與弟弟營地都是空的（沒有預設寶可夢），空營地引導掃描卡匣
      或從圖鑑加入第一隻，對戰選隊與進化挑戰在空營地顯示友善提示；既有存檔的營地
      原樣保留，不會被自動清空、也不會被自動補上寶可夢；
-     開啟先顯示載入畫面（boot CSS＋boot div 排在檔案最前面、大 CSS 與 script 之前，前幾 KB 就先亮天空底＋跳動精靈球＋「寶可夢營地載入中」，App 掛載後淡出移除；12 秒未掛載或開機出錯顯示檢查網路提示＋重新開啟鈕＋錯誤訊息，App 渲染出錯有錯誤邊界救援畫面，不無聲白屏/黑屏；匯出上傳檔內嵌音檔後約 8.5MB，務必保留這個順序，不要把大 CSS 搬回 head）；背景音樂定案：營地等非對戰分頁播紅藍版真新鎮循環、雙人對戰切紅藍版訓練家戰（開場後主旋律循環）、離開切回，首次點按後才播（iOS 限制），預設音量 70%，家長區可開關與調音量並存 localStorage；道館對戰（正式整合自道館預覽）：8 座關都屬性道館依序解鎖、家長一鍵全開，哥哥/弟弟徽章進度分開存檔，徽章牆圖示比照各道館屬性＋屬性色；館主 3 隻初階→中階→最高階，玩家從自己營地選 3 隻＋選難度（初級 3 歲/中級 5 歲/高級 6 歲+）；猜拳玩家贏答攻擊題（數學/顏色/記憶，中級起加注音/英文，高級英文大小寫配對＋開頭音輪替，干擾優先 b/d、p/q、m/n）、館主贏答防守題（找不同/快選剋制屬性/聽聲辨方向/記憶閃現，倒數 10/7/5 秒），平手雙方各攻一次，題型洗牌袋一輪不重複、跨輪不連續同類；招式沿用 54 招音效/特效/面向（玩家左、館主右，館主固定道館屬性招式、玩家雙屬性先選），HP 愛心與攻擊力依進化階段，對戰 BGM 切訓練家戰，打贏給徽章＋慶祝＋1 次進化挑戰機會（與雙人對戰獎勵同池每日上限共用）；版面以橫放（iPad／手機 landscape）為主，分成營地／掃描／進化挑戰／雙人對戰／道館／圖鑑／家長區七個分頁，每一頁都在一個螢幕內顯示完、不需要滑動（圖鑑一條進化鏈一頁、搜尋結果分頁；圖鑑進化鏈再多也不撐爆頁面：下方換頁列固定一列，只顯示目前位置附近的幾條鏈標籤（依螢幕寬度 3/5/7 個）＋上一條/下一條循環換頁＋第幾條/共幾條，找特定寶可夢用搜尋分頁；卡片本身已顯示名字/進化階段/血量，右上不再重複列進化鏈與血量；選隊與對戰依螢幕高度自動縮放）；
+     開啟先顯示載入畫面（boot CSS＋boot div 排在檔案最前面、大 CSS 與 script 之前，前幾 KB 就先亮天空底＋跳動精靈球＋「寶可夢營地載入中」，App 掛載後淡出移除；12 秒未掛載或開機出錯顯示檢查網路提示＋重新開啟鈕＋錯誤訊息，App 渲染出錯有錯誤邊界救援畫面，不無聲白屏/黑屏；匯出上傳檔內嵌音檔後約 8.5MB，務必保留這個順序，不要把大 CSS 搬回 head）；背景音樂定案：營地等非對戰分頁播紅藍版真新鎮循環、雙人對戰切紅藍版訓練家戰（開場後主旋律循環）、離開切回，首次點按後才播（iOS 限制），預設音量 70%，家長區可開關與調音量並存 localStorage；語音/叫聲/招式音效播放時 BGM 自動壓低、結束漸回（ducking），語音有看門狗計時、被新句取代立刻結案，不會卡住流程，點按解鎖預載音檔每次最多 6 個分批進行且不誤停正式播放；道館對戰（正式整合自道館預覽）：8 座關都屬性道館依序解鎖、家長一鍵全開，哥哥/弟弟徽章進度分開存檔，徽章牆圖示比照各道館屬性＋屬性色；館主 3 隻初階→中階→最高階，玩家從自己營地選 3 隻＋選難度（初級 3 歲/中級 5 歲/高級 6 歲+）；猜拳玩家贏答攻擊題（數學/顏色/記憶，中級起加注音/英文，高級英文大小寫配對＋開頭音輪替，干擾優先 b/d、p/q、m/n）、館主贏答防守題（找不同/快選剋制屬性/聽聲辨方向/記憶閃現，倒數 10/7/5 秒），平手雙方各攻一次，題型洗牌袋一輪不重複、跨輪不連續同類；招式沿用 54 招音效/特效/面向（玩家左、館主右，館主固定道館屬性招式、玩家雙屬性先選），HP 愛心與攻擊力依進化階段，對戰 BGM 切訓練家戰，打贏給徽章＋慶祝＋1 次進化挑戰機會（與雙人對戰獎勵同池每日上限共用）；版面以橫放（iPad／手機 landscape）為主，分成營地／掃描／進化挑戰／雙人對戰／道館／圖鑑／家長區七個分頁，每一頁都在一個螢幕內顯示完、不需要滑動（圖鑑一條進化鏈一頁、搜尋結果分頁；圖鑑進化鏈再多也不撐爆頁面：下方換頁列固定一列，只顯示目前位置附近的幾條鏈標籤（依螢幕寬度 3/5/7 個）＋上一條/下一條循環換頁＋第幾條/共幾條，找特定寶可夢用搜尋分頁；卡片本身已顯示名字/進化階段/血量，右上不再重複列進化鏈與血量；選隊與對戰依螢幕高度自動縮放）；
      存檔匯出/匯入（家長區，需解鎖）：匯出優先用 Web Share API 分享 JSON 存檔檔
      （含 saveVersion/匯出日期，可存到檔案 App 或 AirDrop；App 內 webview 下載常存不進裝置），
      不支援分享時複製存檔文字＋顯示內容供手動複製，下載 JSON 保留為備選；
@@ -4515,21 +4515,84 @@ function saveSummary(state) {
   });
 }
 var audioCtx = null;
-function beep(freq, dur = 0.14, delay = 0, type = "sine") {
+/* 合成音效總管：所有 beep／打擊感合成音都登記在 synthVoices，
+   新音效進來先淡出舊的，不疊聲；離開畫面／切背景也能一次停乾淨。
+   synthBusyUntil 讓語音等提示音播完再開口（見 speakText）。 */
+var synthVoices = [];
+var synthBusyUntil = 0;
+var synthBusyKind = "";
+var synthQueued = null; /* 排隊等前一個提示音播完的下一個（只留最新一個） */
+function ensureAudioCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext);
+    /* iOS 來電/切換音訊路由會 interrupted：先停掉已排程的音，
+       不然恢復時會把累積的舊音一次爆出來疊在一起 */
+    try {
+      audioCtx.addEventListener("statechange", function () {
+        if (audioCtx.state !== "running") stopSynth();
+      });
+    } catch (e) {}
+  }
+  return audioCtx;
+}
+function trackSynth(osc, gain, endDelayMs, kind) {
+  var voice = { osc: osc, gain: gain, kind: kind || "sfx" };
+  synthVoices.push(voice);
+  if (kind !== "hit") {
+    synthBusyUntil = Math.max(synthBusyUntil, Date.now() + endDelayMs);
+    synthBusyKind = kind || "sfx";
+  }
+  osc.onended = function () {
+    var i = synthVoices.indexOf(voice);
+    if (i >= 0) synthVoices.splice(i, 1);
+  };
+}
+function stopSynth(exceptKind) {
+  synthQueued = null;
+  if (!audioCtx) { synthBusyUntil = 0; return; }
+  var now = audioCtx.currentTime;
+  synthVoices.slice().forEach(function (v) {
+    if (exceptKind && v.kind === exceptKind) return;
+    try {
+      v.gain.gain.cancelScheduledValues(now);
+      v.gain.gain.setTargetAtTime(0.0001, now, 0.015);
+      v.osc.stop(now + 0.06);
+    } catch (e) {}
+    var i = synthVoices.indexOf(v);
+    if (i >= 0) synthVoices.splice(i, 1);
+  });
+  if (!exceptKind || synthBusyKind !== exceptKind) {
+    synthBusyUntil = 0;
+    synthBusyKind = "";
+  }
+}
+function beep(freq, dur = 0.14, delay = 0, type = "sine", kind = "sfx") {
+  var requestedAt = Date.now();
+  var schedule = function () {
+    /* context 恢復太慢（被系統打斷很久）就丟棄這顆音，不事後爆出來 */
+    if (Date.now() - requestedAt > 1200) return;
+    try {
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.16, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      trackSynth(osc, gain, (delay + dur) * 1000, kind);
+      osc.start(t);
+      osc.stop(t + dur);
+    } catch (e) {}
+  };
   try {
-    if (!audioCtx)
-      audioCtx = new (window.AudioContext || window.webkitAudioContext);
-    if (audioCtx.state === "suspended")
-      audioCtx.resume();
-    const t = audioCtx.currentTime + delay;
-    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.16, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(gain).connect(audioCtx.destination);
-    osc.start(t);
-    osc.stop(t + dur);
+    ensureAudioCtx();
+    if (audioCtx.state === "running") schedule();
+    else {
+      var pr = audioCtx.resume();
+      if (pr && pr.then) pr.then(function () {
+        if (audioCtx.state === "running") schedule();
+      }).catch(function () {});
+    }
   } catch (e) {}
 }
 /* 打擊感合成音效（階段2）：疊在原招式音效上，蓄力上升／破風／命中重擊／COMBO 清脆音。
@@ -4542,8 +4605,12 @@ function hfNoiseBuf() {
 }
 function hfCtx() {
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext);
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    ensureAudioCtx();
+    if (audioCtx.state !== "running") {
+      /* 還沒恢復就先跳過這次合成音，不排程等恢復後爆出來跟下一招疊聲 */
+      audioCtx.resume();
+      return null;
+    }
     return audioCtx;
   } catch (e) { return null; }
 }
@@ -4558,7 +4625,7 @@ var hitSfx = {
       g.gain.setValueAtTime(.0001, t);
       g.gain.exponentialRampToValueAtTime(.06, t + .2);
       g.gain.exponentialRampToValueAtTime(.0001, t + .27);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .3);
+      o.connect(g).connect(ac.destination); trackSynth(o, g, 300, "hit"); o.start(t); o.stop(t + .3);
     } catch (e) {}
   },
   whoosh: function () {
@@ -4572,7 +4639,7 @@ var hitSfx = {
       g.gain.setValueAtTime(.0001, t);
       g.gain.exponentialRampToValueAtTime(.13, t + .1);
       g.gain.exponentialRampToValueAtTime(.0001, t + .3);
-      src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t); src.stop(t + .32);
+      src.connect(f); f.connect(g); g.connect(ac.destination); trackSynth(src, g, 320, "hit"); src.start(t); src.stop(t + .32);
     } catch (e) {}
   },
   impact: function (big) {
@@ -4584,13 +4651,13 @@ var hitSfx = {
       o.frequency.exponentialRampToValueAtTime(42, t + .2);
       g.gain.setValueAtTime(big ? .42 : .3, t);
       g.gain.exponentialRampToValueAtTime(.0001, t + .26);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .28);
+      o.connect(g).connect(ac.destination); trackSynth(o, g, 280, "hit"); o.start(t); o.stop(t + .28);
       var src = ac.createBufferSource(); src.buffer = hfNoiseBuf();
       var f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
       var ng = ac.createGain();
       ng.gain.setValueAtTime(.18, t);
       ng.gain.exponentialRampToValueAtTime(.0001, t + .14);
-      src.connect(f); f.connect(ng); ng.connect(ac.destination); src.start(t); src.stop(t + .16);
+      src.connect(f); f.connect(ng); ng.connect(ac.destination); trackSynth(src, ng, 160, "hit"); src.start(t); src.stop(t + .16);
     } catch (e) {}
   },
   combo: function () {
@@ -4603,40 +4670,78 @@ var hitSfx = {
         g.gain.setValueAtTime(.0001, t + i * .07);
         g.gain.exponentialRampToValueAtTime(.12, t + i * .07 + .02);
         g.gain.exponentialRampToValueAtTime(.0001, t + i * .07 + .3);
-        o.connect(g).connect(ac.destination); o.start(t + i * .07); o.stop(t + i * .07 + .32);
+        o.connect(g).connect(ac.destination); trackSynth(o, g, i * 70 + 320, "hit"); o.start(t + i * .07); o.stop(t + i * .07 + .32);
       });
     } catch (e) {}
   }
 };
+/* 提示音銜接規則：同一時間只播一個提示音。
+   前一個快播完（剩 500ms 內）就排隊接在後面順順播；還很久就淡出舊的換新的；
+   tap 只是按鈕回饋，提示音在播時就不插進來疊聲。
+   提示音期間 BGM 也壓低，不跟它打架（tap 太短不壓，免得 BGM 音量一直跳）。 */
+function makeSfx(kind, durMs, fn) {
+  var play = function () {
+    synthBusyKind = kind;
+    synthBusyUntil = Date.now() + durMs;
+    if (kind !== "tap" && typeof bgmDuckFor === "function")
+      bgmDuckFor(durMs + 200);
+    fn();
+  };
+  return function () {
+    var remain = synthBusyUntil - Date.now();
+    if (kind === "tap") {
+      if (remain > 0 && synthBusyKind !== "tap") return;
+      stopSynth("hit");
+      play();
+      return;
+    }
+    if (remain > 40 && remain <= 500) {
+      synthBusyUntil = Date.now() + remain + durMs;
+      synthQueued = play;
+      setTimeout(function () {
+        if (synthQueued !== play) return; /* 已被更新的音效/語音/叫聲取代 */
+        synthQueued = null;
+        play();
+      }, remain + 30);
+      return;
+    }
+    if (remain > 500) stopSynth("hit");
+    play();
+  };
+}
 var sfx = {
-  tap: () => beep(660, 0.08),
-  correct: () => {
+  tap: makeSfx("tap", 90, () => beep(660, 0.08, 0, "sine", "tap")),
+  correct: makeSfx("correct", 340, () => {
     beep(784, 0.14);
     beep(1047, 0.2, 0.12);
-  },
-  wrong: () => beep(330, 0.22, 0, "triangle"),
-  whoosh: () => {
+  }),
+  wrong: makeSfx("wrong", 240, () => beep(330, 0.22, 0, "triangle")),
+  whoosh: makeSfx("whoosh", 400, () => {
     beep(440, 0.16, 0, "triangle");
     beep(660, 0.16, 0.1, "triangle");
     beep(990, 0.18, 0.2, "triangle");
-  },
-  attack: () => {
+  }),
+  attack: makeSfx("attack", 340, () => {
     beep(180, 0.18, 0, "sawtooth");
     beep(90, 0.24, 0.08, "sawtooth");
-  },
-  dodge: () => {
+  }),
+  dodge: makeSfx("dodge", 380, () => {
     beep(1175, 0.13, 0, "triangle");
     beep(880, 0.13, 0.09, "triangle");
     beep(587, 0.18, 0.18, "triangle");
-  },
-  lamp: () => {
+  }),
+  lamp: makeSfx("lamp", 360, () => {
     beep(880, 0.14);
     beep(1175, 0.22, 0.12);
-  },
-  evolveCharge: () => [392, 494, 587, 740, 880, 1047, 1175].forEach((f, i) => beep(f, 0.26, i * 0.46, "triangle")),
-  evolve: () => [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, 0.24, i * 0.14)),
-  sleep: () => [659, 523, 392].forEach((f, i) => beep(f, 0.3, i * 0.2, "triangle")),
-  wake: () => [392, 523, 659, 784].forEach((f, i) => beep(f, 0.2, i * 0.12))
+  }),
+  evolveCharge: makeSfx("evolveCharge", 2350, () =>
+    [392, 494, 587, 740, 880, 1047, 1175].forEach((f, i) => beep(f, 0.26, i * 0.34, "triangle"))),
+  evolve: makeSfx("evolve", 820, () =>
+    [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, 0.24, i * 0.14))),
+  sleep: makeSfx("sleep", 720, () =>
+    [659, 523, 392].forEach((f, i) => beep(f, 0.3, i * 0.2, "triangle"))),
+  wake: makeSfx("wake", 580, () =>
+    [392, 523, 659, 784].forEach((f, i) => beep(f, 0.2, i * 0.12)))
 };
 /* 寶可夢叫聲（遊戲原聲，不是動畫配音叫名字）：依英文名對應 Pokémon Showdown
    的 mp3 叫聲庫——iPad Safari 能播 mp3（PokéAPI 的 ogg 在 Safari 不一定能播，
@@ -4668,16 +4773,62 @@ function cryAudio(dexId) {
     a.dataset.fallback = "1";
     a.src = "https://cdn.jsdelivr.net/gh/PokeAPI/cries@main/cries/pokemon/latest/" + dexId + ".ogg";
   });
+  a.addEventListener("ended", function () {
+    if (a._duckRelease) { a._duckRelease(); a._duckRelease = null; }
+  });
   cryCache[dexId] = a;
   return a;
 }
 function preloadCry(dexId) { try { cryAudio(dexId); } catch (e) {} }
+/* 音檔淡出再暫停（叫聲接招式、語音進來時用）：不硬切、不疊聲 */
+function fadeOutAudioEl(a, ms) {
+  if (!a || a.paused) return;
+  var token = (a._fadeToken = (a._fadeToken || 0) + 1);
+  var startVol = a.volume, startedAt = Date.now();
+  var iv = setInterval(function () {
+    if (a._fadeToken !== token) { clearInterval(iv); return; }
+    var k = 1 - (Date.now() - startedAt) / (ms || 120);
+    if (k <= 0) {
+      clearInterval(iv);
+      a.pause();
+      if (a._duckRelease) { a._duckRelease(); a._duckRelease = null; }
+      return;
+    }
+    a.volume = Math.max(0, startVol * k);
+  }, 16);
+}
+function stopCryMove() {
+  if (cryNow && !cryNow.paused) fadeOutAudioEl(cryNow, 100);
+  if (typeof moveNow !== "undefined" && moveNow && !moveNow.paused)
+    fadeOutAudioEl(moveNow, 100);
+}
+/* 離開對戰/道館/挑戰畫面時把前景音效收乾淨（tap 是離開按鈕自己的回饋，留著），
+   不讓招式音效/語音/提示音流到下一個畫面跟那邊的聲音疊在一起 */
+function stopForegroundAudio() {
+  stopSpeaking();
+  stopSynth("tap");
+  stopCryMove();
+}
 function playCry(dexId) {
   try {
     var a = cryAudio(dexId);
     if (!a) return;
-    if (cryNow && cryNow !== a) cryNow.pause();
+    /* 叫聲是主角：先收掉語音與提示音，不跟它們疊在一起 */
+    stopSpeaking();
+    stopSynth("hit");
+    if (cryNow && cryNow !== a) fadeOutAudioEl(cryNow, 80);
     cryNow = a;
+    a._fadeToken = (a._fadeToken || 0) + 1; /* 取消進行中的淡出 */
+    a._unlockToken = (a._unlockToken || 0) + 1; /* 取消解鎖流程待處理的暫停，別把正要播的叫聲停掉 */
+    a.volume = 0.9;
+    /* BGM 壓低到叫聲真的播完（ended 釋放），長叫聲也不會中途被 BGM 蓋過；
+       ended 沒回來也有逾時保險釋放 */
+    if (a._duckRelease) a._duckRelease();
+    if (typeof bgmDuckFor === "function") {
+      var cryMs = isFinite(a.duration) && a.duration > 0
+        ? Math.min(4000, a.duration * 1000 + 250) : 2600;
+      a._duckRelease = bgmDuckFor(cryMs);
+    }
     if (a.error) { /* 上次載入失敗（多半離線）：回到 mp3 重試一次 */
       delete a.dataset.fallback;
       a.src = "https://play.pokemonshowdown.com/audio/cries/" + a.dataset.slug + ".mp3";
@@ -4687,21 +4838,76 @@ function playCry(dexId) {
     if (p && p.catch) p.catch(function () {});
   } catch (e) {}
 }
-/* iOS Safari 對「不是點按當下播放」的音檔比較嚴格：每次點按時把已預載的叫聲
-   靜音播一下再暫停解鎖，之後攻擊/進化動畫裡就能直接出聲。 */
+/* iOS Safari 對「不是點按當下播放」的音檔比較嚴格：點按時把已預載的音檔
+   靜音播一下再暫停解鎖，之後攻擊/進化動畫裡就能直接出聲。
+   但道館一次預載十幾個音檔，全部在同一次點按同時 play() 會讓 iOS 媒體管線
+   卡住、跟 BGM/語音打架，所以每次點按最多解鎖 4 個，其餘等下一次點按；
+   解鎖成功才標記（失敗下次重試），而且用 token 防止解鎖的暫停誤停
+   剛開始正式播放的叫聲/招式音效。 */
+var unlockBudget = 0;
+var unlockNotReadyBudget = 0;
+function foregroundAudioActive() {
+  return !!(typeof speechPending !== "undefined" && speechPending) ||
+    !!(cryNow && !cryNow.paused && !cryNow.ended) ||
+    !!(typeof moveNow !== "undefined" && moveNow && !moveNow.paused && !moveNow.ended);
+}
+function unlockAudioEl(a, fullVol) {
+  if (!a || a.dataset.unlocked || a.dataset.unlocking) return;
+  if (unlockBudget <= 0) return;
+  /* 剛解鎖失敗（離線/載入失敗）先冷卻，別每次點按都重試塞住媒體管線 */
+  if (a._unlockFailAt && Date.now() - a._unlockFailAt < 5000) return;
+  /* 還沒載入好的音檔靜音 play 容易卡住管線：每次點按最多碰 1 個 */
+  if (a.readyState < 2) {
+    if (unlockNotReadyBudget <= 0) return;
+    unlockNotReadyBudget--;
+  }
+  unlockBudget--;
+  a.dataset.unlocking = "1";
+  var token = (a._unlockToken = (a._unlockToken || 0) + 1);
+  a.volume = 0;
+  var settled = false;
+  var settle = function (ok) {
+    if (settled) return;
+    settled = true;
+    delete a.dataset.unlocking;
+    if (a._unlockToken !== token) return; /* 已被正式播放接手，不要暫停它 */
+    if (ok) {
+      a.dataset.unlocked = "1";
+      a.pause();
+      try { a.currentTime = 0; } catch (e) {}
+    } else {
+      a._unlockFailAt = Date.now();
+      /* 失敗/逾時但音檔其實已開始播：先暫停再還原音量，
+         不然靜音解鎖的音會突然以全音量播出來跟其他聲音疊在一起 */
+      if (!a.paused) a.pause();
+    }
+    a.volume = fullVol;
+  };
+  /* play() 的 promise 卡住不回來時也要收尾，別讓 unlocking 標記永遠掛著 */
+  setTimeout(function () {
+    if (settled || a._unlockToken !== token) return;
+    settle(false); /* settle 內會先暫停再還原音量 */
+  }, 2500);
+  try {
+    var p = a.play();
+    if (p && p.then) p.then(function () { settle(true); }).catch(function () { settle(false); });
+    else settle(true);
+  } catch (e) { settle(false); }
+}
 function unlockCries() {
+  if (audioCtx && audioCtx.state !== "running") {
+    try { audioCtx.resume(); } catch (e) {}
+  }
+  /* 語音/叫聲/招式正在播時不做靜音解鎖，免得跟正式播放搶媒體管線卡住；
+     等下一次安靜時的點按再解鎖 */
+  if (foregroundAudioActive()) return;
+  unlockBudget = 4; /* 每次點按的解鎖配額，叫聲與招式音效共用 */
+  unlockNotReadyBudget = 1;
   if (typeof unlockMoveSounds === "function") unlockMoveSounds();
   Object.keys(cryCache).forEach(function (id) {
     var a = cryCache[id];
-    if (a.dataset.unlocked || (a === cryNow && !a.paused)) return;
-    a.dataset.unlocked = "1";
-    var v = a.volume;
-    a.volume = 0;
-    var p = a.play();
-    if (p && p.then) p.then(function () {
-      a.pause(); a.currentTime = 0; a.volume = v;
-    }).catch(function () { a.volume = v; });
-    else { a.pause(); a.volume = v; }
+    if (a === cryNow && !a.paused) return;
+    unlockAudioEl(a, 0.9);
   });
 }
 if (typeof document !== "undefined")
@@ -4729,6 +4935,44 @@ try {
 var bgmScene = "camp";
 var bgmUnlocked = false;
 var bgmPlayers = {};
+/* BGM 壓低（ducking）：語音題目、叫聲、招式音效播放時 BGM 壓到 16%，
+   不跟它們打架；全部結束後漸回原音量。計數式、可重疊，每次申請都有
+   安全逾時自動釋放，不會壓低後回不來。 */
+var bgmDuckCount = 0;
+var bgmRampTimer = null;
+function bgmTargetVolume() {
+  return (bgmState.volume / 100) * (bgmDuckCount > 0 ? 0.16 : 1);
+}
+function bgmRamp() {
+  if (bgmRampTimer) return;
+  bgmRampTimer = setInterval(function () {
+    var a = bgmPlayers[bgmScene];
+    if (!a) { clearInterval(bgmRampTimer); bgmRampTimer = null; return; }
+    var target = bgmTargetVolume();
+    var diff = target - a.volume;
+    if (Math.abs(diff) < 0.01) {
+      a.volume = target;
+      clearInterval(bgmRampTimer); bgmRampTimer = null;
+      return;
+    }
+    a.volume = Math.max(0, Math.min(1, a.volume + diff * 0.35));
+  }, 30);
+}
+function bgmDuckFor(ms) {
+  bgmDuckCount++;
+  bgmRamp();
+  var released = false;
+  var release = function () {
+    if (released) return;
+    released = true;
+    bgmDuckCount = Math.max(0, bgmDuckCount - 1);
+    bgmRamp();
+    /* iOS 語音/音效可能把 BGM 元素暫停掉，釋放時順手叫回來續播 */
+    if (bgmDuckCount === 0) bgmApply();
+  };
+  var t = setTimeout(release, Math.min(Math.max(ms || 1500, 300), 30000));
+  return function () { clearTimeout(t); release(); };
+}
 function bgmSaveSettings() {
   try { localStorage.setItem(BGM_SETTINGS_KEY, JSON.stringify(bgmState)); } catch (e) {}
 }
@@ -4739,7 +4983,7 @@ function bgmPlayer(scene) {
   a.preload = "auto";
   a.src = conf.file;
   a.loop = conf.loopStart === 0;
-  a.volume = bgmState.volume / 100;
+  a.volume = bgmTargetVolume();
   if (conf.loopStart > 0) {
     var loopTimer = null;
     var checkLoop = function () {
@@ -4768,12 +5012,19 @@ function bgmPlayer(scene) {
 function bgmApply() {
   ["camp", "battle"].forEach(function (scene) {
     var a = bgmPlayer(scene);
-    a.volume = bgmState.volume / 100;
     if (!bgmUnlocked || !bgmState.enabled || scene !== bgmScene) {
+      a.volume = bgmTargetVolume();
       if (!a.paused) a.pause();
-    } else if (a.paused) {
-      var p = a.play();
-      if (p && p.catch) p.catch(function () {});
+    } else {
+      /* 目前場景音量交給 bgmRamp 漸變，不要瞬間跳回全音量蓋過語音/招式；
+         但從暫停啟動且正被壓低時，先把音量放到壓低值再播，
+         不然會先全音量衝出來一截才漸小，蓋過正在唸的題目 */
+      if (a.paused && bgmDuckCount > 0) a.volume = bgmTargetVolume();
+      bgmRamp();
+      if (a.paused) {
+        var p = a.play();
+        if (p && p.catch) p.catch(function () {});
+      }
     }
   });
 }
@@ -4781,8 +5032,13 @@ function bgmSetScene(scene) {
   var next = scene === "battle" ? "battle" : "camp";
   if (next === bgmScene) { bgmApply(); return; }
   bgmScene = next;
-  /* 換曲從頭播：對戰每次進來都聽開場、回營地真新鎮從頭一圈 */
-  try { bgmPlayer(next).currentTime = 0; } catch (e) {}
+  /* 換曲從頭播：對戰每次進來都聽開場、回營地真新鎮從頭一圈；
+     換曲當下若語音/音效正在壓低 BGM，新曲先落在壓低音量，不衝出來 */
+  try {
+    var np = bgmPlayer(next);
+    np.currentTime = 0;
+    if (bgmDuckCount > 0) np.volume = bgmTargetVolume();
+  } catch (e) {}
   bgmApply();
 }
 function bgmSetEnabled(on) { bgmState.enabled = !!on; bgmSaveSettings(); bgmApply(); }
@@ -4800,20 +5056,28 @@ if (typeof document !== "undefined") {
       var oa = bgmPlayer(other);
       oa.volume = 0;
       var p = oa.play();
+      var relocked = false;
       var relock = function () {
-        oa.volume = bgmState.volume / 100;
-        if (other === bgmScene) { bgmApply(); return; }
+        if (relocked) return;
+        relocked = true;
+        if (other === bgmScene) { oa.volume = bgmTargetVolume(); bgmApply(); return; }
         oa.pause();
         try { oa.currentTime = 0; } catch (e) {}
+        oa.volume = bgmTargetVolume();
       };
       if (p && p.then) p.then(relock).catch(relock);
       else relock();
+      setTimeout(relock, 2500); /* promise 卡住也要收尾，別讓另一首靜音一直播 */
     }
     bgmApply();
   }, true);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
       Object.keys(bgmPlayers).forEach(function (k) { bgmPlayers[k].pause(); });
+      /* 切到背景：已排程的合成音與叫聲/招式也停掉，
+         回來時不會把累積的舊音一次播出來疊在一起 */
+      stopSynth();
+      stopCryMove();
     } else {
       bgmApply();
     }
@@ -4970,41 +5234,124 @@ function pickSpeechVoice(lang) {
   }
   return speechVoices.find((v) => norm(v).indexOf(prefix) === 0) || null;
 }
-function speakText(text, lang, rate, onDone) {
-  var doneCalled = false;
-  var done = () => {
-    if (!doneCalled) { doneCalled = true; if (onDone) onDone(); }
-  };
-  if (!text || !speechSupported()) {
-    if (onDone) setTimeout(done, 0);
-    return false;
-  }
+/* 估一句話最長唸多久（看門狗/保底計時共用）：估得比實際久，
+   確保 onDone 不會在還沒唸完時就觸發、被下一階段喀掉 */
+function speechEstMs(text, rate) {
+  return Math.min(16000, Math.max(3200,
+    2200 + String(text || "").length * 340 / (rate || 0.92)));
+}
+var speechPending = null; /* 目前等 onDone 的那一句（同時只追蹤最新一句） */
+var speechLastCancelAt = 0;
+function speechStillSpeaking() {
   try {
-    var synth = window.speechSynthesis;
-    var utter = new SpeechSynthesisUtterance(text);
-    utter.onend = done;
-    utter.onerror = done;
-    utter.lang = lang || "zh-TW";
-    utter.rate = rate || 0.92;
-    utter.pitch = 1.05;
-    var voice = pickSpeechVoice(utter.lang);
-    if (voice) utter.voice = voice;
-    if (synth.speaking || synth.pending) {
-      /* 先停掉上一句再唸新的（iOS 直接 cancel+speak 偶爾會吞掉新的一句，稍等一下） */
-      synth.cancel();
-      setTimeout(() => { try { synth.speak(utter); } catch (e) {} }, 70);
-    } else {
-      synth.speak(utter);
-    }
-    if (synth.resume) synth.resume();
-    return true;
-  } catch (e) {
-    if (onDone) setTimeout(done, 0);
+    var s = window.speechSynthesis;
+    return !!(s && (s.speaking || s.pending));
+  } catch (e) { return false; }
+}
+function speakText(text, lang, rate, onDone) {
+  /* 新的一句取代舊的：舊句立刻結案，它的 onDone 不會永遠等不到而卡住流程 */
+  if (speechPending) speechPending.done();
+  if (!text || !speechSupported()) {
+    if (onDone) setTimeout(onDone, 0);
     return false;
   }
+  var doneCalled = false;
+  var watchdog = null, keepalive = null, startTimer = null;
+  /* BGM 壓低到這句真的唸完為止（依字數估＋緩衝），長句也不會唸到一半 BGM 衝回來 */
+  var unduck = (typeof bgmDuckFor === "function")
+    ? bgmDuckFor(speechEstMs(text, rate) + 9000) : null;
+  var self = { done: null };
+  var done = () => {
+    if (doneCalled) return;
+    doneCalled = true;
+    if (watchdog) clearTimeout(watchdog);
+    if (keepalive) clearInterval(keepalive);
+    if (startTimer) clearTimeout(startTimer);
+    if (speechPending === self) speechPending = null;
+    if (unduck) unduck(); /* 語音結束，BGM 漸回（也會把被系統暫停的 BGM 叫回來） */
+    if (onDone) onDone();
+  };
+  self.done = done;
+  speechPending = self;
+  /* 看門狗：iOS 的 onend 偶爾不回來（cancel 後新句被吞、音訊被打斷），
+     依字數估最長唸多久，逾時就當唸完，流程與 BGM 都不會卡住。
+     但逾時當下若系統還在唸（語音比估計慢），就延後再檢查，
+     不讓下一階段把還沒講完的話喀掉；硬上限到了才強制結案。 */
+  var estMs = speechEstMs(text, rate);
+  var speakStartedAt = Date.now();
+  var watchdogCheck = () => {
+    if (speechStillSpeaking() && Date.now() - speakStartedAt < estMs + 8000) {
+      watchdog = setTimeout(watchdogCheck, 1200);
+      return;
+    }
+    /* 逾時強制結案時把卡住的句子清掉，不然它之後突然恢復會跟下一階段疊聲 */
+    if (speechStillSpeaking()) {
+      try { window.speechSynthesis.cancel(); speechLastCancelAt = Date.now(); } catch (e) {}
+    }
+    done();
+  };
+  var startSpeaking = () => {
+    if (doneCalled) return;
+    speakStartedAt = Date.now();
+    watchdog = setTimeout(watchdogCheck, estMs);
+    try {
+      var synth = window.speechSynthesis;
+      var utter = new SpeechSynthesisUtterance(text);
+      utter.onend = done;
+      utter.onerror = done;
+      utter.lang = lang || "zh-TW";
+      utter.rate = rate || 0.92;
+      utter.pitch = 1.05;
+      var voice = pickSpeechVoice(utter.lang);
+      if (voice) utter.voice = voice;
+      /* 語音開口前先把叫聲/招式音效淡出，不疊在一起 */
+      stopCryMove();
+      var sinceCancel = Date.now() - speechLastCancelAt;
+      if (synth.speaking || synth.pending) {
+        /* 先停掉上一句再唸新的（iOS cancel 後立刻 speak 會吞掉新的一句，多等一下） */
+        synth.cancel();
+        speechLastCancelAt = Date.now();
+        startTimer = setTimeout(() => {
+          if (!doneCalled) { try { synth.speak(utter); } catch (e) {} }
+        }, 150);
+      } else if (sinceCancel < 150) {
+        /* 剛 cancel 完上一句（例如連點重播）：等系統清乾淨再開口，不被吞掉 */
+        startTimer = setTimeout(() => {
+          if (!doneCalled) { try { synth.speak(utter); } catch (e) {} }
+        }, 150 - sinceCancel);
+      } else {
+        synth.speak(utter);
+      }
+      if (synth.resume) synth.resume();
+      /* iOS 語音唸到一半偶爾自己進 paused 卡住，定期叫醒 */
+      keepalive = setInterval(() => {
+        try { if (synth.paused) synth.resume(); } catch (e) {}
+      }, 3000);
+    } catch (e) {
+      setTimeout(done, 0);
+    }
+  };
+  /* 提示音（答對/答錯/倒下/勝利音）還在播就等它播完再開口，不疊聲；
+     等太久（進化蓄力那種長音）就淡出提示音、語音優先 */
+  var synthRemain = (typeof synthBusyUntil !== "undefined" ? synthBusyUntil : 0) - Date.now();
+  if (synthRemain > 950) {
+    stopSynth("hit");
+    startSpeaking();
+  } else if (synthRemain > 40) {
+    startTimer = setTimeout(startSpeaking, synthRemain + 30);
+  } else {
+    startSpeaking();
+  }
+  return true;
 }
 function stopSpeaking() {
-  try { if (speechSupported()) window.speechSynthesis.cancel(); } catch (e) {}
+  try {
+    if (speechSupported() && speechStillSpeaking()) {
+      window.speechSynthesis.cancel();
+      speechLastCancelAt = Date.now();
+    }
+  } catch (e) {}
+  if (speechPending) speechPending.done();
 }
 function speakQuestion(q, onDone) {
   if (!q) {
@@ -5786,14 +6133,23 @@ function MemoryBoard({ q, onDone }) {
     sfx.tap();
   };
   const speakPrompt = () => {
+    if (phaseRef.current !== "listening" || doneRef.current) return;
     const token = ++listenTokenRef.current;
     if (fallbackRef.current) clearTimeout(fallbackRef.current);
     /* 保底：語音結束事件沒觸發（部分瀏覽器）時，依字數估時間後照樣翻牌，
-       不會卡在聽題目畫面；估得比實際唸完久，確保不會邊聽邊記 */
-    const fallbackMs = 2200 + String(q.speech || "").length * 320;
-    fallbackRef.current = setTimeout(() => {
-      if (listenTokenRef.current === token) startPreview();
-    }, fallbackMs);
+       不會卡在聽題目畫面；比 speakText 看門狗估得更久，讓唸完回呼
+       先到，確保題目唸完才翻牌、不會邊聽邊記 */
+    const fallbackMs = speechEstMs(q.speech, q.speechRate) + 800;
+    const fallbackCheck = (waited) => {
+      if (listenTokenRef.current !== token) return;
+      /* 題目還在唸就再等，不邊聽邊翻牌；等太久才保底翻牌不卡住 */
+      if (speechStillSpeaking() && waited < fallbackMs + 8000) {
+        fallbackRef.current = setTimeout(() => fallbackCheck(waited + 600), 600);
+        return;
+      }
+      startPreview();
+    };
+    fallbackRef.current = setTimeout(() => fallbackCheck(fallbackMs), fallbackMs);
     speakQuestion(q, () => {
       if (listenTokenRef.current !== token) return;
       if (fallbackRef.current) clearTimeout(fallbackRef.current);
@@ -5814,7 +6170,9 @@ function MemoryBoard({ q, onDone }) {
     return () => {
       timers.current.forEach(clearTimeout);
       if (fallbackRef.current) clearTimeout(fallbackRef.current);
-      stopSpeaking();
+      /* 只停自己還沒唸完的題目語音；已判定完成時語音是對戰的答後講解，
+         棋盤卸載不能把講解喀掉 */
+      if (!doneRef.current) stopSpeaking();
     };
   }, []);
   useEffect(() => {
@@ -7711,20 +8069,31 @@ function EvolutionShow({ show, onClose, onReveal }) {
     revealedRef.current = true;
     timersRef.current.forEach(clearTimeout);
     setPhase("after");
-    playCry(showRef.current.to); /* 揭曉：進化後的新叫聲（會停掉原先那隻的） */
+    /* 揭曉銜接：先聽進化後的新叫聲，慶祝音接在後面，不疊在一起；
+       跳過動畫時蓄力音也會被叫聲收掉，不會殘留跟慶祝音打架 */
+    playCry(showRef.current.to);
+    timersRef.current = [setTimeout(() => { stopCryMove(); sfx.evolve(); }, 620)];
     onRevealRef.current();
   }, []);
   useEffect(() => {
     const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) { reveal(); return; }
-    playCry(showRef.current.from); /* 開始發光：先聽原先寶可夢的叫聲 */
+    if (reduced) { reveal(); return () => {
+      timersRef.current.forEach(clearTimeout);
+      stopCryMove(); stopSynth("tap");
+    }; }
+    /* 開始發光：先聽原先寶可夢的叫聲，蓄力音等叫聲淡出後再進來 */
+    playCry(showRef.current.from);
     preloadCry(showRef.current.to);
-    sfx.evolveCharge();
     timersRef.current = [
+      setTimeout(() => { stopCryMove(); sfx.evolveCharge(); }, 780),
       setTimeout(() => setPhase("flicker"), 1250),
       setTimeout(reveal, 1250 + 2300)
     ];
-    return () => timersRef.current.forEach(clearTimeout);
+    return () => {
+      timersRef.current.forEach(clearTimeout);
+      stopCryMove();
+      stopSynth("tap"); /* 蓄力/慶祝音不流到營地（關閉鈕的 tap 留著） */
+    };
   }, [reveal]);
   const stars = useMemo(() => {
     const icons = ["✨", "⭐", "💫", "✨", "🌟"];
@@ -7780,7 +8149,7 @@ function EvolutionShow({ show, onClose, onReveal }) {
         phase === "before" ? "🟡⚪⚪" : "🟡🟡⚪"),
       phase === "after"
         ? el("button", { onClick: () => { sfx.tap(); onClose(); }, className: "evo-done-btn" }, "太棒了！🎉")
-        : el("button", { onClick: () => { sfx.tap(); reveal(); }, className: "evo-skip-btn" }, "跳過動畫 ⏭️")));
+        : el("button", { onClick: () => reveal(), className: "evo-skip-btn" }, "跳過動畫 ⏭️")));
 }
 function App() {
   const [state, setState] = useState(loadState);
@@ -8087,7 +8456,7 @@ function App() {
       onDetected: (dexId, chain) => { setCameraOpen(false); onScanPokemon(dexId, chain); } }),
     evolveShow && el(EvolutionShow, { show: evolveShow,
       onClose: () => setEvolveShow(null),
-      onReveal: () => { sfx.evolve(); burst(); } }));
+      onReveal: () => { burst(); } /* 進化慶祝音由 EvolutionShow 接在新叫聲後面播 */ }));
 }
 
 /* 掃描分頁：原本營地左側的掃描卡匣區獨立成一頁（橫放左說明右卡片），
@@ -8364,14 +8733,25 @@ function ChallengeView({ state, setState, setTier, burst, goCamp, goBattle, goDe
   /* 語音：題目帶 speechAuto 就自動唸（數學題也會唸給小朋友聽），
      答後唸回饋；之後注音/英文挑戰共用同一套。 */
   const sessionQ = session ? session.questions[session.idx] : null;
+  const sessionRef = useRef(null);
+  sessionRef.current = session;
+  const feedbackDoneRef = useRef(true); /* 答後講解語音唸完了沒（自動下一題等它） */
   useEffect(() => {
     if (!sessionQ || !sessionQ.speechAuto) return;
-    const t = setTimeout(() => speakQuestion(sessionQ), 350);
+    const t = setTimeout(() => {
+      /* 已答題就不唸題目了，免得蓋掉答後講解語音 */
+      const s = sessionRef.current;
+      if (s && s.questions[s.idx] === sessionQ && s.picked === null)
+        speakQuestion(sessionQ);
+    }, 350);
     return () => clearTimeout(t);
   }, [sessionQ]);
+  /* 離開挑戰頁：講解/題目語音與提示音收乾淨，不流到其他分頁疊聲 */
+  useEffect(() => () => stopForegroundAudio(), []);
   const start = () => {
     if (!activeMon || !evoTier || ec.dailyAttemptsLeft <= 0 || lampOn)
       return;
+    stopSpeaking();
     sfx.tap();
     /* 同步存檔 ageTier/requiredCorrect 成當次固定難度（舊版相容），並扣 1 次挑戰機會 */
     setState((s) => withChallenge(s, s.activeTrainer, challengeTypeId, (ecNow) => ({
@@ -8382,13 +8762,17 @@ function ChallengeView({ state, setState, setTier, burst, goCamp, goBattle, goDe
     setSession({ tier: evoTier, questions: Array.from({ length: type.totalQuestions }, () => type.generateQuestion(evoTier)), idx: 0, picked: null, correct: 0 });
   };
   const pick = (opt) => {
+    if (!session || session.picked !== null) return;
     const q = session.questions[session.idx];
     const ok = opt === q.answer;
+    stopSpeaking(); /* 答了就收掉題目語音，提示音與講解依序接上不疊聲 */
     ok ? sfx.correct() : sfx.wrong();
-    speakFeedback(q, ok);
+    feedbackDoneRef.current = false;
+    speakFeedback(q, ok, () => { feedbackDoneRef.current = true; });
     setSession((s) => ({ ...s, picked: opt, correct: s.correct + (ok ? 1 : 0) }));
   };
   const next = () => {
+    stopSpeaking(); /* 手動下一題：先收掉講解語音，不跟下一題題目疊聲 */
     sfx.tap();
     if (session.idx < type.totalQuestions - 1) {
       setSession((s) => ({ ...s, idx: s.idx + 1, picked: null }));
@@ -8407,16 +8791,28 @@ function ChallengeView({ state, setState, setTier, burst, goCamp, goBattle, goDe
   };
   /* 答完 6 秒自動下一題（最後一題自動看結果）：Muse 內嵌畫面不是全螢幕，
      題目太長時「下一題」鈕會被裁到按不到，不能只靠手動按。
-     手動先按也行，換題／離開頁面時計時器會清掉，不會跳過新題目。 */
+     但答後講解語音還沒唸完就先等它唸完（最多等到 12 秒保險），
+     不讓下一題把講解喀掉。手動先按也行，換題／離開頁面時
+     計時器會清掉，不會跳過新題目。 */
   const nextRef = useRef(next);
   nextRef.current = next;
   const pickedIdx = session && session.picked !== null ? session.idx : null;
   useEffect(() => {
     if (pickedIdx === null) { setAutoNextIn(null); return; }
     setAutoNextIn(6);
+    const startedAt = Date.now();
     const tick = setInterval(() =>
       setAutoNextIn((n) => (n === null ? null : Math.max(1, n - 1))), 1000);
-    const go = setTimeout(() => nextRef.current(), 6000);
+    let go = null;
+    const tryGo = () => {
+      if ((!feedbackDoneRef.current || speechStillSpeaking()) &&
+          Date.now() - startedAt < 20000) {
+        go = setTimeout(tryGo, 500); /* 講解還在唸，再等一下 */
+        return;
+      }
+      nextRef.current();
+    };
+    go = setTimeout(tryGo, 6000);
     return () => { clearInterval(tick); clearTimeout(go); };
   }, [pickedIdx]);
   return /* @__PURE__ */ React.createElement("div", {
@@ -9937,6 +10333,9 @@ function moveAudio(entry) {
   a.preload = "auto";
   a.volume = 0.95;
   a.src = entry.file;
+  a.addEventListener("ended", function () {
+    if (a._duckRelease) { a._duckRelease(); a._duckRelease = null; }
+  });
   moveAudioCache[entry.file] = a;
   return a;
 }
@@ -9950,9 +10349,23 @@ function preloadMovesForMon(mon) {
 function playMoveSound(entry) {
   try {
     var a = moveAudio(entry);
-    if (moveNow && moveNow !== a) moveNow.pause();
+    /* 招式音效進場：語音/提示音先收掉，叫聲淡出接棒，不疊聲
+       （打擊感蓄力/破風/重擊是設計好的疊加，保留） */
+    stopSpeaking();
+    stopSynth("hit");
+    if (cryNow && !cryNow.paused) fadeOutAudioEl(cryNow, 130);
+    if (moveNow && moveNow !== a) fadeOutAudioEl(moveNow, 80);
     moveNow = a;
+    a._fadeToken = (a._fadeToken || 0) + 1;
+    a._unlockToken = (a._unlockToken || 0) + 1; /* 取消解鎖流程待處理的暫停 */
+    a.volume = 0.95;
     a.currentTime = 0;
+    /* 招式音效期間 BGM 壓低到音檔真的播完（ended 釋放，逾時保險） */
+    if (a._duckRelease) a._duckRelease();
+    if (typeof bgmDuckFor === "function") {
+      var sec = isFinite(a.duration) && a.duration > 0 ? a.duration : 2.4;
+      a._duckRelease = bgmDuckFor(Math.max(1500, Math.min(5200, sec * 1000 + 250)));
+    }
     var p = a.play();
     if (p && p.catch) p.catch(function () {});
   } catch (e) {}
@@ -9960,15 +10373,8 @@ function playMoveSound(entry) {
 function unlockMoveSounds() {
   Object.keys(moveAudioCache).forEach(function (file) {
     var a = moveAudioCache[file];
-    if (a.dataset.unlocked || (a === moveNow && !a.paused)) return;
-    a.dataset.unlocked = "1";
-    var v = a.volume;
-    a.volume = 0;
-    var p = a.play();
-    if (p && p.then) p.then(function () {
-      a.pause(); a.currentTime = 0; a.volume = v;
-    }).catch(function () { a.volume = v; });
-    else { a.pause(); a.volume = v; }
+    if (a === moveNow && !a.paused) return;
+    unlockAudioEl(a, 0.95); /* 與叫聲共用每次點按 4 個的解鎖配額 */
   });
 }
 /* 招式時序：特效長度跟預覽頁一樣 = 音檔長度夾在 1.5~4.2 秒；
@@ -15184,7 +15590,7 @@ function TypeAttackFx({ move, missed, combo, attackerSide, delayMs, durationMs, 
 /* 對戰節奏：答完唸完語音講解就直接播招式攻擊動畫（先叫聲、再招式
    音效＋特效，長度依招式音檔，見 moveTiming），不再固定停留等秒數。 */
 var ANSWER_MIN_HOLD_MS = 1000; // 語音很快講完/沒語音時，答案至少秀 1 秒
-var ANSWER_MAX_HOLD_MS = 8000; // 語音卡住沒結束的保險上限，到了就進動畫
+var ANSWER_MAX_HOLD_MS = 12000; // 語音卡住沒結束的保險上限，到了就進動畫（一般等唸完就走）
 function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematch, onReselect }) {
   const teams = { left: leftTeam, right: rightTeam };
   /* tiers 開戰前在選難度環節選好定下來，這裡只顯示、不可改 */
@@ -15234,7 +15640,8 @@ function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematc
   }, []);
   const timers = useRef([]);
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.current.push(t); };
-  useEffect(() => () => { timers.current.forEach(clearTimeout); stopSpeaking(); }, []);
+  const liveQuestionRef = useRef(null); /* 目前還沒答完的題目（延遲唸題目用它擋競態） */
+  useEffect(() => () => { timers.current.forEach(clearTimeout); stopForegroundAudio(); }, []);
   /* 開戰先預載雙方全部寶可夢的叫聲與招式音效/特效圖，攻擊動畫開始就能馬上出聲 */
   useEffect(() => {
     leftTeam.concat(rightTeam).forEach((m) => {
@@ -15289,7 +15696,11 @@ function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematc
         : q.kind === "memory"
         ? "🃏 記憶翻牌：先聽題目，聽完翻牌記位置，全部成功就打中對方，配錯一次就攻擊失敗、會被閃過喔！"
         : "答對數學題打中對方，答錯會被閃過喔！"));
-    if (q.speechAuto) later(() => speakQuestion(q), 400);
+    liveQuestionRef.current = q;
+    if (q.speechAuto) later(() => {
+      /* 已答完就不唸題目了，免得蓋掉答後講解語音 */
+      if (liveQuestionRef.current === q) speakQuestion(q);
+    }, 400);
   };
   const beginAttack = (side, reason, monOverride) => {
     /* monOverride：平手第一攻把對方打倒換上場時，第二攻要用新上場那隻的屬性 */
@@ -15350,6 +15761,8 @@ function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematc
      平手時 pendingAttacker 是還沒攻擊的另一方：這次攻擊結束
      （含換寶可夢）後換他答題攻擊；整隊倒下分勝負就取消。 */
   const finishQuestion = (ok, failReason) => {
+    liveQuestionRef.current = null;
+    stopSpeaking(); /* 答了就收掉題目語音，答對/答錯音與講解依序接上不疊聲 */
     const defender = other(attacker);
     const move = moveForMon(mons[attacker], attackType);
     const timing = moveTiming(move);
@@ -15357,12 +15770,21 @@ function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematc
     const startedAt = Date.now();
     let proceeded = false;
     const afterFeedback = (run) => {
-      const go = () => { if (!proceeded) { proceeded = true; run(); } };
+      const go = () => { if (!proceeded) { proceeded = true; stopSpeaking(); run(); } };
       speakFeedback(question, ok, () => {
         const remain = ANSWER_MIN_HOLD_MS - (Date.now() - startedAt);
         if (remain > 0) later(go, remain); else go();
       });
-      later(go, ANSWER_MAX_HOLD_MS); /* 保險：語音沒結束也進動畫 */
+      /* 保險：語音卡住沒結束也進動畫；但還在唸就再等，不把講解喀掉 */
+      const capCheck = () => {
+        if (proceeded) return;
+        if (speechStillSpeaking() && Date.now() - startedAt < ANSWER_MAX_HOLD_MS + 8000) {
+          later(capCheck, 800);
+          return;
+        }
+        go();
+      };
+      later(capCheck, ANSWER_MAX_HOLD_MS);
     };
     /* 一次攻擊完全結束後：平手還有另一方沒攻就換他，否則下一輪猜拳 */
     const nextTurn = () => {
@@ -15381,7 +15803,7 @@ function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematc
       const defIdx = idx[defender];
       const newHp = Math.max(0, hp[defender] - dmg);
       setStreak((s) => ({ ...s, [attacker]: newStreak }));
-      sfx.correct();
+      if (question.kind !== "memory") sfx.correct(); /* 記憶翻牌完成時已播過，不重播 */
       setPhase("result");
       setMessage(combo ? `🔥 COMBO！連續答對 ${newStreak} 次，攻擊力加強！`
         : `💥 答對了！${POKEMON_DB[mons[attacker].currentDexId].name}使出「${move.move}」！`);
@@ -15411,12 +15833,13 @@ function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematc
             setMessage(`💫 ${sideName[defender]}的${defMonName}倒下了！換第 ${defIdx + 2} 隻 ${POKEMON_DB[nextMon.currentDexId].name} 上場！`);
             later(() => {
               setIdx((s) => ({ ...s, [defender]: defIdx + 1 }));
-              sfx.lamp();
+              /* 提示音由 beginAttack 出題時播，這裡不先播一次疊聲 */
               if (pending) {
                 /* 平手第二攻：用剛上場這隻攻擊 */
                 setPendingAttacker(null);
                 beginAttack(pending, "tie-second", nextMon);
               } else {
+                sfx.lamp();
                 resetRound((nextFirst) =>
                   `⚔️ ${POKEMON_DB[nextMon.currentDexId].name}上場了！${pickPrompt(nextFirst)}`);
               }
@@ -15440,7 +15863,7 @@ function BattleMatch({ sides, leftTeam, rightTeam, tiers, burst, onWin, onRematc
          秀出正確答案（選項綠/紅標示、記憶牌全部翻開）＋語音回饋，
          講完就播屬性攻擊飛過去、被防守方閃過落空的動畫，不扣任何人的血。 */
       setStreak((s) => ({ ...s, [attacker]: 0 }));
-      sfx.wrong();
+      if (question.kind !== "memory") sfx.wrong(); /* 記憶翻牌翻錯時已播過，不重播 */
       setPhase("result");
       setMessage(question.kind === "memory"
         ? `💨 ${failReason || "記憶翻牌沒完成"}，攻擊失敗！${sideName[defender]}要閃開囉！`
@@ -16085,7 +16508,7 @@ function GymView({ state, setState, switchTrainer, burst, showToast, goDex, goSc
       el("button", { className: "gym-chunky gym-unlock-btn" + (state.gymUnlockAll ? " on" : ""),
           onClick: toggleUnlockAll },
         state.gymUnlockAll ? "🔓 已全開（點我關閉）" : "🔓 家長一鍵全開"),
-      el("span", { className: "gym-build" }, "版本 2026-12-27・打擊感＋大字爆炎")),
+      el("span", { className: "gym-build" }, "版本 2026-12-28・音效全面銜接")),
     el("div", { className: "gym-badge-wall", "aria-label": `${trainer.name}的徽章牆，已拿到 ${badges.length} / 8 枚` },
       el("span", { className: "gym-bw-label" }, `🏅 ${trainer.name}徽章牆`),
       GYMS.map((g, i) => {
@@ -16154,6 +16577,7 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
   const aliveRef = useRef(true);
   const timersRef = useRef([]);
   const answerRef = useRef(null);
+  const voiceReplayRef = useRef(null); /* 目前題目的重播（防守倒數等重播唸完） */
   const typeRef = useRef(null);
   const monRefs = useRef({});
   const pMon = playerTeam[B.pIdx];
@@ -16172,14 +16596,43 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
     return () => {
       aliveRef.current = false;
       timersRef.current.forEach(clearTimeout);
-      stopSpeaking();
+      stopForegroundAudio(); /* 招式/叫聲/語音不流回地圖疊聲 */
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const setBanner = (text, cls) => setBannerState({ text, cls: cls || "" });
-  const speakQ = (q) => {
-    if (q.voice) speakText(q.voice, q.voiceLang, q.voiceLang === "en-US" ? 0.8 : 0.88);
+  const speakQ = (q, onDone) => {
+    if (q.voice) speakText(q.voice, q.voiceLang, q.voiceLang === "en-US" ? 0.8 : 0.88, onDone);
+    else if (onDone) onDone();
   };
+  /* 唸提示詞並等它唸完才進下一階段（至少停留 minMs 看畫面，
+     最多等 maxMs 保險，語音卡住也不會卡流程）：
+     以前固定等 1 秒左右就往下，下一句會把還沒講完的提示詞喀掉 */
+  const speakAndWait = (text, minMs, maxMs) => new Promise((resolve) => {
+    const startedAt = Date.now();
+    let settled = false;
+    const settle = () => {
+      if (settled) return;
+      const remain = minMs - (Date.now() - startedAt);
+      if (remain > 0) {
+        timersRef.current.push(setTimeout(settle, remain));
+        return;
+      }
+      settled = true;
+      resolve();
+    };
+    speakText(text, "zh-TW", 0.88, settle);
+    /* 保險上限到了但還在唸就再等，不讓下一階段把提示詞喀掉 */
+    const capCheck = (waited) => {
+      if (settled) return;
+      if (speechStillSpeaking() && waited < maxMs + 8000) {
+        timersRef.current.push(setTimeout(() => capCheck(waited + 600), 600));
+        return;
+      }
+      settle();
+    };
+    timersRef.current.push(setTimeout(() => capCheck(maxMs), maxMs));
+  });
 
   /* 出招演出：沿用雙人對戰攻擊動畫（叫聲→招式音效＋特效，命中才扣血；
      missed＝防守方閃過、不扣血）。回傳是否有人倒下到整隊結束。 */
@@ -16190,6 +16643,7 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
     const timing = moveTiming(move);
     const dmg = missed ? 0 : atkForMon(atkMon);
     setPhase("fx");
+    stopSpeaking(); /* 殘留的題目語音先停，不跟叫聲/招式音效打架 */
     setAttackFx({ attackerSide, defSide, typeName, move, timing, missed, dmg, key: Date.now() });
     playCry(atkMon.currentDexId);
     /* 打擊感合成音疊加（道館無 COMBO，命中重擊用標準版） */
@@ -16218,15 +16672,13 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
       sfx.wrong();
       setPhase("switch");
       setBanner(`💫 ${POKEMON_DB[fallen.currentDexId].name} 倒下了！`, "bad");
-      speakText(`${POKEMON_DB[fallen.currentDexId].name}倒下了`, "zh-TW", 0.88);
-      await wait(1100);
+      await speakAndWait(`${POKEMON_DB[fallen.currentDexId].name}倒下了`, 1100, 4500);
       if (!aliveRef.current) return "win";
       B.lIdx++;
       if (B.lIdx >= leaderTeam.length) return "win";
       setBanner(`🏟️ 館主派出 ${POKEMON_DB[leaderTeam[B.lIdx].currentDexId].name}！`, "def");
-      speakText(`館主派出${POKEMON_DB[leaderTeam[B.lIdx].currentDexId].name}`, "zh-TW", 0.88);
       rerender();
-      await wait(950);
+      await speakAndWait(`館主派出${POKEMON_DB[leaderTeam[B.lIdx].currentDexId].name}`, 950, 4500);
       return null;
     }
     if (B.pHp[B.pIdx] <= 0) {
@@ -16234,15 +16686,13 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
       sfx.wrong();
       setPhase("switch");
       setBanner(`💫 ${POKEMON_DB[fallen.currentDexId].name} 倒下了！`, "bad");
-      speakText(`${POKEMON_DB[fallen.currentDexId].name}倒下了`, "zh-TW", 0.88);
-      await wait(1100);
+      await speakAndWait(`${POKEMON_DB[fallen.currentDexId].name}倒下了`, 1100, 4500);
       if (!aliveRef.current) return "lose";
       B.pIdx++;
       if (B.pIdx >= playerTeam.length) return "lose";
       setBanner(`🧒 換 ${POKEMON_DB[playerTeam[B.pIdx].currentDexId].name} 上場！`, "atk");
-      speakText(`換${POKEMON_DB[playerTeam[B.pIdx].currentDexId].name}上場`, "zh-TW", 0.88);
       rerender();
-      await wait(950);
+      await speakAndWait(`換${POKEMON_DB[playerTeam[B.pIdx].currentDexId].name}上場`, 950, 4500);
       return null;
     }
     return null;
@@ -16269,8 +16719,52 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
     setTimerPct(100);
     setQuestion({ mode, q, qid, revealed: !q.hideOptionsMs });
     setPhase("question");
-    const voiceT = setTimeout(() => { if (aliveRef.current) speakQ(q); }, 250);
+    let done = false;
+    let interval = null;
+    let timerCapT = null;
+    /* 防守倒數等題目唸完才開始跑：以前出題就倒數，題目還沒唸完
+       時間就先扣掉一截，逾時還會把題目語音喀掉。
+       語音卡住沒唸完回呼時，5 秒保險照樣啟動倒數，不卡流程。 */
+    const startDefenseTimer = () => {
+      if (done || interval || !aliveRef.current) return;
+      const total = GYM_DIFF[diff].defSec * 1000;
+      const startAt = Date.now();
+      interval = setInterval(() => {
+        const left = total - (Date.now() - startAt);
+        if (aliveRef.current) setTimerPct(Math.max(0, (left / total) * 100));
+        if (left <= 0) finish(false, true);
+      }, 50);
+      timersRef.current.push(interval);
+    };
+    /* 題目語音代號：按「再聽一次」重播時換代號，舊句被取代的結案回呼
+       不會誤啟動防守倒數，倒數等重播唸完才開始 */
+    let voiceToken = 0;
+    const speakVoice = () => {
+      const token = ++voiceToken;
+      speakQ(q, () => {
+        if (voiceToken === token && mode === "defense") startDefenseTimer();
+      });
+    };
+    voiceReplayRef.current = () => { if (!done && aliveRef.current) speakVoice(); };
+    const voiceT = setTimeout(() => {
+      if (!aliveRef.current || done) return; /* 已答完就不唸題目了 */
+      speakVoice();
+    }, 250);
     timersRef.current.push(voiceT);
+    if (mode === "defense") {
+      /* 保險啟動倒數：題目還在唸就再等，不扣作答時間也不喀掉題目 */
+      const capCheck = (waited) => {
+        if (done || interval) return;
+        if (speechStillSpeaking() && waited < 12000) {
+          timerCapT = setTimeout(() => capCheck(waited + 600), 600);
+          timersRef.current.push(timerCapT);
+          return;
+        }
+        startDefenseTimer();
+      };
+      timerCapT = setTimeout(() => capCheck(5000), 5000);
+      timersRef.current.push(timerCapT);
+    }
     if (q.hideOptionsMs) {
       const revealT = setTimeout(() => {
         if (aliveRef.current)
@@ -16278,13 +16772,13 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
       }, q.hideOptionsMs);
       timersRef.current.push(revealT);
     }
-    let done = false;
-    let interval = null;
     const finish = (correct, timedOut) => {
       if (done) return;
       done = true;
       if (interval) clearInterval(interval);
+      if (timerCapT) clearTimeout(timerCapT);
       answerRef.current = null;
+      voiceReplayRef.current = null;
       if (timedOut) {
         setPickedOpt({ qid, idx: -1 });
         setBanner("⏰ 時間到！", "bad");
@@ -16304,21 +16798,12 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
          檢查會永遠成立、第二題起點選項全沒反應（攻擊題無倒數直接卡死）。
          防重複點選由 done 旗標負責，finish 時也會把 answerRef 清掉。 */
       if (done) return;
+      stopSpeaking(); /* 答了就停題目語音，接下來聽答對/答錯音效與招式 */
       const correct = !!(q.options[optIdx] && q.options[optIdx].correct);
       setPickedOpt({ qid, idx: optIdx });
       if (correct) sfx.correct(); else sfx.wrong();
       finish(correct, false);
     };
-    if (mode === "defense") {
-      const total = GYM_DIFF[diff].defSec * 1000;
-      const startAt = Date.now();
-      interval = setInterval(() => {
-        const left = total - (Date.now() - startAt);
-        if (aliveRef.current) setTimerPct(Math.max(0, (left / total) * 100));
-        if (left <= 0) finish(false, true);
-      }, 50);
-      timersRef.current.push(interval);
-    }
   });
   /* 雙屬性先選攻擊屬性（跟雙人對戰一樣） */
   const chooseAttackType = (mon) => new Promise((resolve) => {
@@ -16354,7 +16839,7 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
       if (!aliveRef.current) return true;
       if (correct) {
         setBanner("🛡️ 閃躲成功！", "good");
-        sfx.correct();
+        /* 答對音在點選項時已播過，這裡不重播，直接接叫聲出招 */
         if (await strike("right", gym.type, true)) return true;
         return false;
       }
@@ -16379,8 +16864,8 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
       actions = ["attack"]; msg = "⚔️ 猜贏了！攻擊模式"; cls = "atk";
     } else { actions = ["defense"]; msg = "🛡️ 館主猜贏！防守模式"; cls = "def"; }
     setBanner(msg, cls);
-    speakText(msg.replace(/[⚔️🛡️🤝]/g, ""), "zh-TW", 0.88);
-    await wait(1250);
+    /* 等提示詞唸完才出題，不然題目語音會把「猜贏了！攻擊模式」喀掉 */
+    await speakAndWait(msg.replace(/[⚔️🛡️🤝]/g, ""), 1250, 4500);
     if (!aliveRef.current) return;
     setHands(null);
     for (const act of actions) {
@@ -16426,7 +16911,7 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
           el("div", { className: "gym-q-prompt" },
             question.revealed && question.q.promptAfter ? question.q.promptAfter : question.q.prompt,
             question.q.voice && el("button", { className: "gym-chunky gym-replay-btn",
-              onClick: () => speakQ(question.q), "aria-label": "再聽一次題目" }, "🔊 再聽一次")),
+              onClick: () => { if (voiceReplayRef.current) voiceReplayRef.current(); else speakQ(question.q); }, "aria-label": "再聽一次題目" }, "🔊 再聽一次")),
           el("div", { className: "gym-q-stage" },
             question.revealed && question.q.stageAfter ? question.q.stageAfter : question.q.stage),
           el("div", { className: "gym-q-options",

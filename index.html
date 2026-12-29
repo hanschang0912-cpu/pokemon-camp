@@ -16508,7 +16508,7 @@ function GymView({ state, setState, switchTrainer, burst, showToast, goDex, goSc
       el("button", { className: "gym-chunky gym-unlock-btn" + (state.gymUnlockAll ? " on" : ""),
           onClick: toggleUnlockAll },
         state.gymUnlockAll ? "🔓 已全開（點我關閉）" : "🔓 家長一鍵全開"),
-      el("span", { className: "gym-build" }, "版本 2026-12-28・音效全面銜接")),
+      el("span", { className: "gym-build" }, "版本 2026-12-29・道館猜拳修復")),
     el("div", { className: "gym-badge-wall", "aria-label": `${trainer.name}的徽章牆，已拿到 ${badges.length} / 8 枚` },
       el("span", { className: "gym-bw-label" }, `🏅 ${trainer.name}徽章牆`),
       GYMS.map((g, i) => {
@@ -16587,6 +16587,7 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
     timersRef.current.push(t);
   });
   useEffect(() => {
+    aliveRef.current = true; /* cleanup 後 effect 重跑時復原，不永久判定已離開 */
     playerTeam.concat(leaderTeam).forEach((m) => {
       preloadCry(m.currentDexId);
       preloadMovesForMon(m);
@@ -16609,27 +16610,31 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
      最多等 maxMs 保險，語音卡住也不會卡流程）：
      以前固定等 1 秒左右就往下，下一句會把還沒講完的提示詞喀掉 */
   const speakAndWait = (text, minMs, maxMs) => new Promise((resolve) => {
-    const startedAt = Date.now();
+    /* 用 performance.now() 單調時鐘算停留時間，不用 Date.now()：
+       系統時鐘被調整/凍結時 Date.now() 不前進，remain 永遠 > 0，
+       settle 無限重排、猜完拳就卡在揭曉畫面不往下走（手機實測卡住）。 */
+    const startedAt = performance.now();
     let settled = false;
-    const settle = () => {
+    const settle = (force) => {
       if (settled) return;
-      const remain = minMs - (Date.now() - startedAt);
-      if (remain > 0) {
-        timersRef.current.push(setTimeout(settle, remain));
+      const remain = minMs - (performance.now() - startedAt);
+      if (!force && remain > 0) {
+        timersRef.current.push(setTimeout(() => settle(false), remain));
         return;
       }
       settled = true;
       resolve();
     };
-    speakText(text, "zh-TW", 0.88, settle);
-    /* 保險上限到了但還在唸就再等，不讓下一階段把提示詞喀掉 */
+    speakText(text, "zh-TW", 0.88, () => settle(false));
+    /* 保險上限到了但還在唸就再等，不讓下一階段把提示詞喀掉；
+       上限到了一定強制結案（force），不再被 minMs 停留檢查擋回去重排 */
     const capCheck = (waited) => {
       if (settled) return;
       if (speechStillSpeaking() && waited < maxMs + 8000) {
         timersRef.current.push(setTimeout(() => capCheck(waited + 600), 600));
         return;
       }
-      settle();
+      settle(true);
     };
     timersRef.current.push(setTimeout(() => capCheck(maxMs), maxMs));
   });
@@ -16728,9 +16733,9 @@ function GymBattle({ gym, gymIdx, trainer, playerTeam, diff, burst, onWin, onExi
     const startDefenseTimer = () => {
       if (done || interval || !aliveRef.current) return;
       const total = GYM_DIFF[diff].defSec * 1000;
-      const startAt = Date.now();
+      const startAt = performance.now(); /* 單調時鐘，理由同 speakAndWait */
       interval = setInterval(() => {
-        const left = total - (Date.now() - startAt);
+        const left = total - (performance.now() - startAt);
         if (aliveRef.current) setTimerPct(Math.max(0, (left / total) * 100));
         if (left <= 0) finish(false, true);
       }, 50);
